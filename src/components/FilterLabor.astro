@@ -1,0 +1,181 @@
+---
+// Interaktive Lernvisualisierung: Filter im Bode-Diagramm und im Zeitbereich.
+// Verwendung in einer .mdx-Seite:  <FilterLabor />
+// Formeln: src/lib/labor-rechnung.mjs (filter, ueberhoehung), Stile: ds.css Abschnitt 10.
+import Schieber from './Schieber.astro';
+---
+
+<figure class="labor not-content" data-filterlabor>
+	<div class="labor-steuerung">
+		<fieldset class="labor-gruppe">
+			<legend>Filterart</legend>
+			<div class="labor-knoepfe" data-gruppe="art">
+				<button type="button" data-wert="tp1" aria-pressed="true">Tiefpass 1.&nbsp;Ordnung</button>
+				<button type="button" data-wert="hp1" aria-pressed="false">Hochpass 1.&nbsp;Ordnung</button>
+				<button type="button" data-wert="tp2" aria-pressed="false">Tiefpass 2.&nbsp;Ordnung</button>
+				<button type="button" data-wert="hp2" aria-pressed="false">Hochpass 2.&nbsp;Ordnung</button>
+				<button type="button" data-wert="bp2" aria-pressed="false">Bandpass</button>
+			</div>
+		</fieldset>
+		<div class="labor-regler">
+			<Schieber name="f" label="Signalfrequenz f" min={10} max={100000} start={300} einheit="Hz" />
+			<Schieber name="f0" label="Grenz-/Kennfrequenz f<sub>0</sub>" min={100} max={10000} start={1000} einheit="Hz" />
+			<Schieber name="q" label="Güte Q (2. Ordnung)" min={0.3} max={5} start={0.71} />
+		</div>
+		<div class="labor-knoepfe">
+			<button type="button" data-aufgrenze>f = f₀ setzen</button>
+		</div>
+	</div>
+
+	<div class="labor-diagramm">
+		<p class="labor-titel">Betragsgang</p>
+		<svg viewBox="0 0 640 250" role="img" data-svg="betrag">
+			<g class="l-gitter"></g><polyline class="l-ideal" /><polyline class="l-kurve1" /><g class="l-marke"></g>
+		</svg>
+	</div>
+	<div class="labor-diagramm">
+		<p class="labor-titel">Phasengang</p>
+		<svg viewBox="0 0 640 220" role="img" data-svg="phase">
+			<g class="l-gitter"></g><polyline class="l-kurve1" /><g class="l-marke"></g>
+		</svg>
+	</div>
+	<div class="labor-diagramm">
+		<p class="labor-titel">
+			Signal im Zeitbereich: <span class="l-text2">Eingang (gestrichelt)</span> und <span class="l-text1">Ausgang</span>
+		</p>
+		<svg viewBox="0 0 640 230" role="img" data-svg="zeit">
+			<g class="l-gitter"></g><polyline class="l-kurve2 l-strich" /><polyline class="l-kurve1" />
+		</svg>
+	</div>
+
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { filter, ueberhoehung } from '../lib/labor-rechnung.mjs';
+	import { Schieber, el, gitter, groesse, knopfgruppe, punkte, zahl } from '../lib/labor-anzeige';
+
+	type Art = 'tp1' | 'hp1' | 'tp2' | 'hp2' | 'bp2';
+	const [L, R] = [66, 624];
+	const FMIN = 10;
+	const DEKADEN = 4;
+	const FX = (f: number) => L + ((R - L) * Math.log10(f / FMIN)) / DEKADEN;
+	const freqTeilung = [10, 100, 1000, 10000, 100000].map((f) => ({ pos: FX(f), text: groesse(f, '').trim() }));
+	const klemm = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+	/** Asymptote des Betragsgangs in dB */
+	function asymptote(art: Art, x: number, q: number): number {
+		const steigung = 20 * Math.log10(x);
+		if (art === 'tp1') return Math.min(0, -steigung);
+		if (art === 'hp1') return Math.min(0, steigung);
+		if (art === 'tp2') return Math.min(0, -2 * steigung);
+		if (art === 'hp2') return Math.min(0, 2 * steigung);
+		return -Math.abs(steigung) - 20 * Math.log10(q); // Bandpass: Geraden mit ±20 dB/Dekade
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-filterlabor]').forEach((fig) => {
+		const svg = (n: string) => fig.querySelector<SVGSVGElement>(`[data-svg="${n}"]`)!;
+		const [betrag, phase, zeit] = ['betrag', 'phase', 'zeit'].map(svg);
+		const DBY = (db: number) => 30 + (20 - klemm(db, -60, 20)) * 2.35; // +20 … −60 dB
+		const PHY = (p: number) => 105 - p * (75 / 180); // ±180°
+
+		gitter(betrag.querySelector('.l-gitter')!, {
+			rahmen: [L, 30, R, 218],
+			x: freqTeilung,
+			y: [20, 0, -20, -40, -60].map((d) => ({ pos: DBY(d), text: zahl(d, 0) })),
+			xName: 'f in Hz',
+			yName: '|H| in dB',
+			null: DBY(0),
+		});
+		gitter(phase.querySelector('.l-gitter')!, {
+			rahmen: [L, 30, R, 180],
+			x: freqTeilung,
+			y: [180, 90, 0, -90, -180].map((p) => ({ pos: PHY(p), text: zahl(p, 0) })),
+			xName: 'f in Hz',
+			yName: 'φ in °',
+			null: PHY(0),
+		});
+
+		const zeichne = () => {
+			const a = art() as Art;
+			const zweite = a.endsWith('2');
+			q.aktiv = zweite;
+			const [fs, fk, guete] = [f.wert, f0.wert, q.wert];
+			const kurve: [number, number][] = [];
+			const gerade: [number, number][] = [];
+			const winkel: [number, number][] = [];
+			for (let i = 0; i <= 400; i++) {
+				const fr = FMIN * 10 ** ((DEKADEN * i) / 400);
+				const h = filter(a, fr / fk, guete);
+				if (h.db >= -60) kurve.push([FX(fr), DBY(h.db)]);
+				const as = asymptote(a, fr / fk, guete);
+				if (as >= -60 && as <= 20) gerade.push([FX(fr), DBY(as)]);
+				winkel.push([FX(fr), PHY(h.phase)]);
+			}
+			betrag.querySelector('.l-kurve1')!.setAttribute('points', punkte(kurve));
+			betrag.querySelector('.l-ideal')!.setAttribute('points', punkte(gerade));
+			phase.querySelector('.l-kurve1')!.setAttribute('points', punkte(winkel));
+
+			// Marken: Kennfrequenz (dünn) und aktuelle Signalfrequenz (Punkt)
+			const h = filter(a, fs / fk, guete);
+			const marke = (ziel: Element, y: number, oben: number, unten: number) =>
+				ziel.replaceChildren(
+					el('line', { x1: FX(fk), y1: oben, x2: FX(fk), y2: unten, class: 'l-f0' }),
+					el('text', { x: FX(fk) + 5, y: unten - 6 }, 'f₀'),
+					el('line', { x1: FX(fs), y1: oben, x2: FX(fs), y2: unten }),
+					el('circle', { cx: FX(fs), cy: y, r: 6 }),
+				);
+			marke(betrag.querySelector('.l-marke')!, DBY(h.db), 30, 218);
+			marke(phase.querySelector('.l-marke')!, PHY(h.phase), 30, 180);
+
+			// Zeitbereich: zwei Perioden, Maßstab wächst bei Überhöhung mit
+			const max = [1.25, 2.5, 5].find((m) => h.betrag <= m) ?? 5.5;
+			const ZY = (v: number) => 110 - (v / max) * 80;
+			const ZX = (x: number) => L + ((R - L) * x) / 2;
+			const s = max > 3 ? 4 : max > 2 ? 2 : 1;
+			gitter(zeit.querySelector('.l-gitter')!, {
+				rahmen: [L, 30, R, 190],
+				x: [0, 0.5, 1, 1.5, 2].map((x) => ({ pos: ZX(x), text: zahl(x, x % 1 ? 1 : 0) })),
+				y: [s, s / 2, 0, -s / 2, -s].map((v) => ({ pos: ZY(v), text: zahl(v, v % 1 ? 1 : 0) })),
+				xName: 't / T',
+				yName: 'u / ûₑ',
+				null: ZY(0),
+			});
+			const ein: [number, number][] = [];
+			const aus: [number, number][] = [];
+			for (let i = 0; i <= 400; i++) {
+				const x = i / 200;
+				ein.push([ZX(x), ZY(Math.sin(2 * Math.PI * x))]);
+				aus.push([ZX(x), ZY(h.betrag * Math.sin(2 * Math.PI * x + (h.phase * Math.PI) / 180))]);
+			}
+			zeit.querySelector('.l-kurve2')!.setAttribute('points', punkte(ein));
+			zeit.querySelector('.l-kurve1')!.setAttribute('points', punkte(aus));
+
+			// Texte
+			const name = fig.querySelector('[data-gruppe="art"] [aria-pressed="true"]')!.textContent!.trim();
+			const lage =
+				Math.abs(h.phase) < 0.5 ? 'praktisch in Phase' : h.phase > 0 ? `eilt um ${zahl(h.phase, 0)}° vor` : `eilt um ${zahl(-h.phase, 0)}° nach`;
+			const hoch = ueberhoehung(a, guete);
+			const extra = !zweite || a === 'bp2'
+				? a === 'bp2' ? ` Bandbreite B = f₀/Q = ${groesse(fk / guete, 'Hz')}.` : ''
+				: hoch && hoch.db > 0.05
+					? ` Überhöhung: ${zahl(hoch.db, 1)} dB bei ${groesse(hoch.x * fk, 'Hz')}.`
+					: ' Keine nennenswerte Überhöhung.';
+			const text = `${name}: Bei ${groesse(fs, 'Hz')} ist Ua/Ue = ${zahl(h.betrag, h.betrag < 0.1 ? 4 : 3)} (${zahl(h.db, 1)} dB). Der Ausgang ${lage === 'praktisch in Phase' ? 'ist praktisch in Phase' : lage}.${extra}`;
+			fig.querySelector('[data-info]')!.textContent = text;
+			betrag.setAttribute('aria-label', `Betragsgang, ${name}, f₀ = ${groesse(fk, 'Hz')}; Punkt bei ${groesse(fs, 'Hz')}: ${zahl(h.db, 1)} dB. Asymptoten gestrichelt.`);
+			phase.setAttribute('aria-label', `Phasengang, ${name}; Punkt bei ${groesse(fs, 'Hz')}: ${zahl(h.phase, 0)}°.`);
+			zeit.setAttribute('aria-label', `Ein- und Ausgangssignal über zwei Perioden: Ausgangsamplitude ${zahl(h.betrag, 2)} mal Eingangsamplitude, ${lage}.`);
+		};
+
+		const f = new Schieber(fig, 'f', zeichne);
+		const f0 = new Schieber(fig, 'f0', zeichne);
+		const q = new Schieber(fig, 'q', zeichne);
+		const art = knopfgruppe(fig, 'art', zeichne);
+		fig.querySelector('[data-aufgrenze]')!.addEventListener('click', () => {
+			f.wert = f0.wert;
+			zeichne();
+		});
+		zeichne();
+	});
+</script>

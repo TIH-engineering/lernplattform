@@ -1,0 +1,188 @@
+---
+// Interaktive Lernvisualisierung: Zeigerdiagramm von R, L und C in Reihe oder parallel, daneben u(t) und i(t).
+//   <ZeigerLabor />   oder mit Startwerten   <ZeigerLabor r={10} l={0.01} c={1e-6} f={1200} />
+// Formeln: src/lib/labor-rechnung.mjs (rlc), Stile: ds.css Abschnitt 10.
+import Schieber from './Schieber.astro';
+
+interface Props {
+	/** Startwerte in Ω, H, F und Hz */
+	r?: number;
+	l?: number;
+	c?: number;
+	f?: number;
+}
+const { r = 100, l = 0.02, c = 1e-6, f = 1500 } = Astro.props;
+const pfeil = 'z' + Math.random().toString(36).slice(2, 8);
+---
+
+<figure class="labor not-content" data-zeigerlabor data-pfeil={pfeil}>
+	<div class="labor-steuerung">
+		<fieldset class="labor-gruppe">
+			<legend>Schaltung</legend>
+			<div class="labor-knoepfe" data-gruppe="schaltung">
+				<button type="button" data-wert="reihe" aria-pressed="true">Reihe</button>
+				<button type="button" data-wert="parallel" aria-pressed="false">Parallel</button>
+			</div>
+		</fieldset>
+		<div class="labor-regler">
+			<Schieber name="f" label="Frequenz f" min={50} max={20000} start={f} einheit="Hz" />
+			<Schieber name="r" label="Widerstand R" min={10} max={10000} start={r} einheit="Ω" />
+			<Schieber name="l" label="Induktivität L" min={0.001} max={0.1} start={l} einheit="H" />
+			<Schieber name="c" label="Kapazität C" min={1e-7} max={1e-5} start={c} einheit="F" />
+		</div>
+		<div class="labor-knoepfe">
+			<button type="button" data-resonanz>auf Resonanz stellen</button>
+		</div>
+	</div>
+
+	<div class="labor-paar">
+		<div class="labor-diagramm">
+			<p class="labor-titel" data-titel></p>
+			<svg viewBox="0 0 340 320" role="img" data-svg="zeiger">
+				<defs>
+					{
+						['1', '2', '3', '0'].map((n) => (
+							<marker id={`${pfeil}-${n}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+								<path d="M0 0.8 L10 5 L0 9.2z" class={`l-spitze${n}`} />
+							</marker>
+						))
+					}
+				</defs>
+				<g data-zeiger></g>
+			</svg>
+		</div>
+		<div class="labor-diagramm">
+			<p class="labor-titel"><span class="l-text0">u(t)</span> und <span class="l-text2">i(t) (gestrichelt)</span></p>
+			<svg viewBox="0 0 340 320" role="img" data-svg="zeit">
+				<g class="l-gitter"></g><polyline class="l-kurve0" /><polyline class="l-kurve2 l-strich" />
+			</svg>
+		</div>
+	</div>
+
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { rlc } from '../lib/labor-rechnung.mjs';
+	import { Schieber, el, gitter, groesse, knopfgruppe, punkte, zahl } from '../lib/labor-anzeige';
+
+	const U = 10; // Effektivwert der angelegten Spannung in V
+
+	document.querySelectorAll<HTMLElement>('[data-zeigerlabor]').forEach((fig) => {
+		const zeiger = fig.querySelector<SVGSVGElement>('[data-svg="zeiger"]')!;
+		const zeit = fig.querySelector<SVGSVGElement>('[data-svg="zeit"]')!;
+		const TX = (x: number) => 40 + x * 140;
+		const TY = (v: number) => 160 - v * 105;
+		gitter(zeit.querySelector('.l-gitter')!, {
+			rahmen: [40, 40, 320, 280],
+			x: [0, 0.5, 1, 1.5, 2].map((x) => ({ pos: TX(x), text: zahl(x, x % 1 ? 1 : 0) })),
+			y: [1, 0, -1].map((v) => ({ pos: TY(v), text: zahl(v, 0) })),
+			xName: 't / T',
+			yName: 'u/û, i/î',
+			null: TY(0),
+		});
+
+		const zeichne = () => {
+			const reihe = schaltung() === 'reihe';
+			const w = rlc(reihe ? 'reihe' : 'parallel', { R: r.wert, L: l.wert, C: c.wert, f: f.wert, U });
+
+			// Zeigerdiagramm: Bezugsgröße (Strom bzw. Spannung) waagrecht nach rechts.
+			// Reihe: UL zeigt nach oben, UC nach unten. Parallel: IC nach oben, IL nach unten.
+			const [auf, ab] = reihe ? [w.l, w.c] : [w.c, w.l];
+			const [nAuf, nAb] = reihe ? ['Uʟ', 'Uᴄ'] : ['Iᴄ', 'Iʟ'];
+			const formel = reihe ? 'U' : 'I';
+			const oben = Math.max(auf, 0);
+			const unten = Math.min(auf - ab, 0);
+			const m = Math.min(235 / w.r, 250 / (oben - unten)); // Pixel je Volt bzw. Ampere
+			const x0 = 42;
+			// senkrecht so legen, dass das Diagramm mittig sitzt, aber der Ursprung im Bild bleibt
+			const y0 = 160 + ((oben + unten) / 2) * m;
+			const xR = x0 + w.r * m;
+			const yAuf = y0 - auf * m;
+			const yEnde = yAuf + ab * m;
+			const g = zeiger.querySelector('[data-zeiger]')!;
+			const id = fig.dataset.pfeil;
+			const linie = (x1: number, y1: number, x2: number, y2: number, n: string) => {
+				// sehr kurze Zeiger ohne Spitze, damit die Spitze nicht länger ist als der Zeiger
+				const kurz = Math.hypot(x2 - x1, y2 - y1) < 9;
+				return el('line', { x1, y1, x2, y2, class: `l-zeiger${n}`, ...(kurz ? {} : { 'marker-end': `url(#${id}-${n})` }) });
+			};
+			const wort = (x: number, y: number, t: string, n: string, anker = 'start') => el('text', { x, y, class: `l-text${n}`, 'text-anchor': anker }, t);
+			const versatz = 14; // Uᴄ bzw. Iʟ leicht nach rechts versetzt, sonst liegt er genau auf Uʟ bzw. Iᴄ
+			const nachOben = yEnde <= y0;
+			const kurzR = xR - x0 < 60;
+			g.replaceChildren(
+				el('line', { x1: x0, y1: y0, x2: 330, y2: y0, class: 'l-bezug' }),
+				el('line', { x1: xR, y1: yEnde, x2: xR + versatz, y2: yEnde, class: 'l-bezug' }),
+				linie(x0, y0, xR, y0, '1'),
+				linie(xR, y0, xR, yAuf, '3'),
+				linie(xR + versatz, yAuf, xR + versatz, yEnde, '2'),
+				linie(x0, y0, xR, yEnde, '0'),
+				// kurzer Zeiger R: Beschriftung links neben den Ursprung, damit sie nicht über den anderen liegt
+				kurzR ? wort(x0 - 5, y0 + 5, `${formel}ʀ`, '1', 'end') : wort((x0 + xR) / 2, y0 + (nachOben ? 18 : -8), `${formel}ʀ`, '1', 'middle'),
+				y0 - yAuf < 50 ? wort(xR + 2, yAuf - 10, nAuf, '3', 'middle') : wort(xR - 6, yAuf + 24, nAuf, '3', 'end'),
+				wort(xR + versatz + 6, (yAuf + yEnde) / 2 + 5, nAb, '2'),
+				kurzR && Math.abs(yEnde - y0) < 60
+					? wort(x0 - 5, y0 + (nachOben ? -16 : 26), formel, '0', 'end')
+					: wort((x0 + xR) / 2 - 10, (y0 + yEnde) / 2 + (nachOben ? -10 : 20), formel, '0', 'end'),
+			);
+			fig.querySelector('[data-titel]')!.textContent = reihe ? 'Spannungszeiger (I zeigt nach rechts)' : 'Stromzeiger (U zeigt nach rechts)';
+
+			// Zeitverlauf: der Strom beginnt bei 0, die Spannung ist um φ verschoben
+			const up: [number, number][] = [];
+			const ip: [number, number][] = [];
+			for (let k = 0; k <= 300; k++) {
+				const x = k / 150;
+				ip.push([TX(x), TY(Math.sin(2 * Math.PI * x))]);
+				up.push([TX(x), TY(Math.sin(2 * Math.PI * x + (w.phi * Math.PI) / 180))]);
+			}
+			zeit.querySelector('.l-kurve0')!.setAttribute('points', punkte(up));
+			zeit.querySelector('.l-kurve2')!.setAttribute('points', punkte(ip));
+
+			const e = reihe ? 'V' : 'A';
+			const werte: [string, string][] = [
+				['Resonanzfrequenz f₀', groesse(w.f0, 'Hz')],
+				[`X_L und X_C`, `${groesse(w.xl, 'Ω')} und ${groesse(w.xc, 'Ω')}`],
+				['Impedanz Z', groesse(w.z, 'Ω')],
+				['Strom I (bei U = 10 V)', groesse(w.i, 'A')],
+				['Phasenwinkel φ', `${zahl(w.phi, 0)}°`],
+				['Güte Q', zahl(w.q, w.q < 10 ? 2 : 0)],
+				[reihe ? 'Teilspannungen R / L / C' : 'Zweigströme R / L / C', [w.r, w.l, w.c].map((v) => groesse(v, e)).join(' / ')],
+			];
+			fig.querySelector('[data-werte]')!.replaceChildren(
+				...werte.map(([name, wert]) => {
+					const div = document.createElement('div');
+					const dt = document.createElement('dt');
+					const dd = document.createElement('dd');
+					dt.innerHTML = name.replace(/_([LC])/g, '<sub>$1</sub>');
+					dd.textContent = wert;
+					div.append(dt, dd);
+					return div;
+				}),
+			);
+
+			const text =
+				Math.abs(w.phi) < 0.5
+					? `Resonanz: ${reihe ? 'U_L und U_C heben sich auf' : 'I_L und I_C heben sich auf'}. Die Schaltung wirkt wie ein reiner Widerstand, u und i sind in Phase.`
+					: w.phi > 0
+						? `Induktiv: Der Strom eilt der Spannung um ${zahl(w.phi, 0)}° nach. ${reihe ? 'U_L ist größer als U_C' : 'I_L ist größer als I_C'}.`
+						: `Kapazitiv: Der Strom eilt der Spannung um ${zahl(-w.phi, 0)}° vor. ${reihe ? 'U_C ist größer als U_L' : 'I_C ist größer als I_L'}.`;
+			fig.querySelector('[data-info]')!.innerHTML = text.replace(/_([LC])/g, '<sub>$1</sub>');
+			const klartext = text.replace(/_/g, '');
+			zeiger.setAttribute('aria-label', `${reihe ? 'Zeigerdiagramm der Spannungen' : 'Zeigerdiagramm der Ströme'}. ${klartext}`);
+			zeit.setAttribute('aria-label', `Zeitverlauf von Spannung und Strom, Phasenwinkel ${zahl(w.phi, 0)}°.`);
+		};
+
+		const f = new Schieber(fig, 'f', zeichne);
+		const r = new Schieber(fig, 'r', zeichne);
+		const l = new Schieber(fig, 'l', zeichne);
+		const c = new Schieber(fig, 'c', zeichne);
+		const schaltung = knopfgruppe(fig, 'schaltung', zeichne);
+		fig.querySelector('[data-resonanz]')!.addEventListener('click', () => {
+			f.wert = 1 / (2 * Math.PI * Math.sqrt(l.wert * c.wert));
+			zeichne();
+		});
+		zeichne();
+	});
+</script>

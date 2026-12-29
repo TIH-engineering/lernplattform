@@ -7,6 +7,8 @@ sidebar:
 ---
 
 import Abbildung from '../../../../components/Abbildung.astro';
+import FilterLabor from '../../../../components/FilterLabor.astro';
+import Loesung from '../../../../components/Loesung.astro';
 import Tiefpass from '../../../../assets/grundlagen/rc-tiefpass.svg';
 import Hochpass from '../../../../assets/elektronik/rc-hochpass.svg';
 import RLC from '../../../../assets/elektronik/rlc-tiefpass.svg';
@@ -161,6 +163,28 @@ R = \frac{\omega_0 L}{Q} = \sqrt{2}\,\omega_0 L
 $$
 
 Typische Anwendung: LC-Ausgangsfilter von Schaltwandlern und Class-D-Verstärkern (dort ist der Lastwiderstand Teil der Dämpfung).
+
+### Probiere es aus: Filter-Labor
+
+Wähle eine Filterart und verschiebe die Signalfrequenz. Der Punkt wandert auf dem Betrags- und Phasengang mit, unten siehst du, was
+das für ein Sinussignal bedeutet. Gestrichelt sind die Asymptoten eingezeichnet.
+
+<FilterLabor />
+
+**Aufträge**
+
+1. Tiefpass 1. Ordnung mit $f_0 = 1\,\mathrm{kHz}$: Lies Betrag und Phase bei $f = f_0$ und bei $10\,f_0$ ab. Stimmen sie mit der Tabelle beim RC-Tiefpass überein?
+2. Tiefpass 2. Ordnung: Wie groß darf $Q$ höchstens sein, damit keine Überhöhung entsteht? Was passiert bei $Q = 2$?
+3. Vergleiche einen Tiefpass 1. und 2. Ordnung bei $f = 10\,f_0$. Wie viel stärker dämpft der zweite?
+
+<Loesung>
+
+1. Bei $f_0$: Faktor 0,707 (−3 dB), der Ausgang eilt um 45° nach. Bei $10\,f_0$: Faktor ≈ 0,1 (−20 dB), Nacheilung ≈ 84°.
+2. Bis $Q \approx 0{,}71$ (Butterworth) bleibt der Betragsgang flach. Bei $Q = 2$ liegt die Spitze bei $0{,}94\,f_0$ und ist 6,3 dB hoch –
+   das Ausgangssignal ist dort gut doppelt so groß wie der Eingang.
+3. −20 dB gegen −40 dB: Der Tiefpass 2. Ordnung lässt nur 1 % statt 10 % der Eingangsamplitude durch.
+
+</Loesung>
 
 ## 5 · Aktive Filter
 

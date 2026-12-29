@@ -213,6 +213,12 @@ in einem aufklappbaren `<details>`-Block („Lösung anzeigen“). Schwierigkeit
   Zusatzseiten `grundschaltungen`, `differenzverstaerker`, `kippstufen`. `spektren` liegt seit 24.11.2026 bei `filter/theorie/`;
   Signalkennwerte hat wieder eine einzelne `theorie.mdx`.
 - Interaktive Fourier-Visualisierung: `src/components/FourierLabor.astro` (echte Fourier-Koeffizienten, kein Framework).
+- Weitere **interaktive Labore** (29.12.2026): `FilterLabor` (Filter-Theorie), `ReglerLabor` (Reglertypen), `ZeigerLabor`
+  (Übersicht Komplexe Rechnung und Resonanz – Grundlagen haben keine Theorieseite). Formeln in `src/lib/labor-rechnung.mjs`,
+  Anzeige-Helfer in `src/lib/labor-anzeige.ts`, Stile in `ds.css` Abschnitt 10, Test: `node werkzeuge/labor-test.mjs`.
+  Unter jedem Labor stehen 3–4 Aufträge mit aufklappbarer Lösung. Strecke im ReglerLabor = Strecke der Rechenbeispiele
+  (K_S = 2, T1 = 2 s, T2 = 0,5 s) – gemeinsam ändern. Weitere Ideen: Arbeitspunkt, Tiefsetzsteller, Aliasing, Drehstrom,
+  Gleichrichter, RC-Laden, belasteter Spannungsteiler, Schmitt-Trigger, Messreihe.
 - `Kasten` hat einen Bereich `<span slot="gilt">…</span>` für Gültigkeitsangaben mit Formeln (statt `gilt="…"` mit `R_E`).
 - Neue Rechenwerte wurden mit Python nachgerechnet, Transistorschaltungen mit LTspice (2N3904) gegengeprüft.
 - Texte mit LaTeX nicht per Shell-Heredoc in Python-Strings schreiben (`\a` in `\approx` wird zum Steuerzeichen) –

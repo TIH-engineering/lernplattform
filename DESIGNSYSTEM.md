@@ -57,6 +57,10 @@ Signalwege in Schaltbildern sind beschriftet („positive Halbwelle: D1 und D4 l
 | `Quiz` | Karten, Antwortkacheln, ✓/✗-Etiketten, Fortschrittsbalken (Desktop mitlaufend, Handy am Ende) | `<Quiz id="dioden" />` |
 | `Loesung` | aufklappbare Lösung in allen Rechenbeispielen (Karte mit Pfeil) | `<Loesung> … </Loesung>` |
 | `FourierLabor` | interaktive Fourier-Reihe: Zeitbereich und Linienspektrum, Sinus/Rechteck/Dreieck, 1 … 19 Harmonische | `<FourierLabor />` |
+| `FilterLabor` | Bode-Diagramm und Zeitbereich: Tief-, Hoch- und Bandpass, f, f₀ und Q einstellbar | `<FilterLabor />` |
+| `ReglerLabor` | Sprungantwort mit P/PI/PD/PID, drei Strecken, Störung, Stellgrößenbegrenzung und Anti-Windup, Kennwerte | `<ReglerLabor />` |
+| `ZeigerLabor` | Zeigerdiagramm und u(t)/i(t) von R, L, C in Reihe oder parallel | `<ZeigerLabor r={100} l={0.02} c={1e-6} f={1500} />` |
+| `Schieber` | logarithmischer Schieberegler, nur innerhalb der Labore | `<Schieber name="f" label="…" min={10} max={1000} start={100} einheit="Hz" />` |
 
 CSS-Klassen für freies HTML in MDX: `ds-raster` (Kartenraster), `ds-karte`, `ds-bereich` (Bereichsüberschrift mit Symbol),
 `ds-schritte` (nummerierte Schritte), `ds-bildpaar` (zwei Abbildungen nebeneinander, am Handy untereinander), `ds-fuss`.

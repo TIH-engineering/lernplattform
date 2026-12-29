@@ -7,6 +7,8 @@ sidebar:
 ---
 
 import Abbildung from '../../../../components/Abbildung.astro';
+import Loesung from '../../../../components/Loesung.astro';
+import ReglerLabor from '../../../../components/ReglerLabor.astro';
 import Verlauf from '../../../../assets/mtrs/regelverlauf-p-pi.svg';
 
 ## Zweipunktregler
@@ -69,6 +71,42 @@ Jedes Stellglied hat Grenzen: Ein Ventil ist maximal ganz offen, ein PWM-Tastgra
 die Stellgröße begrenzt, und der Kreis ist vorübergehend „offen“. Der I-Anteil wächst dann trotzdem weiter
 (**Windup**) und führt später zu großem Überschwingen. Gute Regler stoppen in diesem Fall den I-Anteil
 (**Anti-Windup**, siehe [Digitale Regelung](/regelungstechnik/theorie/digitale-regelung/)).
+
+## Probiere es aus: Regler-Labor
+
+Der Sollwert springt bei $t = 0$ von 0 auf 1. Stelle Regler und Strecke ein und beobachte den Istwert und die Stellgröße.
+
+<ReglerLabor />
+
+| Strecke im Labor | Daten |
+| --- | --- |
+| zwei Verzögerungen | $K_\mathrm{S} = 2$, $T_1 = 2\,\mathrm{s}$, $T_2 = 0{,}5\,\mathrm{s}$ |
+| zusätzlich Totzeit | wie oben, dazu $T_\mathrm{t} = 0{,}5\,\mathrm{s}$ |
+| ohne Ausgleich | I-Glied mit $1\,\mathrm{s^{-1}}$ und eine Verzögerung mit $0{,}5\,\mathrm{s}$ |
+
+Begrenzt wird die Stellgröße auf 0 … 1 (wie ein PWM-Tastgrad), bei der Strecke ohne Ausgleich auf −1 … +1. Der D-Anteil ist mit
+$T_\mathrm{V}/10$ geglättet und wirkt nur auf den Istwert. Die Störung greift am Eingang der Strecke an ($z = -0{,}25$). Was die
+**Phasenreserve** bedeutet, steht im Kapitel [Stabilität und Entwurf](/regelungstechnik/theorie/stabilitaet-entwurf/).
+
+**Aufträge**
+
+1. P-Regler, zwei Verzögerungen: Wie groß muss $K_\mathrm{P}$ sein, damit höchstens 10 % Abweichung bleiben? Was passiert dabei mit dem Überschwingen?
+2. PI-Regler mit $K_\mathrm{P} = 1$ und $T_\mathrm{N} = 2\,\mathrm{s}$: Schalte die Totzeit dazu. Wie stark musst du $K_\mathrm{P}$ verkleinern, damit
+   das Überschwingen wieder unter 10 % liegt?
+3. PI-Regler mit $K_\mathrm{P} = 2$ und $T_\mathrm{N} = 0{,}7\,\mathrm{s}$ (zwei Verzögerungen): Vergleiche „begrenzt“ und „begrenzt + Anti-Windup“.
+4. Strecke ohne Ausgleich mit P-Regler: Bleibt eine Abweichung nach dem Sollwertsprung? Und nach der Störung?
+
+<Loesung>
+
+1. Aus $\dfrac{1}{1 + 2 K_\mathrm{P}} \leq 0{,}1$ folgt $K_\mathrm{P} \geq 4{,}5$. Das Überschwingen steigt dabei auf rund 26 % – genauer heißt hier
+   auch schwingfreudiger.
+2. Mit Totzeit steigt das Überschwingen von 4 % auf 33 %. Bei $K_\mathrm{P} \approx 0{,}6$ liegt es wieder knapp unter 10 %.
+3. Ohne Anti-Windup schwingt der Istwert um mehr als 50 % über, weil der I-Anteil während der Begrenzung weiterwächst. Mit
+   Anti-Windup sind es nur rund 9 %.
+4. Nach dem Sollwertsprung nicht, denn die Strecke integriert selbst. Nach der Störung bleibt aber eine Abweichung von
+   $\lvert z \rvert / K_\mathrm{P}$ (bei $K_\mathrm{P} = 1$ also 0,25). Erst ein I-Anteil beseitigt sie.
+
+</Loesung>
 
 ## Analoge Regler mit Operationsverstärker
 

@@ -1,0 +1,177 @@
+---
+// Interaktive Lernvisualisierung: Sprungantwort eines Regelkreises mit P-, PI-, PD- oder PID-Regler.
+// Verwendung in einer .mdx-Seite:  <ReglerLabor />
+// Simulation und Phasenreserve: src/lib/labor-rechnung.mjs, Stile: ds.css Abschnitt 10.
+// Die Strecke (K_S = 2, T1 = 2 s, T2 = 0,5 s, Totzeit 0,5 s) ist dieselbe wie in den Rechenbeispielen zum Betragsoptimum.
+import Schieber from './Schieber.astro';
+const clip = 'r' + Math.random().toString(36).slice(2, 8);
+---
+
+<figure class="labor not-content" data-reglerlabor>
+	<div class="labor-steuerung">
+		<fieldset class="labor-gruppe">
+			<legend>Regler</legend>
+			<div class="labor-knoepfe" data-gruppe="regler">
+				<button type="button" data-wert="p" aria-pressed="true">P</button>
+				<button type="button" data-wert="pi" aria-pressed="false">PI</button>
+				<button type="button" data-wert="pd" aria-pressed="false">PD</button>
+				<button type="button" data-wert="pid" aria-pressed="false">PID</button>
+			</div>
+		</fieldset>
+		<fieldset class="labor-gruppe">
+			<legend>Strecke</legend>
+			<div class="labor-knoepfe" data-gruppe="strecke">
+				<button type="button" data-wert="pt2" aria-pressed="true">zwei Verzögerungen</button>
+				<button type="button" data-wert="totzeit" aria-pressed="false">zusätzlich Totzeit</button>
+				<button type="button" data-wert="integral" aria-pressed="false">ohne Ausgleich</button>
+			</div>
+		</fieldset>
+		<fieldset class="labor-gruppe">
+			<legend>Stellgröße</legend>
+			<div class="labor-knoepfe" data-gruppe="grenze">
+				<button type="button" data-wert="frei" aria-pressed="true">unbegrenzt</button>
+				<button type="button" data-wert="begrenzt" aria-pressed="false">begrenzt</button>
+				<button type="button" data-wert="anti" aria-pressed="false">begrenzt + Anti-Windup</button>
+			</div>
+		</fieldset>
+		<div class="labor-regler">
+			<Schieber name="kp" label="Verstärkung K<sub>P</sub>" min={0.1} max={20} start={1} />
+			<Schieber name="tn" label="Nachstellzeit T<sub>N</sub>" min={0.2} max={10} start={2} einheit="s" />
+			<Schieber name="tv" label="Vorhaltezeit T<sub>V</sub>" min={0.05} max={2} start={0.4} einheit="s" />
+		</div>
+		<label class="labor-haken"><input type="checkbox" autocomplete="off" data-stoerung /> Störung ab t = 15 s</label>
+	</div>
+
+	<div class="labor-diagramm">
+		<p class="labor-titel"><span class="l-text1">Istwert y</span> und Sollwert w (gestrichelt)</p>
+		<svg viewBox="0 0 640 280" role="img" data-svg="ist">
+			<clipPath id={`${clip}-ist`}><rect x="66" y="30" width="558" height="218" /></clipPath>
+			<g class="l-gitter"></g><polyline class="l-ideal" />
+			<g clip-path={`url(#${clip}-ist)`}><polyline class="l-kurve1" /></g>
+		</svg>
+	</div>
+	<div class="labor-diagramm">
+		<p class="labor-titel"><span class="l-text2">Stellgröße u</span></p>
+		<svg viewBox="0 0 640 200" role="img" data-svg="stell">
+			<clipPath id={`${clip}-stell`}><rect x="66" y="30" width="558" height="138" /></clipPath>
+			<g class="l-gitter"></g>
+			<g clip-path={`url(#${clip}-stell)`}><polyline class="l-kurve2" /></g>
+		</svg>
+	</div>
+
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { endwert, kennwerte, phasenreserve, simuliere, strecken } from '../lib/labor-rechnung.mjs';
+	import { Schieber, gitter, knopfgruppe, punkte, zahl } from '../lib/labor-anzeige';
+
+	const [L, R] = [66, 624];
+	const DAUER = 30;
+	const T_STOER = 15;
+	const TX = (t: number) => L + ((R - L) * t) / DAUER;
+	const zeiten = [0, 5, 10, 15, 20, 25, 30].map((t) => ({ pos: TX(t), text: String(t) }));
+	const klemm = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+	document.querySelectorAll<HTMLElement>('[data-reglerlabor]').forEach((fig) => {
+		const ist = fig.querySelector<SVGSVGElement>('[data-svg="ist"]')!;
+		const stell = fig.querySelector<SVGSVGElement>('[data-svg="stell"]')!;
+		// Werte außerhalb des Bildes laufen über den Rand hinaus (clipPath); klemm verhindert nur riesige Koordinaten
+		const YY = (v: number) => 204.4 - klemm(v, -40, 40) * 87.2;
+		gitter(ist.querySelector('.l-gitter')!, {
+			rahmen: [L, 30, R, 248],
+			x: zeiten,
+			y: [-0.5, 0, 0.5, 1, 1.5, 2].map((v) => ({ pos: YY(v), text: zahl(v, 1) })),
+			xName: 't in s',
+			yName: 'y, w',
+			null: YY(0),
+		});
+		ist.querySelector('.l-ideal')!.setAttribute('points', punkte([[TX(0), YY(0)], [TX(0), YY(1)], [TX(DAUER), YY(1)]]));
+
+		const zeichne = () => {
+			const typ = regler();
+			const mitI = typ.includes('i');
+			const mitD = typ.includes('d');
+			tn.aktiv = mitI;
+			tv.aktiv = mitD;
+			const r = { kp: kp.wert, tn: mitI ? tn.wert : null, tv: mitD ? tv.wert : 0 };
+			const s = strecken[strecke() as keyof typeof strecken];
+			const g = grenze();
+			// Strecke mit Ausgleich: 0 … 1 (wie ein PWM-Tastgrad), Integralstrecke braucht auch negative Werte
+			const bereich = g === 'frei' ? null : s.integral ? [-1, 1] : [0, 1];
+			const stoerung = fig.querySelector<HTMLInputElement>('[data-stoerung]')!.checked;
+			const lauf = simuliere(r, s, { grenze: bereich, antiWindup: g === 'anti', z: stoerung ? -0.25 : 0, tStoer: T_STOER, dauer: DAUER });
+
+			// Kurven (jeder 10. Rechenschritt)
+			let uMax = 0;
+			for (const v of lauf.u) uMax = Math.max(uMax, Math.abs(v));
+			const max = [1.25, 2.5, 5, 10].find((m) => uMax <= m) ?? 25;
+			const teil = max === 1.25 ? 1 : max * 0.8;
+			const UY = (v: number) => 99 - (klemm(v, -20 * max, 20 * max) / max) * 69;
+			gitter(stell.querySelector('.l-gitter')!, {
+				rahmen: [L, 30, R, 168],
+				x: zeiten,
+				y: [teil, teil / 2, 0, -teil / 2, -teil].map((v) => ({ pos: UY(v), text: zahl(v, v % 1 ? 1 : 0) })),
+				xName: 't in s',
+				yName: 'u',
+				null: UY(0),
+			});
+			const yp: [number, number][] = [];
+			const up: [number, number][] = [];
+			for (let k = 0; k < lauf.y.length; k += 10) {
+				yp.push([TX(k * lauf.dt), YY(lauf.y[k])]);
+				up.push([TX(k * lauf.dt), UY(lauf.u[k])]);
+			}
+			ist.querySelector('.l-kurve1')!.setAttribute('points', punkte(yp));
+			stell.querySelector('.l-kurve2')!.setAttribute('points', punkte(up));
+
+			// Kennwerte
+			const reserve = phasenreserve(r, s);
+			const stabil = !reserve || reserve.reserve > 0;
+			const ende = endwert(r, s);
+			const k = kennwerte(lauf, ende, T_STOER);
+			const werte: [string, string][] = [
+				['Phasenreserve', reserve ? `${zahl(reserve.reserve, 0)}°` : 'kein Durchtritt'],
+				['Überschwingen', stabil ? `${zahl(k.ueberschwingen, 0)} %` : '–'],
+				['Ausregelzeit (±2 %)', !stabil ? '–' : k.ausregelzeit === null ? 'über 15 s' : `${zahl(k.ausregelzeit, 1)} s`],
+				['bleibende Abweichung', stabil ? `${zahl((1 - ende) * 100, 0)} %` : '–'],
+			];
+			fig.querySelector('[data-werte]')!.replaceChildren(
+				...werte.map(([name, wert]) => {
+					const div = document.createElement('div');
+					const dt = document.createElement('dt');
+					const dd = document.createElement('dd');
+					dt.textContent = name;
+					dd.textContent = wert;
+					div.append(dt, dd);
+					return div;
+				}),
+			);
+
+			let text: string;
+			if (!stabil) {
+				text = `Instabil: Die Phasenreserve ist nicht positiv${bereich ? ', die Begrenzung verhindert nur, dass die Schwingung unendlich wächst' : ', die Schwingung klingt auf'}. Verstärkung verkleinern${mitI ? ' oder Nachstellzeit vergrößern' : ''}.`;
+			} else if (k.ueberschwingen > 25) text = 'Stabil, aber der Kreis schwingt stark über.';
+			else if (ende < 0.995) text = `Stabil, aber der Istwert erreicht nur ${zahl(ende, 2)} statt 1: Ohne I-Anteil bleibt bei dieser Strecke eine Abweichung.`;
+			else if (k.ausregelzeit === null) text = 'Stabil, aber der Istwert ist nach 15 s noch nicht ausgeregelt.';
+			else text = 'Stabil und ohne bleibende Abweichung nach dem Sollwertsprung.';
+			if (stoerung && stabil) {
+				const rest = 1 - lauf.y[lauf.y.length - 1];
+				text += ` Nach der Störung liegt der Istwert am Ende bei ${zahl(1 - rest, 2)}.`;
+			}
+			fig.querySelector('[data-info]')!.textContent = text;
+			ist.setAttribute('aria-label', `Sprungantwort mit ${typ.toUpperCase()}-Regler. ${werte.map((w) => w.join(': ')).join(', ')}. ${text}`);
+			stell.setAttribute('aria-label', `Stellgröße: größter Betrag ${uMax > 25 ? 'über 25' : zahl(uMax, 2)}${bereich ? `, begrenzt auf ${bereich.map((b) => zahl(b, 0)).join(' bis ')}` : ''}.`);
+		};
+
+		const kp = new Schieber(fig, 'kp', zeichne);
+		const tn = new Schieber(fig, 'tn', zeichne);
+		const tv = new Schieber(fig, 'tv', zeichne);
+		const regler = knopfgruppe(fig, 'regler', zeichne);
+		const strecke = knopfgruppe(fig, 'strecke', zeichne);
+		const grenze = knopfgruppe(fig, 'grenze', zeichne);
+		fig.querySelector('[data-stoerung]')!.addEventListener('change', zeichne);
+		zeichne();
+	});
+</script>

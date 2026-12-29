@@ -830,3 +830,273 @@ details.loesung > :last-child {
 	font-size: var(--sl-text-sm);
 	line-height: 1.5;
 }
+
+/* ---------- 10. Interaktive Labore (FilterLabor, ReglerLabor, ZeigerLabor, seit 29.12.2026) ---------- */
+.labor {
+	margin: 1.5rem 0;
+	padding: 1rem 1.15rem;
+	border: 1px solid var(--ds-linie);
+	border-radius: var(--ds-radius);
+	background: var(--ds-flaeche);
+	box-shadow: var(--ds-schatten);
+}
+.labor-steuerung {
+	display: grid;
+	gap: 0.6rem;
+	margin-bottom: 1rem;
+}
+.labor-gruppe {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.labor-gruppe legend {
+	margin-bottom: 0.3rem;
+	padding: 0;
+	font-size: var(--sl-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--ds-text-leise);
+}
+.labor-knoepfe {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+.labor-knoepfe button {
+	min-width: 2.75rem;
+	min-height: 2.5rem;
+	padding: 0.35rem 0.75rem;
+	border: 1px solid var(--ds-linie);
+	border-radius: var(--ds-radius-klein);
+	background: var(--ds-flaeche-2);
+	color: var(--sl-color-white);
+	font: inherit;
+	font-size: var(--sl-text-sm);
+	font-weight: 600;
+	cursor: pointer;
+}
+.labor-knoepfe button:hover {
+	border-color: var(--ds-petrol);
+}
+.labor-knoepfe button[aria-pressed='true'] {
+	background: var(--ds-petrol);
+	border-color: var(--ds-petrol);
+	color: #06262b;
+}
+:root[data-theme='light'] .labor-knoepfe button[aria-pressed='true'] {
+	color: #fff;
+}
+.labor button:focus-visible,
+.labor input:focus-visible {
+	outline: 2px solid var(--ds-petrol);
+	outline-offset: 2px;
+}
+.labor-regler {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+	gap: 0.25rem 1.5rem;
+}
+.labor-schieber {
+	display: block;
+	font-size: var(--sl-text-sm);
+}
+.labor-schieber__kopf {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+.labor-schieber output {
+	font-weight: 700;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.labor-schieber input {
+	width: 100%;
+	height: 1.75rem;
+	margin: 0;
+	accent-color: var(--ds-petrol);
+	cursor: pointer;
+}
+.labor-schieber--aus {
+	opacity: 0.45;
+}
+.labor-schieber--aus input {
+	cursor: not-allowed;
+}
+.labor-haken {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2rem;
+	font-size: var(--sl-text-sm);
+	cursor: pointer;
+}
+.labor-haken input {
+	width: 1.05rem;
+	height: 1.05rem;
+	accent-color: var(--ds-petrol);
+}
+.labor-diagramm {
+	min-width: 0;
+	margin-top: 0.75rem;
+}
+.labor-paar {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	gap: 0 1.25rem;
+}
+.labor-paar svg {
+	max-width: 26rem;
+	margin-inline: auto;
+}
+.labor sub {
+	line-height: 0;
+}
+.labor-titel {
+	margin: 0 0 0.2rem;
+	font-size: var(--sl-text-sm);
+	font-weight: 650;
+}
+.labor svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	font-family: inherit;
+}
+.labor svg text {
+	fill: currentColor;
+	font-size: 14px;
+}
+.labor svg line,
+.labor svg polyline {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.2;
+	stroke-linejoin: round;
+}
+.labor svg .l-hilfslinie {
+	stroke-width: 0.7;
+	opacity: 0.25;
+}
+.labor svg .l-ideal {
+	stroke-width: 1.5;
+	stroke-dasharray: 6 5;
+	opacity: 0.75;
+}
+.labor svg .l-kurve0,
+.labor svg .l-kurve1,
+.labor svg .l-kurve2 {
+	stroke-width: 2.5;
+}
+.labor svg .l-kurve1 {
+	stroke: var(--ds-signal-1);
+}
+.labor svg .l-kurve2 {
+	stroke: var(--ds-signal-2);
+}
+.labor svg .l-strich {
+	stroke-dasharray: 7 5;
+}
+.labor svg .l-marke circle {
+	fill: var(--ds-signal-2);
+	stroke: var(--ds-flaeche);
+	stroke-width: 2;
+}
+.labor svg .l-marke line {
+	stroke: var(--ds-signal-2);
+	stroke-width: 1.4;
+}
+.labor svg .l-marke .l-f0 {
+	stroke: currentColor;
+	stroke-dasharray: 3 4;
+	opacity: 0.7;
+}
+/* Zeiger: 0 = Summe (Textfarbe), 1 = R, 2 = C bzw. nach unten, 3 = L bzw. nach oben */
+.labor svg .l-zeiger0,
+.labor svg .l-zeiger1,
+.labor svg .l-zeiger2,
+.labor svg .l-zeiger3 {
+	stroke-width: 2.6;
+}
+.labor svg .l-zeiger1 {
+	stroke: var(--ds-signal-1);
+}
+.labor svg .l-zeiger2 {
+	stroke: var(--ds-signal-2);
+}
+.labor svg .l-zeiger3 {
+	stroke: var(--ds-tuerkis);
+}
+.labor svg .l-spitze0 {
+	fill: currentColor;
+}
+.labor svg .l-spitze1,
+.labor svg text.l-text1 {
+	fill: var(--ds-signal-1);
+}
+.labor svg .l-spitze2,
+.labor svg text.l-text2 {
+	fill: var(--ds-signal-2);
+}
+.labor svg .l-spitze3,
+.labor svg text.l-text3 {
+	fill: var(--ds-tuerkis);
+}
+.labor svg text[class^='l-text'] {
+	font-size: 17px;
+	font-weight: 700;
+}
+.labor svg .l-bezug {
+	stroke-dasharray: 2 4;
+	opacity: 0.6;
+}
+.labor-titel .l-text1 {
+	color: var(--ds-signal-1);
+}
+.labor-titel .l-text2 {
+	color: var(--ds-signal-2);
+}
+.labor-werte {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr));
+	gap: 0.5rem;
+	margin: 0.9rem 0 0;
+}
+.labor-werte div {
+	padding: 0.45rem 0.7rem;
+	border-radius: var(--ds-radius-klein);
+	background: var(--ds-flaeche-2);
+}
+.labor-werte dt {
+	font-size: var(--sl-text-xs);
+	color: var(--ds-text-leise);
+}
+.labor-werte dd {
+	margin: 0;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.labor-info {
+	min-height: 3em; /* Seite springt nicht, wenn der Text kürzer oder länger wird */
+	margin-top: 0.75rem;
+	font-size: var(--sl-text-sm);
+	color: var(--ds-text-leise);
+}
+/* Handy: breite Diagramme werden stark verkleinert → Schrift im SVG-Maßstab vergrößern */
+@media (max-width: 40rem) {
+	.labor {
+		padding: 0.9rem 0.75rem;
+	}
+	.labor svg[viewBox^='0 0 640'] text {
+		font-size: 22px;
+	}
+	.labor svg[viewBox^='0 0 640'] :is(.l-kurve1, .l-kurve2) {
+		stroke-width: 4;
+	}
+	.labor svg[viewBox^='0 0 640'] .l-ideal {
+		stroke-width: 2.5;
+	}
+}

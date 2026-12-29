@@ -1,0 +1,30 @@
+---
+// Schieberegler für die interaktiven Labore (logarithmische Teilung). Ausgewertet von src/lib/labor-anzeige.ts.
+//   <Schieber name="f" label="Signalfrequenz f" min={10} max={100000} start={1000} einheit="Hz" />
+interface Props {
+	name: string;
+	/** darf <sub> enthalten, z. B. „Verstärkung K<sub>P</sub>“ */
+	label: string;
+	min: number;
+	max: number;
+	start: number;
+	einheit?: string;
+}
+const { name, label, min, max, start, einheit = '' } = Astro.props;
+---
+
+<label class="labor-schieber">
+	<span class="labor-schieber__kopf"><span set:html={label} /><output></output></span>
+	<input
+		type="range"
+		min="0"
+		max="300"
+		step="1"
+		autocomplete="off"
+		data-schieber={name}
+		data-min={min}
+		data-max={max}
+		data-start={start}
+		data-einheit={einheit}
+	/>
+</label>
