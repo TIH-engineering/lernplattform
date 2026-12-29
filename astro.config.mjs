@@ -24,10 +24,11 @@ const inArbeit = { text: 'in Arbeit', variant: /** @type {const} */ ('note') };
 /**
  * @param {string} label
  * @param {string} ordner
- * @param {{ theorieOrdner?: boolean, zusatz?: [string, string][], rechenLabel?: string }} [optionen]
+ * @param {{ theorieOrdner?: boolean, zusatz?: [string, string][], rechenLabel?: string, interaktiv?: boolean }} [optionen]
  */
+// interaktiv: Seite „interaktiv.mdx“ mit Laboren zum Ausprobieren
 // rechenLabel: anderer Name für die Seite „rechenbeispiele“ (z. B. „Programmieraufgaben“)
-const thema = (label, ordner, { theorieOrdner = false, zusatz = [], rechenLabel = 'Rechenbeispiele' } = {}) => ({
+const thema = (label, ordner, { theorieOrdner = false, zusatz = [], rechenLabel = 'Rechenbeispiele', interaktiv = false } = {}) => ({
 	label,
 	collapsed: true,
 	items: [
@@ -37,6 +38,7 @@ const thema = (label, ordner, { theorieOrdner = false, zusatz = [], rechenLabel 
 			: { label: 'Theorie', slug: `${ordner}/theorie` },
 		{ label: rechenLabel, slug: `${ordner}/rechenbeispiele` },
 		{ label: 'Praxisbeispiele', slug: `${ordner}/praxisbeispiele` },
+		...(interaktiv ? [{ label: 'Interaktiv', slug: `${ordner}/interaktiv` }] : []),
 		{ label: 'Quiz', slug: `${ordner}/quiz` },
 		...zusatz.map(([l, s]) => ({ label: l, slug: `${ordner}/${s}` })),
 	],
@@ -48,6 +50,8 @@ const thema = (label, ordner, { theorieOrdner = false, zusatz = [], rechenLabel 
 //        LTspice-Kontrolle; Praxisbeispiele = Alltagsgerät/Anwendung, Maschine mit Typenschild, Labor-/Werkstattsituation.
 // Themen in nurBeispiele hätten nur eine Seite „Beispiele“ (rechenbeispiele.mdx) – derzeit keine.
 const nurBeispiele = new Set([]);
+// Grundlagen-Themen mit einer Seite „Interaktiv“ (interaktiv.mdx)
+const mitInteraktiv = new Set(['schaltungen', 'kondensator', 'komplexe-rechnung', 'resonanz-filter']);
 const grundlagenThemen = [
 	['Grundbegriffe, Strom und Spannung', 'grundbegriffe'],
 	['Ohmsches Gesetz und Quellen', 'ohmsches-gesetz'],
@@ -80,6 +84,7 @@ const grundlagen = {
 							{ label: 'Rechenbeispiele', slug: `grundlagen/${ordner}/rechenbeispiele` },
 							{ label: 'Praxisbeispiele', slug: `grundlagen/${ordner}/praxisbeispiele` },
 						]),
+				...(mitInteraktiv.has(ordner) ? [{ label: 'Interaktiv', slug: `grundlagen/${ordner}/interaktiv` }] : []),
 				{ label: 'Quiz', slug: `grundlagen/${ordner}/quiz` },
 			],
 		})),
@@ -123,10 +128,10 @@ export default defineConfig({
 				{
 					label: 'Elektronik',
 					items: [
-						thema('Dioden', 'dioden'),
-						thema('Transistoren', 'transistoren', { theorieOrdner: true }),
-						thema('Operationsverstärker', 'operationsverstaerker'),
-						thema('Filter und Spektren', 'filter', { theorieOrdner: true }),
+						thema('Dioden', 'dioden', { interaktiv: true }),
+						thema('Transistoren', 'transistoren', { theorieOrdner: true, interaktiv: true }),
+						thema('Operationsverstärker', 'operationsverstaerker', { interaktiv: true }),
+						thema('Filter und Spektren', 'filter', { theorieOrdner: true, interaktiv: true }),
 						thema('Oszillatoren', 'oszillatoren', { theorieOrdner: true }),
 						thema('Thermische Auslegung', 'thermische-auslegung'),
 						// Ergänzung: nur C-Grundlagen für einfache Mikrocontroller-Programme (wird nicht erweitert)
@@ -141,9 +146,10 @@ export default defineConfig({
 				{
 					label: 'Energietechnik',
 					items: [
-						thema('Drehstrom', 'drehstrom'),
+						thema('Drehstrom', 'drehstrom', { interaktiv: true }),
 						thema('Leistungselektronik', 'leistungselektronik', {
 							theorieOrdner: true,
+							interaktiv: true,
 							zusatz: [
 								['Simulationen', 'simulationen'],
 								['Datenblätter', 'literatur'],
@@ -156,7 +162,7 @@ export default defineConfig({
 					label: 'Mess- und Regelungstechnik',
 					items: [
 						thema('Grundlagen der Messtechnik', 'messtechnik'),
-						thema('Messfehler und Messunsicherheit', 'messfehler'),
+						thema('Messfehler und Messunsicherheit', 'messfehler', { interaktiv: true }),
 						thema('Signalkennwerte', 'signalkennwerte'),
 						thema('Sensoren', 'sensoren'),
 						thema('Messwerke und Messbereiche', 'messwerke'),
@@ -167,7 +173,7 @@ export default defineConfig({
 						thema('Messverstärker und Schnittstellen', 'messverstaerker'),
 						thema('A/D- und D/A-Umsetzer', 'ad-da-umsetzer'),
 						thema('Aktuatoren', 'aktuatoren', { theorieOrdner: true }),
-						thema('Regelungstechnik', 'regelungstechnik', { theorieOrdner: true }),
+						thema('Regelungstechnik', 'regelungstechnik', { theorieOrdner: true, interaktiv: true }),
 					],
 				},
 				// 5) Projektmanagement: statt Rechenbeispielen Fallbeispiele

@@ -1,0 +1,148 @@
+---
+// Interaktive Lernvisualisierung: unsymmetrische Last in Sternschaltung, Neutralleiterstrom und Neutralleiterbruch.  <DrehstromLabor />
+// Startwerte wie im Rechenbeispiel „Neutralleiterstrom mit drei Lasten“ (10 A, 5 A, 8 A, ohmsch).
+import Knopfgruppe from './Knopfgruppe.astro';
+import LaborDiagramm from './LaborDiagramm.astro';
+import Schieber from './Schieber.astro';
+const pfeil = 'd' + Math.random().toString(36).slice(2, 8);
+---
+
+<figure class="labor not-content" data-labor="drehstrom" data-pfeil={pfeil}>
+	<div class="labor-steuerung">
+		<Knopfgruppe name="n" legende="Neutralleiter" werte={[['mit', 'angeschlossen'], ['bruch', 'unterbrochen']]} />
+		<div class="labor-regler">
+			<Schieber name="i1" label="Last an L1" min={0} max={16} start={10} schritt={0.5} einheit="A" />
+			<Schieber name="i2" label="Last an L2" min={0} max={16} start={5} schritt={0.5} einheit="A" />
+			<Schieber name="i3" label="Last an L3" min={0} max={16} start={8} schritt={0.5} einheit="A" />
+			<Schieber name="p1" label="φ<sub>1</sub>" min={-80} max={80} start={0} schritt={5} einheit="°" />
+			<Schieber name="p2" label="φ<sub>2</sub>" min={-80} max={80} start={0} schritt={5} einheit="°" />
+			<Schieber name="p3" label="φ<sub>3</sub>" min={-80} max={80} start={0} schritt={5} einheit="°" />
+		</div>
+		<div class="labor-knoepfe"><button type="button" data-gleich>alle Lasten gleich (10 A, ohmsch)</button></div>
+	</div>
+	<div class="labor-paar">
+		<div class="labor-diagramm">
+			<p class="labor-titel" data-titel></p>
+			<svg viewBox="0 0 340 320" role="img" data-svg="zeiger">
+				<defs>
+					{
+						['1', '2', '3', '0'].map((n) => (
+							<marker id={`${pfeil}-${n}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+								<path d="M0 0.8 L10 5 L0 9.2z" class={`l-spitze${n}`} />
+							</marker>
+						))
+					}
+				</defs>
+				<g data-zeiger></g>
+			</svg>
+		</div>
+		<LaborDiagramm
+			name="zeit"
+			hoehe={320}
+			breite={340}
+			kurven={[['i1', 'l-kurve1'], ['i2', 'l-kurve2'], ['i3', 'l-kurve3'], ['in', 'l-kurve0 l-strich']]}
+		>
+			<span class="l-text1">i<sub>1</sub></span>, <span class="l-text2">i<sub>2</sub></span>, <span class="l-text3">i<sub>3</sub></span> und i<sub>N</sub> (gestrichelt)
+		</LaborDiagramm>
+	</div>
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { drehstrom } from '../lib/labor-rechnung.mjs';
+	import { Diagramm, Schieber, ausgeben, el, knopfgruppe, schoen, setzeText, starte, zahl } from '../lib/labor-anzeige';
+
+	starte('drehstrom', (fig) => {
+		const d = new Diagramm(fig, 'zeit');
+		const svg = fig.querySelector<SVGSVGElement>('[data-svg="zeiger"]')!;
+		const g = svg.querySelector('[data-zeiger]')!;
+		const id = fig.dataset.pfeil;
+		const pfeil = (x1: number, y1: number, x2: number, y2: number, n: number, klasse = '') =>
+			el('line', { x1, y1, x2, y2, class: `l-zeiger${n} ${klasse}`, ...(Math.hypot(x2 - x1, y2 - y1) < 9 ? {} : { 'marker-end': `url(#${id}-${n})` }) });
+		/** Beschriftung etwas hinter der Zeigerspitze */
+		const wort = (x0: number, y0: number, x: number, y: number, t: string, n: number) => {
+			const l = Math.hypot(x - x0, y - y0) || 1;
+			return el('text', { x: x + ((x - x0) / l) * 16, y: y + ((y - y0) / l) * 16 + 6, 'text-anchor': 'middle', class: `l-text${n}` }, t);
+		};
+
+		const zeichne = () => {
+			const mit = neutral() === 'mit';
+			const strom = i.map((s) => s.wert);
+			const w = drehstrom(strom, p.map((s) => s.wert), mit);
+			const [cx, cy] = mit ? [170, 160] : [140, 160];
+			const e: Element[] = [];
+			if (mit) {
+				const m = 118 / Math.max(...w.iBetrag, w.iNBetrag, 0.5);
+				w.i.forEach((z, k) => {
+					if (w.iBetrag[k] < 0.01) return;
+					const [x, y] = [cx + z.re * m, cy - z.im * m];
+					e.push(pfeil(cx, cy, x, y, k + 1), wort(cx, cy, x, y, `I${'₁₂₃'[k]}`, k + 1));
+				});
+				if (w.iNBetrag > 0.05) {
+					const [x, y] = [cx + w.iN.re * m, cy - w.iN.im * m];
+					e.push(pfeil(cx, cy, x, y, 0, 'l-strich'), wort(cx, cy, x, y, 'Iɴ', 0));
+				}
+			} else {
+				// Spannungsdreieck: Außenleiter fest, Sternpunkt N' verschoben
+				const m = 125 / 230;
+				const ort = (z: { re: number; im: number }) => [cx + z.re * m, cy - z.im * m];
+				const ecken = w.u.map(ort);
+				const [nx, ny] = ort(w.un);
+				e.push(el('polyline', { points: [...ecken, ecken[0]].map((q) => q.join(',')).join(' '), class: 'l-bezug' }));
+				ecken.forEach(([x, y], k) => {
+					e.push(pfeil(nx, ny, x, y, k + 1));
+					e.push(el('text', { x: k === 0 ? x + 8 : x - 12, y: y + (k === 1 ? 14 : 4), 'text-anchor': k === 0 ? 'start' : 'end', class: `l-text${k + 1}` }, `L${k + 1}`));
+				});
+				e.push(el('circle', { cx, cy, r: 3.5, class: 'l-neutral' }), el('text', { x: cx + 8, y: cy - 8 }, 'N'));
+				if (Math.hypot(nx - cx, ny - cy) > 6) e.push(pfeil(cx, cy, nx, ny, 0, 'l-strich'));
+			}
+			g.replaceChildren(...e);
+			setzeText(fig.querySelector('[data-titel]')!, mit ? 'Stromzeiger, Summe I_{N} gestrichelt' : 'Strangspannungen, Sternpunkt verschoben');
+
+			const max = schoen(Math.SQRT2 * Math.max(...w.iBetrag, w.iNBetrag, 0.5));
+			const r = Math.SQRT2 * Math.max(...w.iBetrag, w.iNBetrag, 0.5) <= max * 0.6 ? max * 0.6 : max;
+			d.achsen({ x: [0, 20], y: [-r, r], xName: 't in ms', yName: 'i in A', xTeile: [0, 5, 10, 15, 20].map((v) => ({ wert: v, text: String(v) })) });
+			const kurve = (z: { re: number; im: number }) => (t: number) =>
+				Math.SQRT2 * (z.re * Math.sin(0.1 * Math.PI * t) + z.im * Math.cos(0.1 * Math.PI * t));
+			w.i.forEach((z, k) => d.funktion(`i${k + 1}`, kurve(z), 300));
+			d.funktion('in', kurve(w.iN), 300);
+
+			// nur Stränge mit angeschlossener Last zählen
+			const belastet = w.uBetrag.filter((_, k) => strom[k] > 0);
+			const [uMin, uMax] = [Math.min(...belastet), Math.max(...belastet)];
+			const aktive = strom.filter((s) => s > 0).length;
+			let text: string;
+			if (aktive === 0) text = 'Keine Last angeschlossen.';
+			else if (mit) {
+				text =
+					w.iNBetrag < 0.05
+						? 'Symmetrische Last: Die drei Ströme heben sich auf, im Neutralleiter fließt kein Strom.'
+						: `Der Neutralleiter führt die Zeigersumme, ${zahl(w.iNBetrag, 2)}\u00a0A. Die Summe der Beträge wäre ${zahl(w.iBetrag.reduce((a, b) => a + b, 0), 1)}\u00a0A.`;
+				if (w.iNBetrag > Math.max(...w.iBetrag) + 0.05) text += ' Er ist hier sogar höher belastet als jeder Außenleiter.';
+			} else if (aktive === 1) text = 'Ohne Neutralleiter fehlt der einzigen Last der Rückweg: Es fließt kein Strom.';
+			else if (uMax < 235) text = 'Auch ohne Neutralleiter bleibt jede Strangspannung bei etwa 230\u00a0V, weil die Last symmetrisch ist.';
+			else text = `Der Sternpunkt verschiebt sich: Ein Strang bekommt ${zahl(uMax, 0)}\u00a0V, ein anderer nur ${zahl(uMin, 0)}\u00a0V.${uMax > 253 ? ' Mehr als 253\u00a0V (230\u00a0V + 10\u00a0%) können Geräte zerstören.' : ''}`;
+			ausgeben(
+				fig,
+				[
+					['Leiterströme L1 / L2 / L3', `${w.iBetrag.map((v) => zahl(v, 1)).join(' / ')}\u00a0A`],
+					['Neutralleiterstrom I_{N}', mit ? `${zahl(w.iNBetrag, 2)}\u00a0A` : 'unterbrochen'],
+					['Strangspannungen', mit || aktive === 0 ? '230 / 230 / 230\u00a0V' : `${w.uBetrag.map((v, k) => (strom[k] > 0 ? zahl(v, 0) : '–')).join(' / ')}\u00a0V`],
+				],
+				text,
+			);
+			svg.setAttribute('aria-label', `${mit ? 'Zeigerdiagramm der Ströme' : 'Zeigerdiagramm der Strangspannungen'}. ${fig.querySelector('[data-info]')!.textContent}`);
+			d.beschreibung = `Leiterströme über eine Periode: ${w.iBetrag.map((v, k) => `L${k + 1} ${zahl(v, 1)} A`).join(', ')}.`;
+		};
+		const i = ['i1', 'i2', 'i3'].map((n) => new Schieber(fig, n, zeichne));
+		const p = ['p1', 'p2', 'p3'].map((n) => new Schieber(fig, n, zeichne));
+		const neutral = knopfgruppe(fig, 'n', zeichne);
+		fig.querySelector('[data-gleich]')!.addEventListener('click', () => {
+			i.forEach((s) => (s.wert = 10));
+			p.forEach((s) => (s.wert = 0));
+			zeichne();
+		});
+		zeichne();
+	});
+</script>

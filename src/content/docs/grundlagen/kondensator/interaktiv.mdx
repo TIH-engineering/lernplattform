@@ -1,0 +1,30 @@
+---
+title: Interaktiv – Elektrisches Feld und Kondensator
+description: "RC-Labor: Kondensator laden und entladen."
+---
+
+import Loesung from '../../../../components/Loesung.astro';
+import RCLabor from '../../../../components/RCLabor.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+
+## RC-Labor
+
+Lade und entlade einen Kondensator über einen Widerstand. Mit dem Schieberegler „Zeitpunkt“ fährst du die Kurven entlang.
+Die dünnen Linien markieren $1\tau$ bis $5\tau$.
+
+<RCLabor />
+
+**Aufträge**
+
+1. Auf wie viel Prozent ist der Kondensator nach $1\tau$, $2\tau$ und $3\tau$ geladen? Hängt das von $R$, $C$ oder $U_\mathrm{q}$ ab?
+2. Verdopple $R$. Was passiert mit der Zeitkonstante und mit dem Anfangsstrom?
+3. Schalte auf „Entladen“. Warum ist der Strom jetzt negativ?
+
+<Loesung>
+
+1. 63 %, 86 % und 95 % – immer, egal welche Bauteile. $R$ und $C$ bestimmen nur, wie lang ein $\tau$ dauert.
+2. $\tau$ verdoppelt sich, der Anfangsstrom $U_\mathrm{q}/R$ halbiert sich.
+3. Der Kondensator gibt seine Ladung wieder ab. Der Strom fließt in die Gegenrichtung.
+
+</Loesung>

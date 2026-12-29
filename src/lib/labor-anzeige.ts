@@ -33,13 +33,14 @@ export const punkte = (p: [number, number][]) => p.map(([x, y]) => `${x.toFixed(
 
 const runde2 = (z: number) => Number(z.toPrecision(2));
 
-/** Schieberegler (Schieber.astro) mit logarithmischer Teilung, Werte auf 2 gültige Stellen gerundet */
+/** Schieberegler (Schieber.astro): logarithmisch mit 2 gültigen Stellen oder gleichmäßig mit fester Schrittweite */
 export class Schieber {
 	readonly input: HTMLInputElement;
 	private ausgabe: HTMLElement;
 	private min: number;
 	private max: number;
 	private einheit: string;
+	private schritt: number;
 	private _wert: number;
 
 	constructor(wurzel: HTMLElement, name: string, geaendert: () => void) {
@@ -48,10 +49,14 @@ export class Schieber {
 		this.min = Number(this.input.dataset.min);
 		this.max = Number(this.input.dataset.max);
 		this.einheit = this.input.dataset.einheit ?? '';
+		this.schritt = Number(this.input.dataset.schritt ?? 0);
 		this._wert = Number(this.input.dataset.start);
 		this.wert = this._wert;
 		this.input.addEventListener('input', () => {
-			this._wert = runde2(this.min * (this.max / this.min) ** (Number(this.input.value) / Number(this.input.max)));
+			const p = Number(this.input.value);
+			this._wert = this.schritt
+				? Number((this.min + p * this.schritt).toFixed(6))
+				: runde2(this.min * (this.max / this.min) ** (p / Number(this.input.max)));
 			this.beschrifte();
 			geaendert();
 		});
@@ -62,7 +67,10 @@ export class Schieber {
 	/** setzt auch Zwischenwerte exakt (z. B. die Resonanzfrequenz) */
 	set wert(w: number) {
 		this._wert = Math.min(this.max, Math.max(this.min, w));
-		this.input.value = String(Math.round((Math.log(this._wert / this.min) / Math.log(this.max / this.min)) * Number(this.input.max)));
+		const p = this.schritt
+			? (this._wert - this.min) / this.schritt
+			: (Math.log(this._wert / this.min) / Math.log(this.max / this.min)) * Number(this.input.max);
+		this.input.value = String(Math.round(p));
 		this.beschrifte();
 	}
 	set aktiv(an: boolean) {
@@ -70,7 +78,10 @@ export class Schieber {
 		this.input.closest('.labor-schieber')!.classList.toggle('labor-schieber--aus', !an);
 	}
 	private beschrifte() {
-		const t = this.einheit ? groesse(this._wert, this.einheit) : String(Number(this._wert.toPrecision(3))).replace('.', ',');
+		const stellen = (String(this.schritt).split('.')[1] ?? '').length;
+		const t = this.schritt
+			? zahl(this._wert, stellen) + (this.einheit === '°' ? '°' : this.einheit ? '\u00a0' + this.einheit : '')
+			: this.einheit ? groesse(this._wert, this.einheit) : String(Number(this._wert.toPrecision(3))).replace('.', ',');
 		this.ausgabe.textContent = t;
 		this.input.setAttribute('aria-valuetext', t);
 	}
@@ -119,3 +130,111 @@ export function gitter(
 		el('text', { x: l, y: ob - 8, class: 'l-achse' }, o.yName),
 	);
 }
+
+/** kleinste „schöne“ Zahl (1, 2, 5 · 10ⁿ), die mindestens so groß ist wie z */
+export function schoen(z: number): number {
+	const p = 10 ** Math.floor(Math.log10(z));
+	return ([1, 2, 5, 10].find((m) => m * p >= z * (1 - 1e-9)) ?? 10) * p;
+}
+
+/** schöne Teilstriche zwischen a und b, höchstens etwa n Abschnitte */
+export function teile(a: number, b: number, n = 5): number[] {
+	const s = schoen((b - a) / n);
+	const r: number[] = [];
+	for (let k = Math.ceil(a / s - 1e-9); k * s <= b + 1e-9 * s; k++) r.push(k * s);
+	return r;
+}
+
+/** Diagramm aus LaborDiagramm.astro mit linearen Achsen */
+export class Diagramm {
+	readonly svg: SVGSVGElement;
+	readonly links: number;
+	readonly rechts: number;
+	readonly oben = 30;
+	readonly unten: number;
+	private bx: [number, number] = [0, 1];
+	private by: [number, number] = [0, 1];
+
+	constructor(wurzel: HTMLElement, name: string) {
+		this.svg = wurzel.querySelector<SVGSVGElement>(`[data-svg="${name}"]`)!;
+		const { width, height } = this.svg.viewBox.baseVal;
+		this.links = Number(this.svg.dataset.links);
+		this.rechts = width - 16;
+		this.unten = height - 32;
+	}
+	X = (v: number) => this.links + ((v - this.bx[0]) / (this.bx[1] - this.bx[0])) * (this.rechts - this.links);
+	/** Werte weit außerhalb werden begrenzt; abgeschnitten wird am Rand durch clipPath */
+	Y = (v: number) => {
+		const p = (v - this.by[0]) / (this.by[1] - this.by[0]);
+		return this.unten - Math.max(-20, Math.min(21, p)) * (this.unten - this.oben);
+	};
+	achsen(o: { x: [number, number]; y: [number, number]; xName: string; yName: string; xTeile?: { wert: number; text: string }[]; yTeile?: number[] }) {
+		this.bx = o.x;
+		this.by = o.y;
+		const text = (v: number, alle: number[]) => {
+			const s = alle.length > 1 ? Math.abs(alle[1] - alle[0]) : 1;
+			return zahl(v, Math.max(0, Math.min(4, -Math.floor(Math.log10(s) + 1e-9))));
+		};
+		const xt = teile(...o.x, 6);
+		const yt = o.yTeile ?? teile(...o.y, this.unten - this.oben > 150 ? 5 : 4);
+		gitter(this.svg.querySelector('.l-gitter')!, {
+			rahmen: [this.links, this.oben, this.rechts, this.unten],
+			x: o.xTeile ? o.xTeile.map((t) => ({ pos: this.X(t.wert), text: t.text })) : xt.map((v) => ({ pos: this.X(v), text: text(v, xt) })),
+			y: yt.map((v) => ({ pos: this.Y(v), text: text(v, yt) })),
+			xName: o.xName,
+			yName: o.yName,
+			null: o.y[0] < 0 && o.y[1] > 0 ? this.Y(0) : undefined,
+		});
+	}
+	kurve(name: string, p: [number, number][]) {
+		this.svg.querySelector(`[data-kurve="${name}"]`)!.setAttribute('points', punkte(p.map(([x, y]) => [this.X(x), this.Y(y)])));
+	}
+	/** Funktion über dem ganzen x-Bereich zeichnen */
+	funktion(name: string, fkt: (x: number) => number, n = 500) {
+		const [a, b] = this.bx;
+		this.kurve(name, Array.from({ length: n + 1 }, (_, k) => [a + ((b - a) * k) / n, fkt(a + ((b - a) * k) / n)]));
+	}
+	marken(...e: Element[]) {
+		this.svg.querySelector('.l-marke')!.replaceChildren(...e);
+	}
+	punkt = (x: number, y: number, r = 6) => el('circle', { cx: this.X(x), cy: this.Y(y), r });
+	senkrecht = (x: number, klasse = 'l-f0') => el('line', { x1: this.X(x), x2: this.X(x), y1: this.oben, y2: this.unten, class: klasse });
+	waagrecht = (y: number, klasse = 'l-f0') => el('line', { x1: this.links, x2: this.rechts, y1: this.Y(y), y2: this.Y(y), class: klasse });
+	set beschreibung(t: string) {
+		this.svg.setAttribute('aria-label', ohneTiefstellung(t));
+	}
+}
+
+const ohneTiefstellung = (t: string) => t.replace(/_\{?([^\s{}]+)\}?/g, '$1');
+
+/** Text mit Tiefstellungen: „U_{2} und I_L“ → U₂ und I_L als <sub> (nur für eigene, feste Texte) */
+export function setzeText(ziel: Element, t: string) {
+	ziel.replaceChildren(
+		...t.split(/(_\{[^}]+\})/).map((s) => {
+			if (!s.startsWith('_{')) return document.createTextNode(s);
+			const sub = document.createElement('sub');
+			sub.textContent = s.slice(2, -1);
+			return sub;
+		}),
+	);
+}
+
+/** Kennwerte unter den Diagrammen und Erklärtext (Tiefstellung mit _{…}) */
+export function ausgeben(fig: HTMLElement, werte: [string, string][], text: string) {
+	fig.querySelector('[data-werte]')!.replaceChildren(
+		...werte.map(([name, wert]) => {
+			const div = document.createElement('div');
+			const dt = document.createElement('dt');
+			const dd = document.createElement('dd');
+			setzeText(dt, name);
+			dd.textContent = wert;
+			div.append(dt, dd);
+			return div;
+		}),
+	);
+	setzeText(fig.querySelector('[data-info]')!, text);
+}
+
+/** Labor einrichten: für jedes passende Element auf der Seite einmal aufrufen */
+export const starte = (name: string, einrichten: (fig: HTMLElement) => void) =>
+	document.querySelectorAll<HTMLElement>(`[data-labor="${name}"]`).forEach(einrichten);

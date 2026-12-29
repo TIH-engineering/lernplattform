@@ -1,0 +1,137 @@
+---
+// Interaktive Lernvisualisierung: Messreihe würfeln, Histogramm, Mittelwert und Vertrauensbereich.  <MessreihenLabor />
+import LaborDiagramm from './LaborDiagramm.astro';
+import Schieber from './Schieber.astro';
+---
+
+<figure class="labor not-content" data-labor="messreihe">
+	<div class="labor-steuerung">
+		<div class="labor-knoepfe">
+			<button type="button" data-plus="1">+ 1 Messung</button>
+			<button type="button" data-plus="10">+ 10</button>
+			<button type="button" data-plus="100">+ 100</button>
+			<button type="button" data-plus="1000">bis 1000</button>
+			<button type="button" data-neu>neu beginnen</button>
+		</div>
+		<div class="labor-regler">
+			<Schieber name="s" label="zufällige Streuung σ" min={0.02} max={0.2} start={0.1} schritt={0.01} einheit="V" />
+			<Schieber name="o" label="systematischer Fehler" min={-0.3} max={0.3} start={0} schritt={0.02} einheit="V" />
+		</div>
+	</div>
+	<LaborDiagramm name="histogramm" hoehe={260} kurven={[['glocke', 'l-kurve0']]}>
+		<span class="l-text1">Häufigkeit der Messwerte</span>, wahrer Wert gestrichelt
+	</LaborDiagramm>
+	<LaborDiagramm name="verlauf" hoehe={230} kurven={[['oben', 'l-kurve2 l-duenn'], ['unten', 'l-kurve2 l-duenn'], ['mittel', 'l-kurve1']]}>
+		<span class="l-text1">Mittelwert</span> und <span class="l-text2">95-%-Vertrauensbereich</span> über der Zahl der Messungen
+	</LaborDiagramm>
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { normal, statistik, vertrauensfaktor, zufall } from '../lib/labor-rechnung.mjs';
+	import { Diagramm, Schieber, ausgeben, el, schoen, starte, zahl } from '../lib/labor-anzeige';
+
+	const WAHR = 5;
+	const MAX = 1000;
+	const KLASSE = 0.05; // Klassenbreite in V
+	const [VON, BIS] = [4.2, 5.8];
+	starte('messreihe', (fig) => {
+		const dh = new Diagramm(fig, 'histogramm');
+		const dv = new Diagramm(fig, 'verlauf');
+		let rnd = zufall(Math.floor(Math.random() * 1e9));
+		let z: number[] = []; // normalverteilte Zufallszahlen, daraus x = wahrer Wert + systematischer Fehler + σ·z
+		const plus = (n: number) => {
+			for (let k = 0; k < n && z.length < MAX; k++) z.push(normal(rnd));
+		};
+		const zeichne = () => {
+			const [sigma, off] = [s.wert, o.wert];
+			const x = z.map((v) => WAHR + off + sigma * v);
+			const n = x.length;
+			const w = statistik(x);
+
+			// Histogramm
+			const anzahl = new Array(Math.round((BIS - VON) / KLASSE)).fill(0);
+			for (const v of x) {
+				const k = Math.floor((v - VON) / KLASSE + 1e-9);
+				if (k >= 0 && k < anzahl.length) anzahl[k]++;
+			}
+			const dichte = (v: number) => (n * KLASSE * Math.exp(-(((v - WAHR - off) / sigma) ** 2) / 2)) / (sigma * Math.sqrt(2 * Math.PI));
+			const hMax = Math.max(4, ...anzahl, dichte(WAHR + off));
+			dh.achsen({ x: [VON, BIS], y: [0, schoen(hMax * 1.02)], xName: 'Messwert in V', yName: 'Anzahl' });
+			dh.funktion('glocke', dichte, 400);
+			dh.marken(
+				...anzahl.flatMap((a, k) => {
+					if (!a) return [];
+					const [x1, x2] = [dh.X(VON + k * KLASSE), dh.X(VON + (k + 1) * KLASSE)];
+					return [el('rect', { x: x1 + 0.5, y: dh.Y(a), width: x2 - x1 - 1, height: dh.unten - dh.Y(a), class: 'l-balken' })];
+				}),
+				dh.senkrecht(WAHR),
+			);
+
+			// laufender Mittelwert mit Vertrauensbereich (Welford)
+			const nMax = [10, 20, 50, 100, 200, 500, 1000].find((g) => n <= g)!;
+			const h = Math.max(0.1, 3 * sigma, Math.abs(off) * 1.4);
+			dv.achsen({ x: [0, nMax], y: [WAHR - h, WAHR + h], xName: 'Zahl der Messungen n', yName: 'x̄ in V' });
+			const [mittel, oben, unten]: [number, number][][] = [[], [], []];
+			let [m, q] = [0, 0];
+			x.forEach((v, k) => {
+				const alt = m;
+				m += (v - m) / (k + 1);
+				q += (v - alt) * (v - m);
+				mittel.push([k + 1, m]);
+				if (k >= 2) {
+					const breite = (vertrauensfaktor(k + 1) * Math.sqrt(q / k)) / Math.sqrt(k + 1);
+					oben.push([k + 1, m + breite]);
+					unten.push([k + 1, m - breite]);
+				}
+			});
+			dv.kurve('mittel', mittel);
+			dv.kurve('oben', oben);
+			dv.kurve('unten', unten);
+			dv.marken(dv.waagrecht(WAHR), ...(n ? [dv.punkt(n, w.mittel, 4.5)] : []));
+
+			const drin = x.filter((v) => Math.abs(v - WAHR - off) <= sigma).length;
+			const trifft = n > 1 && Math.abs(w.mittel - WAHR) <= w.vertrauen;
+			let text: string;
+			if (n < 2) text = 'Mit einer einzigen Messung lässt sich keine Streuung angeben. Füge Messungen hinzu.';
+			else if (Math.abs(off) > 0.001)
+				text = trifft
+					? 'Der systematische Fehler geht hier noch in der Streuung unter. Mit mehr Messungen wird er sichtbar.'
+					: 'Mehr Messungen helfen nicht: Der Mittelwert wird immer sicherer, liegt aber neben dem wahren Wert. Ein systematischer Fehler lässt sich nicht wegmitteln.';
+			else
+				text = trifft
+					? 'Der wahre Wert liegt im Vertrauensbereich. Bei vielen Wiederholungen der ganzen Messreihe trifft das in etwa 95 % der Fälle zu.'
+					: 'Der wahre Wert liegt diesmal außerhalb des Vertrauensbereichs. Das kommt bei etwa 5 % aller Messreihen vor.';
+			ausgeben(
+				fig,
+				[
+					['Messungen n', n >= MAX ? `${n} (Höchstzahl)` : String(n)],
+					['Mittelwert x̄', `${zahl(w.mittel, 3)}\u00a0V`],
+					['Standardabweichung s', n > 1 ? `${zahl(w.s, 3)}\u00a0V` : '–'],
+					['Vertrauensbereich (95\u00a0%)', n > 1 ? `±${zahl(w.vertrauen, 3)}\u00a0V` : '–'],
+					['Anteil in μ ± 1σ', `${zahl((drin / n) * 100, 0)}\u00a0% (Theorie 68\u00a0%)`],
+				],
+				text,
+			);
+			dh.beschreibung = `Histogramm aus ${n} Messwerten, Mittelwert ${zahl(w.mittel, 3)} V, wahrer Wert 5 V.`;
+			dv.beschreibung = `Laufender Mittelwert über ${n} Messungen${n > 1 ? `, zuletzt ${zahl(w.mittel, 3)} V ± ${zahl(w.vertrauen, 3)} V` : ''}.`;
+		};
+		const s = new Schieber(fig, 's', zeichne);
+		const o = new Schieber(fig, 'o', zeichne);
+		fig.querySelectorAll<HTMLElement>('[data-plus]').forEach((b) =>
+			b.addEventListener('click', () => {
+				plus(Number(b.dataset.plus));
+				zeichne();
+			}),
+		);
+		fig.querySelector('[data-neu]')!.addEventListener('click', () => {
+			rnd = zufall(Math.floor(Math.random() * 1e9));
+			z = [];
+			plus(5);
+			zeichne();
+		});
+		plus(5);
+		zeichne();
+	});
+</script>

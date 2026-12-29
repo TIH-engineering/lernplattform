@@ -1100,3 +1100,64 @@ details.loesung > :last-child {
 		stroke-width: 2.5;
 	}
 }
+/* weitere Bausteine der Labore */
+.labor-paar svg text {
+	font-size: 16px;
+}
+.labor [hidden] {
+	display: none;
+}
+.labor-regler {
+	align-items: end;
+}
+.labor-regler--paare {
+	margin-top: 0.6rem;
+}
+.labor svg .l-kurve3 {
+	stroke: var(--ds-tuerkis);
+	stroke-width: 2.5;
+}
+.labor svg .l-duenn {
+	stroke-width: 1.4;
+}
+.labor svg .l-dick {
+	stroke-width: 6;
+	stroke-linecap: round;
+	opacity: 0.75;
+}
+.labor svg .l-schar {
+	stroke-width: 1.2;
+	opacity: 0.45;
+}
+.labor svg text.l-klein {
+	font-size: 12px;
+	opacity: 0.75;
+}
+.labor svg .l-marke .l-mittel {
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-dasharray: 6 5;
+}
+.labor svg .l-balken {
+	fill: var(--ds-signal-1);
+	opacity: 0.45;
+}
+.labor svg .l-neutral,
+.labor svg .l-kreis circle {
+	fill: currentColor;
+}
+.labor svg .l-draht :is(path, rect, circle) {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+}
+.labor svg .l-draht rect,
+.labor svg .l-draht circle {
+	fill: var(--ds-flaeche);
+}
+.labor svg .l-aus {
+	opacity: 0.2;
+}
+.labor-titel .l-text3 {
+	color: var(--ds-tuerkis);
+}

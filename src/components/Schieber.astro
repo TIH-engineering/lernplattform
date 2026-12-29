@@ -1,5 +1,6 @@
 ---
-// Schieberegler für die interaktiven Labore (logarithmische Teilung). Ausgewertet von src/lib/labor-anzeige.ts.
+// Schieberegler für die interaktiven Labore. Ausgewertet von src/lib/labor-anzeige.ts.
+// Ohne „schritt“ logarithmisch geteilt (Einheit mit Vorsatz: 1,5 kHz), mit „schritt“ gleichmäßig (Einheit bleibt).
 //   <Schieber name="f" label="Signalfrequenz f" min={10} max={100000} start={1000} einheit="Hz" />
 interface Props {
 	name: string;
@@ -9,8 +10,10 @@ interface Props {
 	max: number;
 	start: number;
 	einheit?: string;
+	/** gleichmäßige Teilung mit dieser Schrittweite, z. B. 0.05 */
+	schritt?: number;
 }
-const { name, label, min, max, start, einheit = '' } = Astro.props;
+const { name, label, min, max, start, einheit = '', schritt } = Astro.props;
 ---
 
 <label class="labor-schieber">
@@ -18,7 +21,7 @@ const { name, label, min, max, start, einheit = '' } = Astro.props;
 	<input
 		type="range"
 		min="0"
-		max="300"
+		max={schritt ? Math.round((max - min) / schritt) : 300}
 		step="1"
 		autocomplete="off"
 		data-schieber={name}
@@ -26,5 +29,6 @@ const { name, label, min, max, start, einheit = '' } = Astro.props;
 		data-max={max}
 		data-start={start}
 		data-einheit={einheit}
+		data-schritt={schritt}
 	/>
 </label>

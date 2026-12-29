@@ -1,0 +1,104 @@
+---
+// Interaktive Lernvisualisierung: Arbeitspunkt der Emitterschaltung im Kennlinienfeld.  <ArbeitspunktLabor />
+// UB = 12 V und RE = 1 kΩ fest; Startwerte wie im Beispiel der Theorieseite (RC = 4,7 kΩ, B = 200, IC ≈ 1,16 mA).
+import LaborDiagramm from './LaborDiagramm.astro';
+import Schieber from './Schieber.astro';
+---
+
+<figure class="labor not-content" data-labor="arbeitspunkt">
+	<div class="labor-steuerung">
+		<div class="labor-regler">
+			<Schieber name="ib" label="Basisstrom I<sub>B</sub>" min={0} max={16} start={5.8} schritt={0.2} einheit="µA" />
+			<Schieber name="a" label="Signalamplitude" min={0} max={8} start={3} schritt={0.2} einheit="µA" />
+			<Schieber name="rc" label="Widerstand R<sub>C</sub>" min={1000} max={10000} start={4700} einheit="Ω" />
+			<Schieber name="b" label="Stromverstärkung B" min={100} max={300} start={200} schritt={10} />
+		</div>
+	</div>
+	<div class="labor-paar">
+		<LaborDiagramm
+			name="feld"
+			hoehe={320}
+			breite={340}
+			kurven={[['k1', 'l-schar'], ['k2', 'l-schar'], ['k3', 'l-schar'], ['k4', 'l-schar'], ['k5', 'l-schar'], ['gerade', 'l-kurve0'], ['ib', 'l-kurve2'], ['weg', 'l-kurve1 l-dick']]}
+		>
+			Kennlinienfeld mit Arbeitsgerade
+		</LaborDiagramm>
+		<LaborDiagramm name="zeit" hoehe={320} breite={340} kurven={[['ideal', 'l-ideal'], ['uce', 'l-kurve1']]}>
+			<span class="l-text1">u<sub>CE</sub>(t)</span>, unverzerrt gestrichelt
+		</LaborDiagramm>
+	</div>
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { arbeitspunkt, kennlinie } from '../lib/labor-rechnung.mjs';
+	import { Diagramm, Schieber, ausgeben, el, groesse, starte, zahl } from '../lib/labor-anzeige';
+
+	const UB = 12;
+	const RE = 1000;
+	starte('arbeitspunkt', (fig) => {
+		const df = new Diagramm(fig, 'feld');
+		const dz = new Diagramm(fig, 'zeit');
+		const zeichne = () => {
+			const [i0, ia, bw] = [ib.wert * 1e-6, a.wert * 1e-6, b.wert];
+			const r = rc.wert + RE;
+			const ap = arbeitspunkt(i0, bw, UB, r);
+			const icMax = 4; // mA
+			df.achsen({ x: [0, 13], y: [0, icMax], xName: 'uᴄᴇ in V', yName: 'iᴄ in mA', xTeile: [0, 2, 4, 6, 8, 10, 12].map((v) => ({ wert: v, text: String(v) })), yTeile: [0, 1, 2, 3, 4] });
+			const schar = [3, 6, 9, 12, 15];
+			schar.forEach((s, k) => df.funktion(`k${k + 1}`, (u) => kennlinie(s * 1e-6, bw, u) * 1000, 260));
+			df.funktion('ib', (u) => kennlinie(i0, bw, u) * 1000, 260);
+			df.kurve('gerade', [[0, (UB / r) * 1000], [UB, 0]]);
+
+			// Aussteuerung: Punkt wandert mit dem Basisstrom auf der Arbeitsgeraden
+			const n = 400;
+			const lauf = Array.from({ length: n + 1 }, (_, k) => arbeitspunkt(i0 + ia * Math.sin((4 * Math.PI * k) / n), bw, UB, r));
+			const us = lauf.map((p) => p.uce);
+			const [uMin, uMax] = [Math.min(...us), Math.max(...us)];
+			df.kurve('weg', [[uMin, ((UB - uMin) / r) * 1000], [uMax, ((UB - uMax) / r) * 1000]]);
+			const namen = schar.filter((s) => s * bw * 1e-3 < icMax * 0.97);
+			df.marken(
+				...namen.map((s) => el('text', { x: df.rechts, y: df.Y(s * bw * 1e-3) - 5, 'text-anchor': 'end', class: 'l-klein' }, `${s} µA`)),
+				df.punkt(ap.uce, ap.ic * 1000, 7),
+			);
+
+			dz.achsen({ x: [0, 2], y: [-4, 16], xName: 't / T', yName: 'uᴄᴇ in V', yTeile: [0, 4, 8, 12] });
+			dz.kurve('uce', us.map((u, k) => [(2 * k) / n, u]));
+			// ohne Begrenzung: um den Arbeitspunkt geradlinig weitergerechnet
+			dz.funktion('ideal', (t) => UB - bw * (i0 + ia * Math.sin(2 * Math.PI * t)) * r);
+			dz.marken(dz.waagrecht(ap.uce));
+
+			const sperrt = ia > 0 && i0 - ia < -1e-12;
+			// Übersteuerung: Kollektorstrom deutlich kleiner als B·iB
+			const spitze = arbeitspunkt(i0 + ia, bw, UB, r);
+			const gesaettigt = spitze.ic < 0.95 * bw * (i0 + ia);
+			const apSatt = ap.ic < 0.95 * bw * i0;
+			let text: string;
+			if (i0 === 0) text = 'Ohne Basisstrom sperrt der Transistor. Verstärkt wird höchstens die positive Halbwelle.';
+			else if (apSatt) text = 'Der Arbeitspunkt liegt in der Sättigung: Mehr Basisstrom ändert den Kollektorstrom kaum noch. So arbeitet der Transistor als Schalter.';
+			else if (ia === 0) text = 'Kein Signal: Der Transistor bleibt im Arbeitspunkt.';
+			else if (sperrt && gesaettigt) text = 'Das Signal ist zu groß: Es wird oben (Transistor sperrt) und unten (Sättigung) abgeschnitten.';
+			else if (sperrt) text = 'Der Arbeitspunkt liegt zu tief: Der Transistor sperrt zeitweise, u_{CE} wird oben bei 12\u00a0V abgeschnitten.';
+			else if (gesaettigt) text = 'Der Arbeitspunkt liegt zu hoch: Der Transistor geht in die Sättigung, u_{CE} wird unten abgeschnitten.';
+			else text = `Unverzerrt: Der Punkt wandert zwischen ${zahl(uMin, 1)}\u00a0V und ${zahl(uMax, 1)}\u00a0V auf der Arbeitsgeraden.`;
+			ausgeben(
+				fig,
+				[
+					['Kollektorstrom I_{C}', groesse(ap.ic, 'A')],
+					['Spannung U_{CE}', groesse(ap.uce, 'V')],
+					['größtmöglicher Strom U_{B}/(R_{C} + R_{E})', groesse(UB / r, 'A')],
+					['Aussteuerung u_{CE}', `${zahl(uMin, 1)} … ${zahl(uMax, 1)}\u00a0V`],
+				],
+				text,
+			);
+			df.beschreibung = `Ausgangskennlinienfeld, Arbeitspunkt bei ${groesse(ap.uce, 'V')} und ${groesse(ap.ic, 'A')}. ${fig.querySelector('[data-info]')!.textContent}`;
+			dz.beschreibung = `Kollektor-Emitter-Spannung über zwei Perioden, zwischen ${zahl(uMin, 1)} V und ${zahl(uMax, 1)} V.`;
+		};
+		const ib = new Schieber(fig, 'ib', zeichne);
+		const a = new Schieber(fig, 'a', zeichne);
+		const rc = new Schieber(fig, 'rc', zeichne);
+		const b = new Schieber(fig, 'b', zeichne);
+		zeichne();
+	});
+</script>

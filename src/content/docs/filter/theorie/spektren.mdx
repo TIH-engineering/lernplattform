@@ -8,7 +8,6 @@ sidebar:
 
 import Abbildung from '../../../../components/Abbildung.astro';
 import Kasten from '../../../../components/Kasten.astro';
-import FourierLabor from '../../../../components/FourierLabor.astro';
 import ZeitFrequenz from '../../../../assets/mtrs/zeit-frequenzbereich.svg';
 import Aliasing from '../../../../assets/mtrs/aliasing.svg';
 import Leckage from '../../../../assets/mtrs/leckage-fenster.svg';
@@ -86,14 +85,13 @@ $$
 
 </Kasten>
 
-### Probiere es aus
+### Was die Fourier-Reihe zeigt
 
-Wähle eine Signalform und die Zahl der Sinusschwingungen. Oben siehst du ihre Summe (durchgezogen) und das ideale Signal
-(gestrichelt), unten die zugehörigen Spektrallinien. Blasse Linien sind die Anteile, die noch fehlen.
+:::tip[Probiere es aus]
+Baue Rechteck und Dreieck Schritt für Schritt aus Sinusschwingungen auf. → [Fourier-Labor](/filter/interaktiv/#fourier-labor)
+:::
 
-<FourierLabor />
-
-Was dabei auffällt:
+Setzt man die Summe Schritt für Schritt zusammen, fällt auf:
 
 - **Schon die Grundschwingung** gibt die grobe Form vor. Jede weitere Oberschwingung macht die Flanken steiler und das Dach flacher.
 - **Nur ungerade Harmonische:** Rechteck und Dreieck sind **halbwellensymmetrisch** – die zweite Halbperiode ist das Spiegelbild der
@@ -170,6 +168,10 @@ Im Bild: $\lvert 9\,\mathrm{kHz} - 1 \cdot 10\,\mathrm{kHz} \rvert = 1\,\mathrm{
 erkennen. Abhilfe schafft nur ein **Anti-Aliasing-Tiefpass vor** dem A/D-Umsetzer, der alle Anteile oberhalb $f_\mathrm{s}/2$ ausreichend
 dämpft – siehe [A/D-Umsetzer](/ad-da-umsetzer/theorie/) und [Digitale Messtechnik](/digitale-messtechnik/theorie/). Im Alltag kennt man
 den Effekt von Filmaufnahmen, in denen sich Räder scheinbar rückwärts drehen.
+
+:::tip[Probiere es aus]
+Verändere Signal- und Abtastfrequenz und beobachte, wann ein falsches Signal erscheint. → [Abtast-Labor](/filter/interaktiv/#abtast-labor)
+:::
 
 ## 6 · Spektrale Leckage und Fensterfunktionen
 

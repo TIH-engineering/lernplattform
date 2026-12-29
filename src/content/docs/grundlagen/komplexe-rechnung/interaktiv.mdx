@@ -1,0 +1,31 @@
+---
+title: Interaktiv – Komplexe Wechselstromrechnung
+description: "Zeiger-Labor für R, L und C in Reihe oder parallel."
+---
+
+import Loesung from '../../../../components/Loesung.astro';
+import ZeigerLabor from '../../../../components/ZeigerLabor.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+
+## Zeiger-Labor
+
+$R$, $L$ und $C$ liegen an $U = 10\,\mathrm{V}$. In der Reihenschaltung ist der gemeinsame Strom die Bezugsrichtung, in der
+Parallelschaltung die gemeinsame Spannung. Verändere die Frequenz und beobachte, wie sich die Zeiger und der Phasenwinkel ändern.
+
+<ZeigerLabor r={100} l={0.02} c={1e-6} f={1500} />
+
+**Aufträge**
+
+1. Reihenschaltung mit den Startwerten: Addiere die drei Teilspannungen ohne Winkel. Warum kommt mehr als 10 V heraus?
+2. Verkleinere die Frequenz langsam. Ab wann eilt der Strom vor statt nach?
+3. Rechne $\underline{Z}$ für die Startwerte selbst aus und vergleiche Betrag und Winkel mit der Anzeige.
+
+<Loesung>
+
+1. $7{,}7 + 14{,}5 + 8{,}2 = 30{,}4\,\mathrm{V}$. Die Spannungen sind phasenverschoben und müssen **als Zeiger** addiert werden:
+   $\sqrt{7{,}7^2 + (14{,}5 - 8{,}2)^2}\,\mathrm{V} \approx 10\,\mathrm{V}$.
+2. Unterhalb von $f_0 \approx 1{,}13\,\mathrm{kHz}$. Dort ist $X_\mathrm{C} > X_\mathrm{L}$, die Schaltung wirkt kapazitiv.
+3. $X_\mathrm{L} \approx 188\,\Omega$, $X_\mathrm{C} \approx 106\,\Omega$ → $\underline{Z} = (100 + \mathrm{j}\,82)\,\Omega \approx 130\,\Omega \angle 39°$
+
+</Loesung>

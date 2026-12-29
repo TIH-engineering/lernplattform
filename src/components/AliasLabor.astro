@@ -1,0 +1,75 @@
+---
+// Interaktive Lernvisualisierung: Abtastung und Aliasing.  <AliasLabor />
+// Startwerte wie im Bild der Theorieseite (9 kHz, abgetastet mit 10 kHz).
+import LaborDiagramm from './LaborDiagramm.astro';
+import Schieber from './Schieber.astro';
+---
+
+<figure class="labor not-content" data-labor="alias">
+	<div class="labor-steuerung">
+		<div class="labor-regler">
+			<Schieber name="f" label="Signalfrequenz f" min={0.2} max={20} start={9} schritt={0.1} einheit="kHz" />
+			<Schieber name="fs" label="Abtastfrequenz f<sub>s</sub>" min={2} max={20} start={10} schritt={0.1} einheit="kHz" />
+		</div>
+		<label class="labor-haken"><input type="checkbox" autocomplete="off" checked data-signal /> wirkliches Signal zeigen</label>
+	</div>
+	<LaborDiagramm name="zeit" hoehe={260} kurven={[['signal', 'l-kurve2 l-duenn'], ['schein', 'l-kurve1']]}>
+		<span class="l-text2">Signal</span>, Abtastwerte (Punkte) und <span class="l-text1">scheinbares Signal</span>
+	</LaborDiagramm>
+	<LaborDiagramm name="falten" hoehe={220} kurven={[['kurve', 'l-kurve1']]}>Angezeigte Frequenz über der wirklichen Frequenz</LaborDiagramm>
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { alias } from '../lib/labor-rechnung.mjs';
+	import { Diagramm, Schieber, ausgeben, starte, zahl } from '../lib/labor-anzeige';
+
+	starte('alias', (fig) => {
+		const d = new Diagramm(fig, 'zeit');
+		const fd = new Diagramm(fig, 'falten');
+		const haken = fig.querySelector<HTMLInputElement>('[data-signal]')!;
+		const T = 2; // Fenster in ms
+		const zeichne = () => {
+			const [fw, fsw] = [f.wert, fs.wert];
+			const { k, fa } = alias(fw, fsw);
+			const angezeigt = Math.abs(fa);
+			const sin = (fr: number, t: number) => Math.sin(2 * Math.PI * fr * t);
+			d.achsen({ x: [0, T], y: [-1.25, 1.25], xName: 't in ms', yName: 'u / û', yTeile: [-1, 0, 1] });
+			d.kurve('signal', []);
+			if (haken.checked) d.funktion('signal', (t) => sin(fw, t), 2400);
+			const grenze = Math.abs(angezeigt - fsw / 2) < 1e-6;
+			d.funktion('schein', (t) => (grenze ? 0 : sin(fa, t)), 800);
+			const werte = Array.from({ length: Math.floor(T * fsw + 1e-9) + 1 }, (_, n) => n / fsw);
+			d.marken(...werte.map((t) => d.punkt(t, sin(fw, t), 4.5)));
+
+			fd.achsen({ x: [0, 20], y: [0, 10], xName: 'f in kHz', yName: 'angezeigt in kHz' });
+			fd.funktion('kurve', (x) => Math.abs(alias(x, fsw).fa), 1000);
+			fd.marken(fd.senkrecht(fsw / 2), fd.senkrecht(fw, ''), fd.punkt(fw, angezeigt));
+
+			const ok = fw < fsw / 2 - 1e-6;
+			ausgeben(
+				fig,
+				[
+					['halbe Abtastfrequenz f_{s}/2', `${zahl(fsw / 2, 2)}\u00a0kHz`],
+					['angezeigte Frequenz', `${zahl(angezeigt, 1)}\u00a0kHz`],
+					['Abtastwerte je Periode', zahl(fsw / fw, 1)],
+					['Abtasttheorem', ok ? 'erfüllt' : 'verletzt'],
+				],
+				ok
+					? 'Die Abtastwerte beschreiben das Signal eindeutig: Es gibt unterhalb von f_{s}/2 nur diesen einen Sinus durch die Punkte.'
+					: grenze
+						? 'Grenzfall: Das Signal liegt genau auf f_{s}/2. Alle Abtastwerte fallen hier auf die Nulldurchgänge – das Signal verschwindet.'
+						: angezeigt < 0.05
+							? 'Die Signalfrequenz ist genau ein Vielfaches der Abtastfrequenz: Jeder Abtastwert trifft dieselbe Stelle, das Signal erscheint als Gleichwert.'
+							: `Aliasing: |${zahl(fw, 1)} − ${k} · ${zahl(fsw, 1)}|\u00a0kHz = ${zahl(angezeigt, 1)}\u00a0kHz. Aus den Punkten allein ist das nicht zu erkennen.`,
+			);
+			d.beschreibung = `Signal ${zahl(fw, 1)} kHz, abgetastet mit ${zahl(fsw, 1)} kHz; scheinbare Frequenz ${zahl(angezeigt, 1)} kHz.`;
+			fd.beschreibung = `Zickzackkurve: angezeigte Frequenz steigt bis ${zahl(fsw / 2, 2)} kHz und wird dann gespiegelt.`;
+		};
+		const f = new Schieber(fig, 'f', zeichne);
+		const fs = new Schieber(fig, 'fs', zeichne);
+		haken.addEventListener('change', zeichne);
+		zeichne();
+	});
+</script>

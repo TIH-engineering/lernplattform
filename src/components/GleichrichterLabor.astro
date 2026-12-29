@@ -1,0 +1,75 @@
+---
+// Interaktive Lernvisualisierung: Gleichrichter mit Ladekondensator.  <GleichrichterLabor />
+// Startwerte wie im Rechenbeispiel „Brückengleichrichter“ (15 V, 1000 µF, 500 Ω).
+import Knopfgruppe from './Knopfgruppe.astro';
+import LaborDiagramm from './LaborDiagramm.astro';
+import Schieber from './Schieber.astro';
+---
+
+<figure class="labor not-content" data-labor="gleichrichter">
+	<div class="labor-steuerung">
+		<Knopfgruppe name="art" legende="Schaltung" werte={[['bruecke', 'Brückengleichrichter'], ['einweg', 'Einweggleichrichter']]} />
+		<Knopfgruppe name="c" legende="Ladekondensator" werte={[['mit', 'mit'], ['ohne', 'ohne']]} />
+		<div class="labor-regler">
+			<Schieber name="u" label="Wechselspannung U<sub>~</sub>" min={3} max={24} start={15} schritt={1} einheit="V" />
+			<Schieber name="cl" label="Kondensator C<sub>L</sub>" min={0.00001} max={0.01} start={0.001} einheit="F" />
+			<Schieber name="r" label="Last R<sub>L</sub>" min={10} max={10000} start={500} einheit="Ω" />
+		</div>
+	</div>
+	<LaborDiagramm name="spannung" hoehe={280} kurven={[['roh', 'l-ideal'], ['ua', 'l-kurve1']]}>
+		<span class="l-text1">Ausgangsspannung</span> und gleichgerichtete Spannung ohne Kondensator (gestrichelt)
+	</LaborDiagramm>
+	<LaborDiagramm name="strom" hoehe={200} kurven={[['id', 'l-kurve2']]}><span class="l-text2">Strom durch die Dioden</span></LaborDiagramm>
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { gleichrichter } from '../lib/labor-rechnung.mjs';
+	import { Diagramm, Schieber, ausgeben, groesse, knopfgruppe, schoen, starte, zahl } from '../lib/labor-anzeige';
+
+	starte('gleichrichter', (fig) => {
+		const du = new Diagramm(fig, 'spannung');
+		const di = new Diagramm(fig, 'strom');
+		const zeichne = () => {
+			const mitC = kond() === 'mit';
+			const bruecke = art() === 'bruecke';
+			cl.aktiv = mitC;
+			const w = gleichrichter({ ueff: u.wert, bruecke, c: mitC ? cl.wert : 0, rl: r.wert });
+			const iMax = Math.max(w.iMax, 1e-6);
+			const [fi, ei] = iMax >= 1 ? [1, 'A'] : [1000, 'mA'];
+			const x: [number, number] = [0, 40];
+			const xTeile = [0, 10, 20, 30, 40].map((v) => ({ wert: v, text: String(v) }));
+			du.achsen({ x, y: [0, Math.SQRT2 * u.wert * 1.08], xName: 't in ms', yName: 'u in V', xTeile });
+			di.achsen({ x, y: [0, schoen(iMax * fi * 1.02)], xName: 't in ms', yName: `i in ${ei}`, xTeile });
+			const kurve = (a: Float64Array, f = 1) => Array.from({ length: a.length / 4 + 1 }, (_, k): [number, number] => [k * 4 * w.dt * 1000, a[Math.min(k * 4, a.length - 1)] * f]);
+			du.kurve('roh', kurve(w.roh));
+			du.kurve('ua', kurve(w.u));
+			di.kurve('id', kurve(w.iD, fi));
+			du.marken(du.waagrecht(w.max), ...(mitC ? [du.waagrecht(w.min)] : []));
+
+			ausgeben(
+				fig,
+				[
+					['Spitzenwert', groesse(w.max, 'V')],
+					['Mittelwert', groesse(w.mittel, 'V')],
+					['Brummspannung ΔU', groesse(w.brumm, 'V')],
+					['ΔU nach der Näherungsformel', w.naeherung === null ? '–' : w.naeherung > w.max ? 'nicht anwendbar' : groesse(w.naeherung, 'V')],
+					['mittlerer Laststrom', groesse(w.il, 'A')],
+					['Spitzenstrom der Dioden', groesse(w.iMax, 'A')],
+				],
+				!mitC
+					? `Ohne Kondensator folgt die Ausgangsspannung der gleichgerichteten Wechselspannung und geht ${bruecke ? '100' : '50'}-mal pro Sekunde auf null.`
+					: `Der Kondensator wird ${bruecke ? '100' : '50'}-mal pro Sekunde nachgeladen. Die Welligkeit beträgt ${zahl((w.brumm / w.max) * 100, w.brumm / w.max < 0.1 ? 1 : 0)} % des Spitzenwerts, der Spitzenstrom ist das ${zahl(w.iMax / w.il, w.iMax / w.il < 10 ? 1 : 0)}-Fache des Laststroms (ideale Quelle ohne Innenwiderstand).`,
+			);
+			du.beschreibung = `Ausgangsspannung über zwei Netzperioden zwischen ${groesse(w.min, 'V')} und ${groesse(w.max, 'V')}.`;
+			di.beschreibung = `Diodenstrom: ${mitC ? 'kurze Stromspitzen beim Nachladen' : 'folgt der Lastspannung'}, höchstens ${groesse(w.iMax, 'A')}.`;
+		};
+		const u = new Schieber(fig, 'u', zeichne);
+		const cl = new Schieber(fig, 'cl', zeichne);
+		const r = new Schieber(fig, 'r', zeichne);
+		const art = knopfgruppe(fig, 'art', zeichne);
+		const kond = knopfgruppe(fig, 'c', zeichne);
+		zeichne();
+	});
+</script>

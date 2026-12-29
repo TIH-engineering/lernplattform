@@ -1,0 +1,84 @@
+---
+// Interaktive Lernvisualisierung: Tiefsetzsteller mit lückendem und nicht lückendem Betrieb.  <TiefsetzstellerLabor />
+// Startwerte wie im Rechenbeispiel „Tiefsetzsteller“ (24 V, D = 0,5, 100 µH, 100 kHz, 3 A, 47 µF).
+import LaborDiagramm from './LaborDiagramm.astro';
+import Schieber from './Schieber.astro';
+---
+
+<figure class="labor not-content" data-labor="buck">
+	<div class="labor-steuerung">
+		<div class="labor-regler">
+			<Schieber name="ue" label="Eingangsspannung U<sub>e</sub>" min={5} max={48} start={24} schritt={1} einheit="V" />
+			<Schieber name="d" label="Tastverhältnis D" min={0.05} max={0.95} start={0.5} schritt={0.01} />
+			<Schieber name="ia" label="Laststrom I<sub>a</sub>" min={0.01} max={10} start={3} einheit="A" />
+			<Schieber name="l" label="Induktivität L" min={0.000001} max={0.001} start={0.0001} einheit="H" />
+			<Schieber name="fs" label="Schaltfrequenz f<sub>s</sub>" min={20000} max={1000000} start={100000} einheit="Hz" />
+			<Schieber name="ca" label="Kondensator C<sub>a</sub>" min={0.000001} max={0.001} start={0.000047} einheit="F" />
+		</div>
+	</div>
+	<LaborDiagramm name="knoten" hoehe={180} kurven={[['ux', 'l-kurve0']]}>Spannung am Schaltknoten</LaborDiagramm>
+	<LaborDiagramm name="strom" hoehe={240} kurven={[['il', 'l-kurve2']]}><span class="l-text2">Drosselstrom</span>, Mittelwert gestrichelt</LaborDiagramm>
+	<LaborDiagramm name="rippel" hoehe={180} kurven={[['ua', 'l-kurve1']]}><span class="l-text1">Rippel der Ausgangsspannung</span> (nur Wechselanteil)</LaborDiagramm>
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { tiefsetzsteller } from '../lib/labor-rechnung.mjs';
+	import { Diagramm, Schieber, ausgeben, groesse, schoen, starte, zahl } from '../lib/labor-anzeige';
+
+	starte('buck', (fig) => {
+		const [dx, ds, dr] = ['knoten', 'strom', 'rippel'].map((n) => new Diagramm(fig, n));
+		const zeichne = () => {
+			const w = tiefsetzsteller({ ue: ue.wert, d: d.wert, l: l.wert, fs: fs.wert, ia: ia.wert, ca: ca.wert });
+			const T = 1e6 / fs.wert; // Periodendauer in µs
+			const x: [number, number] = [0, 2 * T];
+			dx.achsen({ x, y: [-0.06 * ue.wert, ue.wert * 1.1], xName: 't in µs', yName: 'u in V', yTeile: [0, ue.wert] });
+			// senkrechte Flanken: jeden Sprung mit zwei Punkten zeichnen
+			const ux: [number, number][] = [];
+			let alt = w.ux(0);
+			for (let k = 0; k <= 2000; k++) {
+				const p = k / 1000;
+				const v = w.ux(Math.min(p, 1.999999));
+				if (v !== alt) ux.push([p * T, alt]);
+				ux.push([p * T, v]);
+				alt = v;
+			}
+			dx.kurve('ux', ux);
+
+			const iTop = w.iMax * 1.08;
+			const s = schoen(iTop);
+			const oben = iTop <= s * 0.6 ? s * 0.6 : iTop <= s * 0.8 ? s * 0.8 : s;
+			const [fi, ei] = oben >= 1 ? [1, 'A'] : [1000, 'mA'];
+			ds.achsen({ x, y: [Math.min(0, w.iMin * fi * 1.1), oben * fi], xName: 't in µs', yName: `i in ${ei}` });
+			ds.funktion('il', (t) => w.il(t / T) * fi, 1000);
+			ds.marken(ds.waagrecht(ia.wert * fi, 'l-mittel'));
+
+			const mv: [number, string] = w.rippel >= 1 ? [1, 'V'] : w.rippel >= 1e-3 ? [1e3, 'mV'] : [1e6, 'µV'];
+			const grenze = schoen(Math.max(w.rippel * mv[0] * 0.55, 1e-3));
+			dr.achsen({ x, y: [-grenze, grenze], xName: 't in µs', yName: `Δu in ${mv[1]}` });
+			const n = w.welle.length - 1;
+			dr.kurve('ua', Array.from({ length: 2 * (n / 4) + 1 }, (_, k): [number, number] => [((k * 4) / n) * T, w.welle[(k * 4) % n] * mv[0]]));
+
+			ausgeben(
+				fig,
+				[
+					['Betriebsart', w.luecken ? 'lückend (DCM)' : 'nicht lückend (CCM)'],
+					['Ausgangsspannung U_{a}', groesse(w.ua, 'V')],
+					['D · U_{e}', groesse(d.wert * ue.wert, 'V')],
+					['Stromwelligkeit ΔI_{L}', groesse(w.deltaI, 'A')],
+					['Drosselstrom', `${groesse(w.iMin, 'A')} … ${groesse(w.iMax, 'A')}`],
+					['Spannungsrippel', groesse(w.rippel, 'V')],
+				],
+				w.luecken
+					? `Lückender Betrieb: Der Drosselstrom wird in jeder Periode null, weil der Laststrom unter ${groesse(w.iGrenze, 'A')} liegt. Die Ausgangsspannung ist jetzt größer als D · U_{e} und hängt von der Last ab.`
+					: `Nicht lückend: U_{a} = D · U_{e}, unabhängig von der Last. Unter ${groesse(w.iGrenze, 'A')} Laststrom (die Hälfte von ΔI_{L}) würde der Strom lücken.${w.rippel > 0.1 * w.ua ? ' Achtung: Der Spannungsrippel ist hier so groß, dass die Annahme „U_{a} konstant“ nicht mehr gut passt.' : ''}`,
+			);
+			dx.beschreibung = `Schaltknoten: ${zahl(d.wert * 100, 0)} % der Zeit auf ${zahl(ue.wert, 0)} V, danach 0 V${w.luecken ? ', in der Stromlücke auf der Ausgangsspannung' : ''}.`;
+			ds.beschreibung = `Dreieckförmiger Drosselstrom zwischen ${groesse(w.iMin, 'A')} und ${groesse(w.iMax, 'A')}.`;
+			dr.beschreibung = `Spannungsrippel, Spitze-Spitze ${groesse(w.rippel, 'V')}.`;
+		};
+		const [ue, d, ia, l, fs, ca] = ['ue', 'd', 'ia', 'l', 'fs', 'ca'].map((n) => new Schieber(fig, n, zeichne));
+		zeichne();
+	});
+</script>

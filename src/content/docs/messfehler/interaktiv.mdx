@@ -1,0 +1,33 @@
+---
+title: Interaktiv – Messfehler und Messunsicherheit
+description: "Messreihen-Labor: Streuung, Mittelwert und Vertrauensbereich."
+---
+
+import Loesung from '../../../components/Loesung.astro';
+import MessreihenLabor from '../../../components/MessreihenLabor.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+Theorie dazu: [Statistik einer Messreihe](/messfehler/theorie/#4--statistik-einer-messreihe)
+
+## Messreihen-Labor
+
+Eine Spannung von genau 5 V wird wiederholt gemessen. Jede Messung streut zufällig (normalverteilt); zusätzlich kannst du einen
+systematischen Fehler einstellen, zum Beispiel einen falsch kalibrierten Messbereich.
+
+<MessreihenLabor />
+
+**Aufträge**
+
+1. Miss 10-, dann 100-, dann 1000-mal. Wie verändern sich die Standardabweichung $s$ und der Vertrauensbereich?
+2. Beginne zehnmal neu und zähle, wie oft der wahre Wert außerhalb des Vertrauensbereichs liegt.
+3. Stelle einen systematischen Fehler von 0,1 V ein und miss 1000-mal. Wie nahe kommt der Mittelwert an 5 V?
+
+<Loesung>
+
+1. $s$ nähert sich $\sigma$ und bleibt dann etwa gleich, denn die Streuung der Einzelwerte ändert sich nicht. Der Vertrauensbereich des Mittelwerts wird
+   mit $1/\sqrt{n}$ schmaler: hundertmal so viele Messungen ergeben ungefähr ein Zehntel der Breite.
+2. Im Mittel bei 5 % der Messreihen. In zehn Versuchen passiert es daher oft gar nicht oder einmal.
+3. Gar nicht näher: Er liegt bei 5,1 V, und der schmale Vertrauensbereich täuscht eine Genauigkeit vor, die es nicht gibt. Gegen systematische
+   Fehler hilft nur Kalibrieren.
+
+</Loesung>

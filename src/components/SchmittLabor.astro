@@ -1,0 +1,93 @@
+---
+// Interaktive Lernvisualisierung: invertierender Schmitt-Trigger an einem verrauschten Signal.  <SchmittLabor />
+// R1 = 47 kΩ und ±12 V wie im Rechenbeispiel „Schmitt-Trigger“; R2 = 0 entspricht einem Komparator ohne Hysterese.
+import LaborDiagramm from './LaborDiagramm.astro';
+import Schieber from './Schieber.astro';
+---
+
+<figure class="labor not-content" data-labor="schmitt">
+	<div class="labor-steuerung">
+		<div class="labor-regler">
+			<Schieber name="r2" label="R<sub>2</sub> (R<sub>1</sub> = 47 kΩ)" min={0} max={47} start={0} schritt={0.5} einheit="kΩ" />
+			<Schieber name="rausch" label="Rauschen (Amplitude)" min={0} max={2} start={0.8} schritt={0.05} einheit="V" />
+			<Schieber name="u" label="Signalamplitude" min={0.5} max={8} start={4} schritt={0.1} einheit="V" />
+		</div>
+		<div class="labor-knoepfe"><button type="button" data-neu>neues Rauschen</button></div>
+	</div>
+	<LaborDiagramm name="ein" hoehe={280} kurven={[['ue', 'l-kurve2 l-duenn'], ['schwelle', 'l-kurve0']]}>
+		<span class="l-text2">Eingangssignal</span> und wirksame Schaltschwelle
+	</LaborDiagramm>
+	<LaborDiagramm name="aus" hoehe={190} kurven={[['ua', 'l-kurve1']]}><span class="l-text1">Ausgangsspannung</span></LaborDiagramm>
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { schmitt, zufall } from '../lib/labor-rechnung.mjs';
+	import { Diagramm, Schieber, ausgeben, starte, zahl } from '../lib/labor-anzeige';
+
+	const [R1, USAT, PERIODEN, N] = [47, 12, 3, 900];
+	starte('schmitt', (fig) => {
+		const de = new Diagramm(fig, 'ein');
+		const da = new Diagramm(fig, 'aus');
+		let start = 7;
+		let rauschen: number[] = [];
+		const wuerfle = () => {
+			const rnd = zufall(start++);
+			rauschen = Array.from({ length: N + 1 }, () => 2 * rnd() - 1);
+		};
+		const zeichne = () => {
+			const ut = (USAT * r2.wert) / (R1 + r2.wert);
+			const ue = Array.from({ length: N + 1 }, (_, k) => u.wert * Math.sin((2 * Math.PI * PERIODEN * k) / N) + rausch.wert * rauschen[k]);
+			// Startzustand: Ausgang high (Eingang beginnt bei 0 und steigt)
+			ue[0] = -1e-9;
+			const w = schmitt(ue, ut, USAT);
+			const y = Math.max(u.wert + rausch.wert, ut) * 1.08;
+			de.achsen({ x: [0, PERIODEN], y: [-y, y], xName: 't / T', yName: 'uₑ in V' });
+			da.achsen({ x: [0, PERIODEN], y: [-14, 14], xName: 't / T', yName: 'uₐ in V', yTeile: [-12, 0, 12] });
+			const X = (k: number) => (PERIODEN * k) / N;
+			de.kurve('ue', ue.map((v, k) => [X(k), v]));
+			const treppe = (a: Float64Array) => {
+				const p: [number, number][] = [];
+				a.forEach((v, k) => {
+					if (k && v !== a[k - 1]) p.push([X(k), a[k - 1]]);
+					p.push([X(k), v]);
+				});
+				return p;
+			};
+			de.kurve('schwelle', treppe(w.schwelle));
+			da.kurve('ua', treppe(w.ua));
+			de.marken(...(ut > 0 ? [de.waagrecht(ut), de.waagrecht(-ut)] : []));
+
+			const soll = 2 * PERIODEN; // je Periode einmal hin und einmal zurück
+			const zuviel = w.wechsel - soll;
+			const uh = 2 * ut;
+			let text: string;
+			if (w.wechsel === 0 || w.wechsel < soll - 1) text = 'Das Signal erreicht die Schwellen nicht oder nur zufällig: Die Hysterese ist zu groß für diese Amplitude.';
+			else if (zuviel > 1) text = `Der Ausgang flattert: ${w.wechsel} statt etwa ${soll} Umschaltungen. Die Hysterese (${zahl(uh, 2)}\u00a0V) ist zu klein für dieses Rauschen (${zahl(2 * rausch.wert, 2)}\u00a0V Spitze-Spitze).`;
+			else if (rausch.wert > 0 && uh > 2 * rausch.wert) text = 'Sauberes Rechteck: Die Hysterese ist größer als das Rauschen (Spitze-Spitze), deshalb kann es nie zurückschalten.';
+			else text = rausch.wert > 0 ? 'Diesmal kein Flattern – sicher ist das aber erst, wenn die Hysterese größer ist als das Rauschen (Spitze-Spitze).' : 'Ohne Rauschen schaltet auch ein Komparator ohne Hysterese sauber.';
+			ausgeben(
+				fig,
+				[
+					['Schaltschwellen', ut > 0 ? `±${zahl(ut, 2)}\u00a0V` : '0\u00a0V (Komparator)'],
+					['Hysterese U_{H}', `${zahl(uh, 2)}\u00a0V`],
+					['Rauschen Spitze-Spitze', `${zahl(2 * rausch.wert, 2)}\u00a0V`],
+					['Umschaltungen in 3 Perioden', String(w.wechsel)],
+				],
+				text,
+			);
+			de.beschreibung = `Verrauschter Sinus, Schwellen bei ±${zahl(ut, 2)} V.`;
+			da.beschreibung = `Ausgang springt zwischen +12 V und −12 V, ${w.wechsel} Umschaltungen.`;
+		};
+		wuerfle();
+		const r2 = new Schieber(fig, 'r2', zeichne);
+		const rausch = new Schieber(fig, 'rausch', zeichne);
+		const u = new Schieber(fig, 'u', zeichne);
+		fig.querySelector('[data-neu]')!.addEventListener('click', () => {
+			wuerfle();
+			zeichne();
+		});
+		zeichne();
+	});
+</script>

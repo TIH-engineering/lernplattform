@@ -1,0 +1,32 @@
+---
+title: Interaktiv – Transistoren
+description: "Arbeitspunkt-Labor: Kennlinienfeld, Aussteuerung und Verzerrung."
+---
+
+import ArbeitspunktLabor from '../../../components/ArbeitspunktLabor.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+Theorie dazu: [Arbeitspunkt einstellen](/transistoren/theorie/grundschaltungen/#2--arbeitspunkt-einstellen)
+
+## Arbeitspunkt-Labor
+
+Emitterschaltung mit $U_\mathrm{B} = 12\,\mathrm{V}$ und $R_\mathrm{E} = 1\,\mathrm{k\Omega}$ (ohne $C_\mathrm{E}$). Der Basisstrom wird direkt vorgegeben, damit man die
+Wirkung im Kennlinienfeld gut sieht. Der dicke Abschnitt auf der Arbeitsgeraden zeigt, wie weit das Signal den Punkt verschiebt.
+
+<ArbeitspunktLabor />
+
+**Aufträge**
+
+1. Vergrößere die Signalamplitude auf 5,8 µA. Wie weit reicht $u_\mathrm{CE}$ nach oben und unten?
+2. Stelle $I_\mathrm{B} = 2\,\mathrm{\mu A}$ und danach $9\,\mathrm{\mu A}$ ein (Signalamplitude 3 µA). Wo wird das Signal jeweils abgeschnitten?
+3. Startwerte: Verändere $B$ von 200 auf 300. Was passiert mit dem Arbeitspunkt – und warum gibt man in der Praxis nicht den Basisstrom vor?
+
+<Loesung>
+
+1. Fast der ganze Bereich wird genutzt, von rund 0,2 V bis 12 V. Mehr geht nicht: Der Arbeitspunkt liegt ungefähr in der Mitte.
+2. Bei 2 µA oben (der Transistor sperrt zeitweise), bei 9 µA unten (Sättigung).
+3. $U_\mathrm{CE}$ sinkt von 5,4 V auf 2,1 V, der Punkt rutscht Richtung Sättigung. Weil $B$ stark streut, stellt man mit Basisspannungsteiler und
+   $R_\mathrm{E}$ den **Emitterstrom** ein – der hängt kaum von $B$ ab.
+
+</Loesung>

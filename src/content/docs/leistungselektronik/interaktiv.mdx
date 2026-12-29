@@ -1,0 +1,32 @@
+---
+title: Interaktiv – Leistungselektronik
+description: "Tiefsetzsteller-Labor: Drosselstrom, Rippel und lückender Betrieb."
+---
+
+import Loesung from '../../../components/Loesung.astro';
+import TiefsetzstellerLabor from '../../../components/TiefsetzstellerLabor.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+Theorie dazu: [DC/DC-Wandler](/leistungselektronik/theorie/dc-dc-wandler/#tiefsetzsteller-buck)
+
+## Tiefsetzsteller-Labor
+
+Idealer Tiefsetzsteller mit Diode im eingeschwungenen Zustand (keine Verluste, kein ESR). Gezeigt werden zwei Schaltperioden.
+
+<TiefsetzstellerLabor />
+
+**Aufträge**
+
+1. Verdopple die Induktivität. Wie ändern sich $\Delta I_\mathrm{L}$ und der Spannungsrippel?
+2. Verändere $D$. Bei welchem Tastverhältnis ist die Stromwelligkeit am größten?
+3. Startwerte: Verkleinere den Laststrom. Ab wann lückt der Drosselstrom, und was passiert dann mit der Ausgangsspannung?
+
+<Loesung>
+
+1. Beide halbieren sich: 0,3 A statt 0,6 A und 8 mV statt 16 mV.
+2. Bei $D = 0{,}5$. Bei 0,2 und 0,8 ist sie gleich groß (0,38 A).
+3. Unter 0,3 A, der Hälfte von $\Delta I_\mathrm{L}$. Im lückenden Betrieb steigt die Ausgangsspannung über $D \cdot U_\mathrm{e}$: Bei 0,1 A sind es
+   18 V statt 12 V. Ein Regler muss deshalb das Tastverhältnis verkleinern. Beim synchronen Buck gibt es diesen Betrieb so nicht, weil dort der
+   Strom auch negativ werden kann.
+
+</Loesung>

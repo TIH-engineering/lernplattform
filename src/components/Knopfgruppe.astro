@@ -1,0 +1,24 @@
+---
+// Auswahlknöpfe für die interaktiven Labore, genau einer ist gedrückt. Ausgewertet mit knopfgruppe() aus src/lib/labor-anzeige.ts.
+//   <Knopfgruppe name="art" legende="Schaltung" werte={[['einweg', 'Einweg'], ['bruecke', 'Brücke']]} />
+interface Props {
+	name: string;
+	legende: string;
+	/** [Wert, Beschriftung], der erste ist vorgewählt */
+	werte: [string, string][];
+}
+const { name, legende, werte } = Astro.props;
+---
+
+<fieldset class="labor-gruppe">
+	<legend>{legende}</legend>
+	<div class="labor-knoepfe" data-gruppe={name}>
+		{
+			werte.map(([wert, text], i) => (
+				<button type="button" data-wert={wert} aria-pressed={i === 0 ? 'true' : 'false'}>
+					{text}
+				</button>
+			))
+		}
+	</div>
+</fieldset>

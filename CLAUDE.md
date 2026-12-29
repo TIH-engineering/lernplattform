@@ -53,8 +53,9 @@ Jeder Themenbereich ist ein Ordner in `src/content/docs/<thema>/` mit eigenen Un
 3. `rechenbeispiele.mdx` – Rechenbeispiele
 4. `praxisbeispiele.mdx` – Praxisbeispiele (Schaltungen, Bauteile, Messungen)
 5. `quiz.mdx` – Quiz
-6. optional `simulationen.mdx` – Simulationen (z. B. LTspice, Falstad – nur als Link/Download)
-7. optional `literatur.mdx` – Weiterführende Literatur und Links
+6. optional `interaktiv.mdx` – interaktive Labore (in der Seitenleiste vor dem Quiz)
+7. optional `simulationen.mdx` – Simulationen (z. B. LTspice, Falstad – nur als Link/Download)
+8. optional `literatur.mdx` – Weiterführende Literatur und Links
 
 Bei sehr umfangreichen Themen darf Theorie in mehrere Seiten (Unterordner) geteilt werden.
 Noch leere Themenbereiche bekommen in der Seitenleiste das Abzeichen **„in Arbeit“**
@@ -207,18 +208,24 @@ in einem aufklappbaren `<details>`-Block („Lösung anzeigen“). Schwierigkeit
 - Der Name `Symbol` ist für Komponenten tabu (kollidiert mit JavaScript-`Symbol` in MDX).
 - In Bildunterschriften „farbig“ statt „blau“ (Akzentfarbe ist Petrol).
 
+## Interaktive Labore (29.12.2026)
+
+- Labore stehen auf einer **eigenen Seite „Interaktiv“** (`interaktiv.mdx`) zwischen Praxisbeispiele und Quiz – Wunsch des Lehrers, nicht
+  in der Theorie. In der Theorie steht nur ein `:::tip[Probiere es aus]` mit Link. Seitenleiste: Option `interaktiv: true` bei `thema(...)`
+  bzw. Liste `mitInteraktiv` bei den Grundlagen. Dazu Karte/Link auf der Übersicht des Themas.
+- Vorhanden: Fourier, Filter (auch Gemisch aus drei Sinussignalen), Abtastung (`filter`), Regler, Zeiger (Komplexe Rechnung, Resonanz),
+  Spannungsteiler, RC, Gleichrichter, Arbeitspunkt, Schmitt-Trigger, Drehstrom, Tiefsetzsteller, Messreihe.
+- Aufbau je Labor: `## …-Labor`, kurze Erklärung mit den Annahmen, Komponente, **Aufträge** (2–5) mit aufklappbarer `<Loesung>`.
+  Startwerte = Werte aus dem passenden Rechenbeispiel; beides gemeinsam ändern.
+- Formeln in `src/lib/labor-rechnung.mjs`, Anzeige in `src/lib/labor-anzeige.ts` (Klassen `Schieber`, `Diagramm`), Stile in `ds.css`
+  Abschnitt 10, Test: `node werkzeuge/labor-test.mjs`. Bausteine: `Schieber`, `Knopfgruppe`, `LaborDiagramm`.
+
 ## Erweiterung 22.11.2026 (Transistoren, Kippstufen, Spektren, Magnetkreise, Praxis)
 
 - Theorie von **Transistoren und Oszillatoren** liegt im Unterordner `theorie/` (`index.mdx` = alte Seite, URL unverändert) mit
   Zusatzseiten `grundschaltungen`, `differenzverstaerker`, `kippstufen`. `spektren` liegt seit 24.11.2026 bei `filter/theorie/`;
   Signalkennwerte hat wieder eine einzelne `theorie.mdx`.
 - Interaktive Fourier-Visualisierung: `src/components/FourierLabor.astro` (echte Fourier-Koeffizienten, kein Framework).
-- Weitere **interaktive Labore** (29.12.2026): `FilterLabor` (Filter-Theorie), `ReglerLabor` (Reglertypen), `ZeigerLabor`
-  (Übersicht Komplexe Rechnung und Resonanz – Grundlagen haben keine Theorieseite). Formeln in `src/lib/labor-rechnung.mjs`,
-  Anzeige-Helfer in `src/lib/labor-anzeige.ts`, Stile in `ds.css` Abschnitt 10, Test: `node werkzeuge/labor-test.mjs`.
-  Unter jedem Labor stehen 3–4 Aufträge mit aufklappbarer Lösung. Strecke im ReglerLabor = Strecke der Rechenbeispiele
-  (K_S = 2, T1 = 2 s, T2 = 0,5 s) – gemeinsam ändern. Weitere Ideen: Arbeitspunkt, Tiefsetzsteller, Aliasing, Drehstrom,
-  Gleichrichter, RC-Laden, belasteter Spannungsteiler, Schmitt-Trigger, Messreihe.
 - `Kasten` hat einen Bereich `<span slot="gilt">…</span>` für Gültigkeitsangaben mit Formeln (statt `gilt="…"` mit `R_E`).
 - Neue Rechenwerte wurden mit Python nachgerechnet, Transistorschaltungen mit LTspice (2N3904) gegengeprüft.
 - Texte mit LaTeX nicht per Shell-Heredoc in Python-Strings schreiben (`\a` in `\approx` wird zum Steuerzeichen) –

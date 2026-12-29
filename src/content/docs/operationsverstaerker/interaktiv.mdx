@@ -1,0 +1,32 @@
+---
+title: Interaktiv – Operationsverstärker
+description: "Schmitt-Trigger-Labor: Rauschen und Hysterese."
+---
+
+import Loesung from '../../../components/Loesung.astro';
+import SchmittLabor from '../../../components/SchmittLabor.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+Theorie dazu: [Komparator und Schmitt-Trigger](/operationsverstaerker/theorie/#7--komparator-und-schmitt-trigger)
+
+## Schmitt-Trigger-Labor
+
+Ein verrauschter Sinus liegt am invertierenden Schmitt-Trigger ($R_1 = 47\,\mathrm{k\Omega}$, Ausgang ±12 V). Mit $R_2 = 0$ ist die Schaltung ein
+einfacher Komparator ohne Hysterese.
+
+<SchmittLabor />
+
+**Aufträge**
+
+1. $R_2 = 0$: Drücke mehrmals „neues Rauschen“. Wie viele Umschaltungen zählst du, und wie viele sollten es sein?
+2. Vergrößere $R_2$, bis der Ausgang nie mehr flattert. Welche Hysterese brauchst du bei 0,8 V Rauschamplitude mindestens? Rechne $R_2$ nach.
+3. Vergrößere $R_2$ weiter. Welche Nachteile hat eine sehr große Hysterese?
+
+<Loesung>
+
+1. In drei Perioden sollten es 6 sein. Durch das Rauschen sind es deutlich mehr, und bei jedem Versuch andere.
+2. Die Hysterese muss größer sein als das Rauschen von Spitze zu Spitze, also $U_\mathrm{H} > 1{,}6\,\mathrm{V}$ → $U_\mathrm{T} > 0{,}8\,\mathrm{V}$.
+   Aus $\dfrac{R_2}{R_1 + R_2} \cdot 12\,\mathrm{V} = 0{,}8\,\mathrm{V}$ folgt $R_2 \approx 3{,}4\,\mathrm{k\Omega}$. Oft reicht schon weniger, aber nicht sicher.
+3. Der Ausgang schaltet immer später nach dem Nulldurchgang. Wird die Schwelle größer als die Signalamplitude, schaltet er gar nicht mehr.
+
+</Loesung>

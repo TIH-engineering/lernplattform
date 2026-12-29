@@ -1,0 +1,31 @@
+---
+title: Interaktiv – Drehstrom
+description: "Drehstrom-Labor: Neutralleiterstrom und Neutralleiterbruch."
+---
+
+import DrehstromLabor from '../../../components/DrehstromLabor.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+Theorie dazu: [Sternschaltung](/drehstrom/theorie/#4--sternschaltung-y)
+
+## Drehstrom-Labor
+
+Drei einphasige Lasten in Sternschaltung am 400/230-V-Netz. Eingestellt wird der Strom, den die Last an 230 V aufnimmt; ein positiver
+Winkel $\varphi$ bedeutet induktive Last. Schalte zum Vergleich den Neutralleiter weg.
+
+<DrehstromLabor />
+
+**Aufträge**
+
+1. Verändere nur die Last an L3. Bei welchem Strom wird $I_\mathrm{N}$ am kleinsten? Wird er null?
+2. Stelle drei gleiche Ströme von 10 A ein und verändere nur die Winkel $\varphi_2$ und $\varphi_3$. Kann im Neutralleiter mehr Strom fließen als im Außenleiter?
+3. Stelle die Lasten 16 A, 1 A und 16 A ein (alle $\varphi = 0$) und unterbrich den Neutralleiter. Welches Gerät ist in Gefahr?
+
+<Loesung>
+
+1. Bei 7,5 A (Mittelwert von 10 A und 5 A). Es bleiben 4,33 A – null wird $I_\mathrm{N}$ hier nur bei drei gleichen Strömen.
+2. Ja. Bei $\varphi_2 = -60°$ und $\varphi_3 = +60°$ sind es 20 A, doppelt so viel wie im Außenleiter. Die Beträge allein sagen also nicht alles.
+3. Die kleine Last an L2: Sie bekommt rund 334 V statt 230 V. Das Gerät mit der kleinsten Leistung wird zerstört.
+
+</Loesung>

@@ -1,0 +1,33 @@
+---
+title: Interaktiv – Dioden
+description: "Gleichrichter-Labor: Brummspannung und Diodenstrom."
+---
+
+import GleichrichterLabor from '../../../components/GleichrichterLabor.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+Theorie dazu: [Gleichrichter](/dioden/theorie/#5--gleichrichter)
+
+## Gleichrichter-Labor
+
+Zwei Netzperioden im eingeschwungenen Zustand, mit 0,7 V je Diode und einer idealen Wechselspannungsquelle (50 Hz). Verändere
+Kondensator und Last.
+
+<GleichrichterLabor />
+
+**Aufträge**
+
+1. Schalte den Ladekondensator weg und vergleiche Brücke und Einweg. Wie oft pro Sekunde wird die Spannung null?
+2. Brücke mit 1000 µF: Verkleinere $R_\mathrm{L}$ auf 50 Ω. Wie gut passt die Näherungsformel jetzt noch?
+3. Vergrößere bei 50 Ω den Kondensator auf 10 mF. Was wird besser, was wird zum Problem?
+
+<Loesung>
+
+1. Brücke: 100-mal, Einweg: 50-mal – dort fehlt jede zweite Halbwelle.
+2. Genau sind es 3,0 V, die Formel liefert 4,0 V. Sie nimmt an, dass sich der Kondensator die ganze Halbperiode entlädt, und liegt damit
+   auf der sicheren Seite. Je größer der Brumm, desto gröber wird sie.
+3. Die Brummspannung sinkt auf 0,37 V. Der Kondensator wird dafür nur noch ganz kurz nachgeladen: Der Spitzenstrom steigt auf rund 12,6 A
+   bei nur 0,39 A Laststrom. In Wirklichkeit begrenzen ihn die Widerstände von Trafo und Leitungen.
+
+</Loesung>

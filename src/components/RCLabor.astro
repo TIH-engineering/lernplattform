@@ -1,0 +1,88 @@
+---
+// Interaktive Lernvisualisierung: Kondensator über einen Widerstand laden und entladen.  <RCLabor />
+// Startwerte wie im Rechenbeispiel „Laden über einen Widerstand“ (12 V, 10 kΩ, 470 µF).
+import Knopfgruppe from './Knopfgruppe.astro';
+import LaborDiagramm from './LaborDiagramm.astro';
+import Schieber from './Schieber.astro';
+---
+
+<figure class="labor not-content" data-labor="rc">
+	<div class="labor-steuerung">
+		<Knopfgruppe name="art" legende="Vorgang" werte={[['laden', 'Laden'], ['entladen', 'Entladen']]} />
+		<div class="labor-regler">
+			<Schieber name="u" label="Spannung U<sub>q</sub>" min={1} max={24} start={12} schritt={0.5} einheit="V" />
+			<Schieber name="r" label="Widerstand R" min={100} max={1000000} start={10000} einheit="Ω" />
+			<Schieber name="c" label="Kapazität C" min={0.0000001} max={0.001} start={0.00047} einheit="F" />
+			<Schieber name="t" label="Zeitpunkt t (in τ)" min={0} max={5} start={1} schritt={0.05} einheit="τ" />
+		</div>
+	</div>
+	<LaborDiagramm name="spannung" hoehe={260} kurven={[['kurve', 'l-kurve1']]}><span class="l-text1">Spannung am Kondensator</span></LaborDiagramm>
+	<LaborDiagramm name="strom" hoehe={210} kurven={[['kurve', 'l-kurve2']]}><span class="l-text2">Strom</span></LaborDiagramm>
+	<dl class="labor-werte" data-werte></dl>
+	<figcaption class="labor-info" aria-live="polite" data-info></figcaption>
+</figure>
+
+<script>
+	import { rcVerlauf } from '../lib/labor-rechnung.mjs';
+	import { Diagramm, Schieber, ausgeben, el, groesse, knopfgruppe, schoen, starte, zahl } from '../lib/labor-anzeige';
+
+	/** passende Einheit für eine Achse: [Faktor, Name] */
+	const vorsatz = (max: number, e: string): [number, string] =>
+		max >= 1 ? [1, e] : max >= 1e-3 ? [1e3, 'm' + e] : max >= 1e-6 ? [1e6, 'µ' + e] : [1e9, 'n' + e];
+
+	starte('rc', (fig) => {
+		const du = new Diagramm(fig, 'spannung');
+		const di = new Diagramm(fig, 'strom');
+		const zeichne = () => {
+			const laden = art() === 'laden';
+			const [uq, rw, cw] = [u.wert, r.wert, c.wert];
+			const tau = rw * cw;
+			// Zeitachse in schönen Stufen: So sieht man, dass eine größere Zeitkonstante die Kurve streckt
+			const ende = schoen(5.2 * tau);
+			const [ft, et] = vorsatz(ende, 's');
+			const i0 = uq / rw;
+			const [fi, ei] = vorsatz(i0, 'A');
+			const x: [number, number] = [0, ende * ft];
+			du.achsen({ x, y: [0, uq * 1.05], xName: `t in ${et}`, yName: 'uᴄ in V' });
+			di.achsen({ x, y: laden ? [0, i0 * fi * 1.05] : [-i0 * fi * 1.05, 0], xName: `t in ${et}`, yName: `i in ${ei}` });
+			du.funktion('kurve', (t) => rcVerlauf(laden, uq, rw, cw, t / ft).u);
+			di.funktion('kurve', (t) => rcVerlauf(laden, uq, rw, cw, t / ft).i * fi);
+
+			const t = tw.wert * tau;
+			const w = rcVerlauf(laden, uq, rw, cw, t);
+			const taus = [1, 2, 3, 4, 5].flatMap((k) => [
+				du.senkrecht(k * tau * ft),
+				el('text', { x: du.X(k * tau * ft) + 4, y: laden ? du.unten - 7 : du.oben + 16 }, `${k}τ`),
+			]);
+			// Beschriftung nur, wenn die Marken nicht zu eng liegen
+			const eng = du.X(tau * ft) - du.X(0) < 45;
+			du.marken(...taus.filter((e) => !eng || e.tagName !== 'text'), du.senkrecht(t * ft, ''), du.punkt(t * ft, w.u));
+			di.marken(...[1, 2, 3, 4, 5].map((k) => di.senkrecht(k * tau * ft)), di.senkrecht(t * ft, ''), di.punkt(t * ft, w.i * fi));
+
+			ausgeben(
+				fig,
+				[
+					['Zeitkonstante τ = R · C', groesse(tau, 's')],
+					['Zeitpunkt t', groesse(t, 's')],
+					['Kondensatorspannung', groesse(w.u, 'V')],
+					['Anteil von U_{q}', `${zahl((w.u / uq) * 100, 1)} %`],
+					['Strom', groesse(w.i, 'A')],
+					['Energie im Kondensator', groesse(0.5 * cw * w.u ** 2, 'J')],
+				],
+				tw.wert === 0
+					? laden
+						? 'Im ersten Moment wirkt der leere Kondensator wie ein Kurzschluss: Nur R begrenzt den Strom.'
+						: 'Im ersten Moment liegt die volle Kondensatorspannung am Widerstand. Der Strom fließt umgekehrt wie beim Laden (Minuszeichen).'
+					: `Nach ${zahl(tw.wert, 2)} τ ist der Kondensator zu ${zahl((w.u / uq) * 100, 1)} % geladen, der Strom ist auf ${zahl(Math.exp(-tw.wert) * 100, 1)} % des Anfangswerts gesunken.`,
+			);
+			du.beschreibung = `Kondensatorspannung beim ${laden ? 'Laden' : 'Entladen'}, τ = ${groesse(tau, 's')}; zum gewählten Zeitpunkt ${groesse(w.u, 'V')}.`;
+			di.beschreibung = `Strom, Anfangswert ${groesse(laden ? i0 : -i0, 'A')}, zum gewählten Zeitpunkt ${groesse(w.i, 'A')}.`;
+		};
+		const u = new Schieber(fig, 'u', zeichne);
+		const r = new Schieber(fig, 'r', zeichne);
+		const c = new Schieber(fig, 'c', zeichne);
+		const tw = new Schieber(fig, 't', zeichne);
+		const art = knopfgruppe(fig, 'art', zeichne);
+		zeichne();
+	});
+</script>

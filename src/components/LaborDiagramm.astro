@@ -1,0 +1,27 @@
+---
+// Leeres Diagramm für die interaktiven Labore: Gitter, Kurven und Marken füllt die Klasse Diagramm aus src/lib/labor-anzeige.ts.
+//   <LaborDiagramm name="ist" hoehe={240} kurven={[['soll', 'l-ideal'], ['ist', 'l-kurve1']]}>Titel</LaborDiagramm>
+interface Props {
+	name: string;
+	hoehe: number;
+	/** 640 = volle Breite, 340 = halbe Breite in .labor-paar */
+	breite?: 640 | 340;
+	/** [Name, CSS-Klassen] in Zeichenreihenfolge */
+	kurven: [string, string][];
+}
+const { name, hoehe, breite = 640, kurven } = Astro.props;
+const clip = 'c' + Math.random().toString(36).slice(2, 9);
+const links = breite === 640 ? 66 : 48;
+---
+
+<div class="labor-diagramm">
+	<p class="labor-titel"><slot /></p>
+	<svg viewBox={`0 0 ${breite} ${hoehe}`} role="img" data-svg={name} data-links={links}>
+		<clipPath id={clip}><rect x={links} y="29" width={breite - 16 - links} height={hoehe - 60}></rect></clipPath>
+		<g class="l-gitter"></g>
+		<g clip-path={`url(#${clip})`}>
+			{kurven.map(([k, klasse]) => <polyline class={klasse} data-kurve={k} />)}
+		</g>
+		<g class="l-marke"></g>
+	</svg>
+</div>

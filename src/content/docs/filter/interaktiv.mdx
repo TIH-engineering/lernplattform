@@ -1,0 +1,80 @@
+---
+title: Interaktiv – Filter und Spektren
+description: "Fourier-Labor, Filter-Labor und Abtast-Labor."
+---
+
+import AliasLabor from '../../../components/AliasLabor.astro';
+import FilterLabor from '../../../components/FilterLabor.astro';
+import FourierLabor from '../../../components/FourierLabor.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+Theorie dazu: [Filter](/filter/theorie/) · [Signale und Spektren](/filter/theorie/spektren/)
+
+## Fourier-Labor
+
+Wähle eine Signalform und die Zahl der Sinusschwingungen. Oben siehst du ihre Summe (durchgezogen) und das ideale Signal
+(gestrichelt), unten die zugehörigen Spektrallinien. Blasse Linien sind die Anteile, die noch fehlen.
+
+<FourierLabor />
+
+**Aufträge**
+
+1. Rechteck: Wie verändert sich der Überschwinger an den Sprüngen, wenn du von 5 auf 19 Sinusschwingungen gehst?
+2. Vergleiche Rechteck und Dreieck mit je 3 Sinusschwingungen. Welche Form ist schon besser angenähert – und warum?
+
+<Loesung>
+
+1. Er wird schmaler, aber nicht kleiner: Es bleiben rund 9 % der Sprunghöhe (Gibbs-Phänomen).
+2. Das Dreieck. Seine Amplituden fallen mit $1/n^2$, beim Rechteck nur mit $1/n$ – dort fehlt noch viel.
+
+</Loesung>
+
+## Filter-Labor
+
+Wähle eine Filterart und das Eingangssignal: einen einzelnen Sinus oder ein **Gemisch aus drei Sinussignalen** mit eigener Frequenz und
+Amplitude (Amplitude 0 schaltet ein Signal aus). Zuerst siehst du Ein- und Ausgangssignal, darunter
+wandern die Punkte auf dem Betrags- und Phasengang mit. Gestrichelt sind die Asymptoten eingezeichnet.
+
+<FilterLabor />
+
+**Aufträge**
+
+1. Tiefpass 1. Ordnung mit $f_0 = 1\,\mathrm{kHz}$: Lies Betrag und Phase bei $f = f_0$ und bei $10\,f_0$ ab. Stimmen sie mit der Tabelle beim RC-Tiefpass überein?
+2. Tiefpass 2. Ordnung: Wie groß darf $Q$ höchstens sein, damit keine Überhöhung entsteht? Was passiert bei $Q = 2$?
+3. Vergleiche einen Tiefpass 1. und 2. Ordnung bei $f = 10\,f_0$. Wie viel stärker dämpft der zweite?
+4. Schalte auf das Gemisch „Nutzsignal mit Störung“ (200 Hz und 5 kHz) um. Vergleiche Tiefpass 1. und 2. Ordnung mit $f_0 = 1\,\mathrm{kHz}$: Wie viel bleibt von der Störung übrig?
+5. Gemisch „tief, mittel, hoch“: Mit welchem Filter bleibt fast nur der 1-kHz-Anteil übrig? Welche Güte ist günstig?
+
+<Loesung>
+
+1. Bei $f_0$: Faktor 0,707 (−3 dB), der Ausgang eilt um 45° nach. Bei $10\,f_0$: Faktor ≈ 0,1 (−20 dB), Nacheilung ≈ 84°.
+2. Bis $Q \approx 0{,}71$ (Butterworth) bleibt der Betragsgang flach. Bei $Q = 2$ liegt die Spitze bei $0{,}94\,f_0$ und ist 6,3 dB hoch –
+   das Ausgangssignal ist dort gut doppelt so groß wie der Eingang.
+3. −20 dB gegen −40 dB: Der Tiefpass 2. Ordnung lässt nur 1 % statt 10 % der Eingangsamplitude durch.
+4. 1. Ordnung: Die Störung sinkt von 0,4 auf 0,08. 2. Ordnung ($Q = 0{,}71$): nur noch 0,016. Das Nutzsignal bleibt in beiden Fällen fast gleich
+   groß, ist aber etwas verzögert.
+5. Bandpass mit $f_0 = 1\,\mathrm{kHz}$. Je größer $Q$, desto schmaler: Bei $Q = 5$ bleiben von 100 Hz und 10 kHz nur je 0,012 übrig.
+
+</Loesung>
+
+## Abtast-Labor
+
+Verändere Signal- und Abtastfrequenz. Die Punkte sind die Abtastwerte – nur sie kennt das Messgerät. Die Kurve „scheinbares Signal“
+ist der langsamste Sinus, der durch alle Punkte passt.
+
+<AliasLabor />
+
+**Aufträge**
+
+1. Nimm den Haken bei „wirkliches Signal zeigen“ weg. Könntest du an den Punkten erkennen, dass das Signal 9 kHz hat?
+2. Erhöhe bei $f = 9\,\mathrm{kHz}$ die Abtastfrequenz. Ab wann stimmt die angezeigte Frequenz?
+3. Lass $f_\mathrm{s} = 10\,\mathrm{kHz}$ und verändere $f$. Welche Signalfrequenzen erscheinen alle als 2 kHz?
+
+<Loesung>
+
+1. Nein. Die Punkte passen genauso gut zu 1 kHz – die Information ist verloren.
+2. Sobald $f_\mathrm{s} > 2 \cdot 9\,\mathrm{kHz} = 18\,\mathrm{kHz}$ ist.
+3. 2 kHz, 8 kHz, 12 kHz und 18 kHz (allgemein $k \cdot f_\mathrm{s} \pm 2\,\mathrm{kHz}$). Die Zickzackkurve zeigt das auf einen Blick.
+
+</Loesung>

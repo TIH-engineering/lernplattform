@@ -1,0 +1,30 @@
+---
+title: Interaktiv – Reihen- und Parallelschaltung
+description: "Spannungsteiler-Labor: unbelastet und belastet."
+---
+
+import Loesung from '../../../../components/Loesung.astro';
+import SpannungsteilerLabor from '../../../../components/SpannungsteilerLabor.astro';
+
+Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
+
+## Spannungsteiler-Labor
+
+Verändere die Widerstände und schalte die Last zu und weg. Das Diagramm zeigt $U_2$ für alle Lastwiderstände, die gestrichelte
+Linie ist die Leerlaufspannung.
+
+<SpannungsteilerLabor />
+
+**Aufträge**
+
+1. Startwerte: Wie groß ist $U_2$ im Leerlauf und mit Last? Rechne beide Werte nach.
+2. Ab welchem $R_\mathrm{L}$ sinkt $U_2$ um weniger als 5 %? Das Wievielfache von $R_2$ ist das?
+3. Mache $R_1$ und $R_2$ zehnmal kleiner (1,4 kΩ und 1 kΩ) und belaste wieder mit 10 kΩ. Was wird besser, was schlechter?
+
+<Loesung>
+
+1. Leerlauf: $12\,\mathrm{V} \cdot \dfrac{10}{24} = 5\,\mathrm{V}$. Mit Last liegen $R_2$ und $R_\mathrm{L}$ parallel (5 kΩ): $12\,\mathrm{V} \cdot \dfrac{5}{19} \approx 3{,}16\,\mathrm{V}$.
+2. Ab etwa 110 kΩ, also gut dem Elffachen von $R_2$. Das passt zur Faustregel „mindestens zehnmal so groß“.
+3. $U_2$ sinkt nur noch auf 4,72 V, der Teiler ist steifer. Dafür fließt schon im Leerlauf zehnmal so viel Strom (5 mA statt 0,5 mA).
+
+</Loesung>

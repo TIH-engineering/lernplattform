@@ -24,7 +24,7 @@ const bereiche = [
 	},
 	{
 		titel: 'Elektronik',
-		text: 'Dioden, Transistorgrundschaltungen, Operationsverstärker, Filter, Oszillatoren und Kippstufen.',
+		text: 'Dioden, Transistor\u00adgrund\u00adschaltungen, Operationsverstärker, Filter, Oszillatoren und Kippstufen.',
 		anker: 'elektronik',
 		bild: bildElektronik,
 		alt: 'Bestückte Leiterplatte mit integrierter Schaltung',
@@ -56,6 +56,7 @@ const lernwege = [
 	{ zeichen: 'buch', titel: 'Theorie', text: 'Verständliche Erklärungen mit eigenen Schaltplänen und Grafiken.' },
 	{ zeichen: 'formel', titel: 'Rechenbeispiele', text: 'In drei Stufen – zuerst selbst rechnen, dann die Lösung aufklappen.' },
 	{ zeichen: 'schaltung', titel: 'Praxisbeispiele', text: 'Echte Schaltungen, Bauteile und Messungen aus Werkstätte und Labor.' },
+	{ zeichen: 'regelkreis', titel: 'Interaktiv', text: 'Werte verstellen und sofort sehen, was mit Signal oder Schaltung passiert.' },
 	{ zeichen: 'pruefen', titel: 'Quiz', text: 'Wissen überprüfen – nach jeder Antwort gibt es eine Erklärung.' },
 ] as const;
 ---
@@ -346,8 +347,8 @@ const lernwege = [
 	}
 	.st-lernen ul {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-		gap: 1rem 1.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+		gap: 1rem 1.25rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;

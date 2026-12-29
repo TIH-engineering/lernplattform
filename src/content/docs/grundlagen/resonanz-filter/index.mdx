@@ -4,8 +4,6 @@ description: "Reihen- und Parallelschwingkreis, Thomsonsche Schwingungsformel, R
 ---
 
 import Kasten from '../../../../components/Kasten.astro';
-import Loesung from '../../../../components/Loesung.astro';
-import ZeigerLabor from '../../../../components/ZeigerLabor.astro';
 
 :::note[Im Schulbuch]
 **GET2, Abschnitt 2.8** (Resonanzkreise) und **Kapitel 3** (Ortskurven und Bode-Diagramme): Reihen- und Parallelresonanzkreis, Resonanzbedingung, Thomsonsche
@@ -39,29 +37,9 @@ Schwingungsformel, Resonanzspannungen und -ströme, Güte, Bandbreite, Grenzfreq
 | Bandbreite | $B = f_\mathrm{o} - f_\mathrm{u} = \dfrac{f_0}{Q}$ |
 | RC-Tief-/Hochpass | $f_\mathrm{g} = \dfrac{1}{2\pi R C}$, bei $f_\mathrm{g}$: $\dfrac{U_\mathrm{a}}{U_\mathrm{e}} = \dfrac{1}{\sqrt 2}$ (−3 dB), Phase ∓45° |
 
-## Probiere es aus: Schwingkreis im Zeiger-Labor
-
-$R$, $L$ und $C$ liegen an $U = 10\,\mathrm{V}$. Der Knopf „auf Resonanz stellen“ setzt die Frequenz genau auf $f_0$.
-
-<ZeigerLabor r={10} l={0.01} c={1e-6} f={1200} />
-
-**Aufträge**
-
-1. Reihenkreis mit den Startwerten: Stelle auf Resonanz. Wie groß sind die Spannungen an $L$ und $C$ – und warum ist das bei echten Bauteilen wichtig?
-2. Vergrößere $R$ auf $100\,\Omega$. Wie ändern sich Güte und Spannungsüberhöhung?
-3. Schalte auf „Parallel“ und stelle $R = 1\,\mathrm{k\Omega}$ ein. Vergleiche bei Resonanz den Gesamtstrom mit den Strömen durch $L$ und $C$.
-
-<Loesung>
-
-1. $Q = 10$, also liegen an $L$ und $C$ je $100\,\mathrm{V}$, obwohl nur $10\,\mathrm{V}$ anliegen. Der Kondensator muss diese Spannung aushalten.
-2. $Q = 1$: An $L$ und $C$ liegen nur noch je $10\,\mathrm{V}$, es gibt keine Überhöhung mehr.
-3. Der Gesamtstrom ist mit $10\,\mathrm{mA}$ am kleinsten und fließt nur durch $R$. Durch $L$ und $C$ fließen je $100\,\mathrm{mA}$ –
-   das ist die Stromüberhöhung mit $Q = 10$.
-
-</Loesung>
-
 ## Weiter zu
 
 - [Rechenbeispiele](/grundlagen/resonanz-filter/rechenbeispiele/)
 - [Praxisbeispiele](/grundlagen/resonanz-filter/praxisbeispiele/)
+- [Interaktiv](/grundlagen/resonanz-filter/interaktiv/) – Schwingkreis im Zeiger-Labor
 - [Quiz](/grundlagen/resonanz-filter/quiz/)

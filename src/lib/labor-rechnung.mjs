@@ -187,3 +187,234 @@ export function kennwerte({ y, dt }, ende, bis) {
 	}
 	return { ueberschwingen: Math.max(0, (max / ende - 1) * 100), ausregelzeit: letzte >= n ? null : (letzte + 1) * dt };
 }
+
+/* ---------- Signalgemisch durch ein Filter ---------- */
+
+/**
+ * Schickt eine Summe von Sinussignalen durch ein Filter – jede Frequenz wird für sich gedämpft und verschoben.
+ * @param {{ f: number, a: number }[]} anteile Frequenz in Hz, Amplitude
+ * @returns {{ ein: (t: number) => number, aus: (t: number) => number, teile: { f: number, a: number, aAus: number, db: number, phase: number }[] }}
+ */
+export function gemisch(anteile, art, f0, q) {
+	const teile = anteile.map(({ f, a }) => {
+		const h = filter(art, f / f0, q);
+		return { f, a, aAus: a * h.betrag, db: h.db, phase: h.phase };
+	});
+	const summe = (t, wert, winkel) => teile.reduce((s, x) => s + wert(x) * Math.sin(2 * Math.PI * x.f * t + winkel(x) / GRAD), 0);
+	return { teile, ein: (t) => summe(t, (x) => x.a, () => 0), aus: (t) => summe(t, (x) => x.aAus, (x) => x.phase) };
+}
+
+/* ---------- Belasteter Spannungsteiler ---------- */
+
+/** Spannung an R2 mit Lastwiderstand rl (Infinity = Leerlauf) */
+export function spannungsteiler(u, r1, r2, rl = Infinity) {
+	const r2l = rl === Infinity ? r2 : (r2 * rl) / (r2 + rl);
+	const i1 = u / (r1 + r2l);
+	const u2 = i1 * r2l;
+	return { u2, r2l, i1, i2: u2 / r2, il: rl === Infinity ? 0 : u2 / rl };
+}
+
+/* ---------- RC-Glied an Gleichspannung ---------- */
+
+/** Kondensatorspannung und Strom beim Laden (von 0 auf uq) bzw. Entladen (von uq auf 0); Strom beim Entladen negativ */
+export function rcVerlauf(laden, uq, r, c, t) {
+	const e = Math.exp(-t / (r * c));
+	return laden ? { u: uq * (1 - e), i: (uq / r) * e } : { u: uq * e, i: -(uq / r) * e };
+}
+
+/* ---------- Drehstrom ---------- */
+
+const zeiger = (betrag, grad) => ({ re: betrag * Math.cos(grad / GRAD), im: betrag * Math.sin(grad / GRAD) });
+const betragVon = (z) => Math.hypot(z.re, z.im);
+
+/**
+ * Drei Strangverbraucher in Stern am 400/230-V-Netz (U1N bei 0°, U2N −120°, U3N +120°).
+ * Angegeben werden die Ströme (A) und Phasenwinkel φ (°, positiv = induktiv) bei angeschlossenem Neutralleiter.
+ * Ohne Neutralleiter verschiebt sich der Sternpunkt um un; die Impedanzen bleiben gleich.
+ */
+export function drehstrom(stroeme, winkel, neutralleiter = true) {
+	const U = 230;
+	const lage = [0, -120, 120];
+	const u = lage.map((g) => zeiger(U, g));
+	// Leitwert Y = I/U ∠ −φ
+	const y = stroeme.map((i, k) => zeiger(i / U, -winkel[k]));
+	let un = { re: 0, im: 0 };
+	const ySumme = y.reduce((s, a) => ({ re: s.re + a.re, im: s.im + a.im }), { re: 0, im: 0 });
+	const nenner = ySumme.re ** 2 + ySumme.im ** 2;
+	if (!neutralleiter && nenner > 1e-12) {
+		// UN'N = Σ(Uk·Yk) / ΣYk
+		const z = u.reduce((s, a, k) => ({ re: s.re + a.re * y[k].re - a.im * y[k].im, im: s.im + a.re * y[k].im + a.im * y[k].re }), { re: 0, im: 0 });
+		un = { re: (z.re * ySumme.re + z.im * ySumme.im) / nenner, im: (z.im * ySumme.re - z.re * ySumme.im) / nenner };
+	}
+	const strang = u.map((a) => ({ re: a.re - un.re, im: a.im - un.im }));
+	const i = strang.map((a, k) => ({ re: a.re * y[k].re - a.im * y[k].im, im: a.re * y[k].im + a.im * y[k].re }));
+	const summe = i.reduce((s, a) => ({ re: s.re + a.re, im: s.im + a.im }), { re: 0, im: 0 });
+	return { u, un, strang, i, iN: summe, uBetrag: strang.map(betragVon), iBetrag: i.map(betragVon), iNBetrag: betragVon(summe) };
+}
+
+/* ---------- Abtastung ---------- */
+
+/** Scheinbare Frequenz nach dem Abtasten: fa = f − k·fs mit |fa| ≤ fs/2 (Vorzeichen = Phasenlage) */
+export function alias(f, fs) {
+	const k = Math.round(f / fs);
+	return { k, fa: f - k * fs };
+}
+
+/* ---------- Gleichrichter mit Ladekondensator ---------- */
+
+/**
+ * Ausgangsspannung eines Einweg- oder Brückengleichrichters an idealer 50-Hz-Quelle.
+ * Leitet eine Diode, folgt der Ausgang der Quelle (minus Flussspannungen), sonst entlädt sich C über RL.
+ * c = 0: ohne Ladekondensator. Gezeigt werden zwei eingeschwungene Perioden.
+ */
+export function gleichrichter({ ueff, bruecke, c, rl, f = 50, uf = 0.7, n = 4000 }) {
+	const us = Math.SQRT2 * ueff;
+	const dt = 2 / f / n;
+	const quelle = (t) => {
+		const s = us * Math.sin(2 * Math.PI * f * t);
+		return Math.max(0, (bruecke ? Math.abs(s) : s) - (bruecke ? 2 : 1) * uf);
+	};
+	const zerfall = c > 0 ? Math.exp(-dt / (rl * c)) : 0;
+	const u = new Float64Array(n + 1);
+	const roh = new Float64Array(n + 1);
+	const iD = new Float64Array(n + 1);
+	let ua = 0;
+	for (let k = -n; k <= n; k++) {
+		const q = quelle((k + n) * dt);
+		const frei = ua * zerfall;
+		const leitet = q > frei;
+		const neu = leitet ? q : frei;
+		if (k >= 0) {
+			u[k] = neu;
+			roh[k] = q;
+			iD[k] = leitet ? Math.max(0, (c * (neu - ua)) / dt + neu / rl) : 0;
+		}
+		ua = neu;
+	}
+	let [min, max, sum, iMax] = [Infinity, 0, 0, 0];
+	for (let k = 0; k < n; k++) {
+		min = Math.min(min, u[k]);
+		max = Math.max(max, u[k]);
+		sum += u[k];
+		iMax = Math.max(iMax, iD[k]);
+	}
+	const mittel = sum / n;
+	return { u, roh, iD, dt, min, max, mittel, brumm: max - min, iMax, il: mittel / rl, naeherung: c > 0 ? max / rl / ((bruecke ? 2 : 1) * f * c) : null };
+}
+
+/* ---------- Transistor: Arbeitspunkt ---------- */
+
+/** idealisierte Ausgangskennlinie: IC = B·IB, unterhalb weniger Zehntel Volt steiler Anstieg aus dem Ursprung */
+export const kennlinie = (ib, b, uce) => b * Math.max(0, ib) * (1 - Math.exp(-Math.max(0, uce) / 0.08));
+
+/** Schnittpunkt der Kennlinie für ib mit der Arbeitsgeraden UB = IC·r + UCE */
+export function arbeitspunkt(ib, b, ub, r) {
+	let [lo, hi] = [0, ub];
+	for (let k = 0; k < 50; k++) {
+		const m = (lo + hi) / 2;
+		if (kennlinie(ib, b, m) > (ub - m) / r) hi = m;
+		else lo = m;
+	}
+	const uce = (lo + hi) / 2;
+	return { uce, ic: (ub - uce) / r };
+}
+
+/* ---------- Tiefsetzsteller ---------- */
+
+/** eingeschwungener idealer Tiefsetzsteller mit Laststrom ia; luecken = Drosselstrom wird zwischendurch null */
+export function tiefsetzsteller({ ue, d, l, fs, ia, ca, n = 2000 }) {
+	const t = 1 / fs;
+	const uaCcm = d * ue;
+	const uaDcm = ue / (1 + (2 * l * ia * fs) / (d * d * ue));
+	const luecken = uaDcm > uaCcm * (1 + 1e-9);
+	const ua = luecken ? uaDcm : uaCcm;
+	const deltaI = ((ue - ua) * d * t) / l;
+	const iMin = luecken ? 0 : ia - deltaI / 2;
+	const iMax = iMin + deltaI;
+	// Anteil der Periode, in dem der Drosselstrom fällt
+	const d2 = luecken ? (d * (ue - ua)) / ua : 1 - d;
+	/** Drosselstrom und Spannung am Schaltknoten, x = Zeit in Perioden */
+	const il = (x) => {
+		const p = ((x % 1) + 1) % 1;
+		if (p < d) return iMin + (deltaI * p) / d;
+		return Math.max(iMin, iMax - (deltaI * (p - d)) / d2);
+	};
+	const ux = (x) => {
+		const p = ((x % 1) + 1) % 1;
+		return p < d ? ue : p < d + d2 ? 0 : ua;
+	};
+	// Rippel: Wechselanteil des Drosselstroms fließt in den Kondensator
+	const welle = new Float64Array(n + 1);
+	let [q, min, max] = [0, 0, 0];
+	for (let k = 1; k <= n; k++) {
+		q += (il((k - 0.5) / n) - ia) * (t / n);
+		welle[k] = q / ca;
+		min = Math.min(min, welle[k]);
+		max = Math.max(max, welle[k]);
+	}
+	const mitte = (min + max) / 2;
+	for (let k = 0; k <= n; k++) welle[k] -= mitte;
+	return { ua, luecken, deltaI, iMin, iMax, il, ux, welle, rippel: max - min, iGrenze: (ue * d * (1 - d) * t) / (2 * l) };
+}
+
+/* ---------- Zufall (wiederholbar) ---------- */
+
+/** Zufallszahlen 0 … 1 aus einem Startwert (Mulberry32) */
+export function zufall(start) {
+	let a = start >>> 0;
+	return () => {
+		a = (a + 0x6d2b79f5) | 0;
+		let t = Math.imul(a ^ (a >>> 15), 1 | a);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
+/** normalverteilte Zahl mit μ = 0 und σ = 1 (Box-Muller) */
+export const normal = (rnd) => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+
+/* ---------- Schmitt-Trigger ---------- */
+
+/** invertierender Schmitt-Trigger: Ausgang ±usat, Schwellen ±ut; liefert Ausgang, wirksame Schwelle und Zahl der Umschaltungen */
+export function schmitt(ue, ut, usat) {
+	let hoch = ue[0] < 0;
+	let wechsel = 0;
+	const ua = new Float64Array(ue.length);
+	const schwelle = new Float64Array(ue.length);
+	for (let k = 0; k < ue.length; k++) {
+		const s = hoch ? ut : -ut;
+		if (hoch ? ue[k] > s : ue[k] < s) {
+			hoch = !hoch;
+			wechsel++;
+		}
+		ua[k] = hoch ? usat : -usat;
+		schwelle[k] = hoch ? ut : -ut;
+	}
+	return { ua, schwelle, wechsel };
+}
+
+/* ---------- Statistik ---------- */
+
+/** Vertrauensfaktor t für P = 95 % und n Messungen (Reihenentwicklung der Student-Verteilung, n = 2 und 3 exakt) */
+export function vertrauensfaktor(n) {
+	const v = n - 1;
+	if (v < 1) return NaN;
+	if (v === 1) return 12.7062;
+	if (v === 2) return 4.30265;
+	const z = 1.959964;
+	return (
+		z +
+		(z ** 3 + z) / (4 * v) +
+		(5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * v ** 2) +
+		(3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * v ** 3) +
+		(79 * z ** 9 + 776 * z ** 7 + 1482 * z ** 5 - 1920 * z ** 3 - 945 * z) / (92160 * v ** 4)
+	);
+}
+
+/** Mittelwert, Standardabweichung (n − 1) und halbe Breite des 95-%-Vertrauensbereichs */
+export function statistik(x) {
+	const n = x.length;
+	const mittel = x.reduce((s, v) => s + v, 0) / n;
+	const s = n > 1 ? Math.sqrt(x.reduce((q, v) => q + (v - mittel) ** 2, 0) / (n - 1)) : NaN;
+	return { n, mittel, s, vertrauen: (vertrauensfaktor(n) * s) / Math.sqrt(n) };
+}
