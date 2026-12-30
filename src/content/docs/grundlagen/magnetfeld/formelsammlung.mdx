@@ -1,0 +1,33 @@
+---
+title: "Formelsammlung – Magnetisches Feld"
+description: "Formelsammlung Magnetisches Feld zum Nachschlagen und als PDF: Feldgrößen, Magnetischer Kreis."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Feldgrößen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Durchflutung | $\Theta = N \cdot I = \sum H \cdot l$ | in A; $N$: Windungszahl |
+| Feldstärke, gerader Leiter | $H = \dfrac{I}{2\pi \cdot r}$ | in A/m; $r$: Abstand |
+| Feldstärke, lange Zylinderspule | $H = \dfrac{N \cdot I}{l}$ | $l$: Spulenlänge, viel größer als der Durchmesser |
+| Feldstärke, Ringspule | $H = \dfrac{N \cdot I}{2\pi \cdot r_\mathrm{m}}$ | $r_\mathrm{m}$: mittlerer Radius |
+| Flussdichte | $B = \mu_0 \cdot \mu_\mathrm{r} \cdot H$ | in Tesla, $1\,\mathrm{T} = 1\,\mathrm{Vs/m^2}$ |
+| magnetischer Fluss | $\Phi = B \cdot A$ | in Weber, $1\,\mathrm{Wb} = 1\,\mathrm{Vs}$ |
+| magnetische Feldkonstante | $\mu_0 = 4\pi \cdot 10^{-7}\,\dfrac{\mathrm{Vs}}{\mathrm{Am}} \approx 1{,}257 \cdot 10^{-6}\,\dfrac{\mathrm{Vs}}{\mathrm{Am}}$ | Luft: $\mu_\mathrm{r} \approx 1$ |
+
+## Magnetischer Kreis
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| magnetischer Widerstand | $R_\mathrm{m} = \dfrac{l}{\mu_0 \cdot \mu_\mathrm{r} \cdot A}$ | in 1/H |
+| ohmsches Gesetz des Magnetkreises | $\Theta = \Phi \cdot R_\mathrm{m}$ |  |
+| Eisen mit Luftspalt | $R_\mathrm{m} = R_\mathrm{m,Fe} + R_\mathrm{m,L}$ &emsp; $\Theta = H_\mathrm{Fe} \cdot l_\mathrm{Fe} + H_\mathrm{L} \cdot l_\mathrm{L}$ | Reihenschaltung, derselbe Fluss |
+| Induktivität | $L = \dfrac{N \cdot \Phi}{I} = \dfrac{N^2}{R_\mathrm{m}} = \dfrac{\mu_0 \cdot \mu_\mathrm{r} \cdot N^2 \cdot A}{l}$ | in Henry, $1\,\mathrm{H} = 1\,\mathrm{Vs/A}$ |
+
+Die Rechnung setzt ein **konstantes** $\mu_\mathrm{r}$, überall gleichen Querschnitt und kleine Streufelder voraus. In der **Sättigung** braucht man die Magnetisierungskennlinie $B(H)$.

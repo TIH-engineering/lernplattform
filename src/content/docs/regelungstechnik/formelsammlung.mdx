@@ -1,0 +1,55 @@
+---
+title: "Formelsammlung – Regelkreis und Strecken"
+description: "Formelsammlung Regelkreis und Strecken zum Nachschlagen und als PDF: Der Regelkreis, Glieder zusammenschalten, Grundglieder, Strecke aus der Sprungantwort."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Der Regelkreis
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Regelabweichung | $e = w - r$ | Sollwert minus gemessener Istwert |
+| offener Kreis | $G_0 = G_\mathrm{R} \cdot G_\mathrm{Steller} \cdot G_\mathrm{S} \cdot G_\mathrm{Mess}$ | einmal rundherum |
+| Führungsverhalten | $\dfrac{Y}{W} = \dfrac{G_\mathrm{R} \cdot G_\mathrm{Steller} \cdot G_\mathrm{S}}{1 + G_0}$ | Reaktion auf den Sollwert |
+| Störverhalten | $\dfrac{Y}{Z} = \dfrac{G_\mathrm{S}}{1 + G_0}$ | Störung am Eingang der Strecke |
+| einfacher Kreis | $G_\mathrm{w} = \dfrac{G_0}{1 + G_0}$ | Messglied und Steller mit Faktor 1 |
+
+## Glieder zusammenschalten
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Reihenschaltung | $G = G_1 \cdot G_2$ | in dB und Phase addieren |
+| Parallelschaltung | $G = G_1 + G_2$ |  |
+| Gegenkopplung | $G = \dfrac{G_1}{1 + G_1 \cdot G_2}$ | $G_1$ vorwärts, $G_2$ rückwärts |
+
+## Grundglieder
+
+| Glied | Übertragungsfunktion | Sprungantwort |
+| --- | --- | --- |
+| **P** | $K$ | springt sofort auf $K$ |
+| **I** | $\dfrac{1}{T_\mathrm{I} \cdot s}$ | steigt linear: $\dfrac{t}{T_\mathrm{I}}$ |
+| **D** | $T_\mathrm{D} \cdot s$ | kurzer Impuls |
+| **PT1** | $\dfrac{K}{1 + T \cdot s}$ | $K \cdot \left(1 - \mathrm{e}^{-t/T}\right)$ |
+| **PT2** | $\dfrac{K}{1 + 2 D T s + T^2 s^2}$ | $D \geq 1$ ohne, $D < 1$ mit Überschwingen |
+| **Totzeit** | $\mathrm{e}^{-T_\mathrm{t} \cdot s}$ | um $T_\mathrm{t}$ verschoben |
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Frequenzgang | $s = \mathrm{j}\omega$ einsetzen | für Sinussignale |
+| PT1, Eckfrequenz | $\omega_\mathrm{E} = \dfrac{1}{T}$ &emsp; $f_\mathrm{E} = \dfrac{1}{2\pi T}$ | danach −20 dB/Dekade |
+| PT1, Einschwingen | nach $T$: 63 %, $3T$: 95 %, $5T$: 99 % |  |
+
+## Strecke aus der Sprungantwort
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Streckenverstärkung | $K_\mathrm{S} = \dfrac{\Delta y}{\Delta u}$ | Änderung des Endwerts durch Änderung der Stellgröße |
+| Wendetangente | $T_\mathrm{t} \approx T_\mathrm{u}$ &emsp; $T \approx T_\mathrm{g}$ | Verzugszeit $T_\mathrm{u}$, Ausgleichszeit $T_\mathrm{g}$ |
+| Regelbarkeit | $\dfrac{T_\mathrm{g}}{T_\mathrm{u}}$ | über 10: gut · 3 … 10: noch regelbar · unter 3: schwer |
+| thermische Strecke | $K = R_\mathrm{th}$ &emsp; $T = R_\mathrm{th} \cdot C_\mathrm{th}$ | PT1: Leistung → Übertemperatur |
+| Gleichstrommotor | $K = \dfrac{1}{k}$ &emsp; $T = \dfrac{R_\mathrm{A} \cdot J}{k^2}$ | PT1: Spannung → Winkelgeschwindigkeit |

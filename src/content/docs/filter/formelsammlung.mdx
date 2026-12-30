@@ -1,0 +1,64 @@
+---
+title: "Formelsammlung – Filter und Spektren"
+description: "Formelsammlung Filter und Spektren zum Nachschlagen und als PDF: Pegel, Filter 1. Ordnung, Filter 2. Ordnung, Bode-Diagramme von Systemen, Fourier-Reihe, FFT und Abtastung."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Pegel
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Spannungspegel | $a = 20 \cdot \lg\dfrac{U_2}{U_1}\,\mathrm{dB}$ &emsp; $\dfrac{U_2}{U_1} = 10^{a/20}$ | $a$ in dB |
+| Leistungspegel | $a = 10 \cdot \lg\dfrac{P_2}{P_1}\,\mathrm{dB}$ |  |
+
+| Spannungsverhältnis | $1/\sqrt 2$ | 0,5 | 2 | 10 | 100 | 1000 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **in dB** | −3 | −6 | +6 | +20 | +40 | +60 |
+
+## Filter 1. Ordnung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Grenzfrequenz RC | $f_\mathrm{g} = \dfrac{1}{2\pi \cdot R \cdot C}$ | Signal fällt auf 70,7 % (−3 dB) |
+| Grenzfrequenz RL | $f_\mathrm{g} = \dfrac{R}{2\pi \cdot L}$ | Ausgang an $R$: Tiefpass, an $L$: Hochpass |
+| Tiefpass | $\lvert H \rvert = \dfrac{1}{\sqrt{1 + (f/f_\mathrm{g})^2}}$ &emsp; $\varphi = -\arctan\dfrac{f}{f_\mathrm{g}}$ | oberhalb −20 dB/Dekade |
+| Hochpass | $\lvert H \rvert = \dfrac{f/f_\mathrm{g}}{\sqrt{1 + (f/f_\mathrm{g})^2}}$ &emsp; $\varphi = 90° - \arctan\dfrac{f}{f_\mathrm{g}}$ | unterhalb +20 dB/Dekade |
+| aktiver Tiefpass (invertierend) | $V_0 = -\dfrac{R_\mathrm{f}}{R_1}$ &emsp; $f_\mathrm{g} = \dfrac{1}{2\pi \cdot R_\mathrm{f} \cdot C}$ | $C$ parallel zu $R_\mathrm{f}$ |
+
+## Filter 2. Ordnung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| RLC-Tiefpass | $f_0 = \dfrac{1}{2\pi \sqrt{L C}}$ &emsp; $Q = \dfrac{1}{R} \cdot \sqrt{\dfrac{L}{C}}$ | $R$ in Reihe |
+| Dämpfungsgrad | $D = \dfrac{1}{2 \cdot Q}$ |  |
+| Butterworth | $Q = \dfrac{1}{\sqrt 2} \approx 0{,}707 \quad\Rightarrow\quad f_\mathrm{g} = f_0$ | keine Überhöhung |
+| Butterworth mit RLC | $C = \dfrac{1}{\omega_0^2 \cdot L}$ &emsp; $R = \sqrt 2 \cdot \omega_0 \cdot L$ | $\omega_0 = 2\pi f_\mathrm{g}$ |
+| Lage der Überhöhung | $f_\mathrm{r} = f_0 \cdot \sqrt{1 - \dfrac{1}{2 Q^2}}$ | nur für $Q > 0{,}707$ |
+| Sallen-Key (gleiche R, gleiche C) | $f_0 = \dfrac{1}{2\pi \cdot R \cdot C}$ &emsp; $Q = \dfrac{1}{3 - K}$ | $K = 1 + R_\mathrm{f}/R_\mathrm{g}$; Butterworth: $K = 1{,}586$ |
+
+## Bode-Diagramme von Systemen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Reihenschaltung | $\underline{G} = \underline{G}_1 \cdot \underline{G}_2$ | Beträge in dB und Phasen **addieren** |
+| PT1-Glied | $\underline{G} = \dfrac{K}{1 + \mathrm{j}\omega T}$ &emsp; $f_\mathrm{g} = \dfrac{1}{2\pi T}$ |  |
+| Anstiegszeit (10 … 90 %) | $t_\mathrm{r} = 2{,}2 \cdot T \approx \dfrac{0{,}35}{f_\mathrm{g}}$ |  |
+| PT2-Glied bei $\omega_0$ | $\lvert \underline{G}(\omega_0) \rvert = \dfrac{K}{2D}$ &emsp; $\varphi = -90°$ |  |
+| Resonanzstelle | $\omega_\mathrm{r} = \omega_0 \cdot \sqrt{1 - 2D^2}$ | nur für $D < 0{,}707$ |
+| Überschwingen | $\ddot{u} = \mathrm{e}^{-\pi D/\sqrt{1 - D^2}}$ | PT2 mit $D < 1$ |
+
+## Fourier-Reihe, FFT und Abtastung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Fourier-Reihe | $u(t) = U_0 + \sum\limits_{n=1}^{\infty} \hat{u}_n \cdot \sin(n\omega t + \varphi_n)$ | $\omega = 2\pi f_0$, $f_0 = 1/T$ |
+| Rechteck $\pm\hat{u}$ | $\hat{u}_n = \dfrac{4 \hat{u}}{\pi \cdot n}$ &emsp; $n = 1, 3, 5, \ldots$ | Tastverhältnis 50 % |
+| Dreieck $\pm\hat{u}$ | $\hat{u}_n = \dfrac{8 \hat{u}}{\pi^2 \cdot n^2}$ &emsp; $n = 1, 3, 5, \ldots$ | Vorzeichen wechseln |
+| Frequenzauflösung der FFT | $\Delta f = \dfrac{f_\mathrm{s}}{N} = \dfrac{1}{T_\mathrm{Aufz}}$ | $f_\mathrm{s}$: Abtastrate, $N$: Zahl der Werte |
+| Abtasttheorem | $f_\mathrm{s} > 2 \cdot f_\mathrm{max}$ | $f_\mathrm{max}$: höchste enthaltene Frequenz |
+| Aliasfrequenz | $f_\mathrm{alias} = \lvert f - k \cdot f_\mathrm{s} \rvert$ | $k$ so wählen, dass das Ergebnis unter $f_\mathrm{s}/2$ liegt |

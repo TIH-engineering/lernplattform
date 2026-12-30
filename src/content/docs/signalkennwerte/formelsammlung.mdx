@@ -1,0 +1,45 @@
+---
+title: "Formelsammlung – Signalkennwerte"
+description: "Formelsammlung Signalkennwerte zum Nachschlagen und als PDF: Zeit und Frequenz, Kennwerte beliebiger Signale, Wichtige Kurvenformen, Mischgrößen und PWM."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Zeit und Frequenz
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Frequenz, Kreisfrequenz | $f = \dfrac{1}{T}$ &emsp; $\omega = 2\pi f = \dfrac{2\pi}{T}$ |  |
+| Wellenlänge | $\lambda = \dfrac{c}{f}$ | $c \approx 3 \cdot 10^{8}\,\mathrm{m/s}$ (Vakuum, Luft) |
+| Phasenverschiebung | $\varphi = \varphi_u - \varphi_i = \dfrac{\Delta t}{T} \cdot 360°$ | $\varphi > 0$: Spannung eilt vor |
+
+## Kennwerte beliebiger Signale
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| arithmetischer Mittelwert | $\bar{u} = \dfrac{1}{T} \displaystyle\int_0^T u(t)\,\mathrm{d}t = \dfrac{U_1 t_1 + U_2 t_2 + \ldots}{T}$ | rechts: abschnittsweise konstant |
+| Gleichrichtwert | $\overline{\lvert u \rvert} = \dfrac{1}{T} \displaystyle\int_0^T \lvert u(t) \rvert\,\mathrm{d}t$ | Mittelwert des Betrags |
+| Effektivwert | $U = \sqrt{\dfrac{1}{T} \displaystyle\int_0^T u^2(t)\,\mathrm{d}t} = \sqrt{\dfrac{U_1^2 t_1 + U_2^2 t_2 + \ldots}{T}}$ | quadrieren → mitteln → Wurzel |
+| Scheitelfaktor | $k_\mathrm{s} = \dfrac{\hat{u}}{U}$ | Crest-Faktor |
+| Formfaktor | $k_\mathrm{f} = \dfrac{U}{\overline{\lvert u \rvert}}$ |  |
+
+## Wichtige Kurvenformen
+
+| Kurvenform (symmetrisch, ohne Gleichanteil) | $\overline{\lvert u \rvert}$ | $U$ | Scheitelfaktor $k_\mathrm{s}$ | Formfaktor $k_\mathrm{f}$ |
+| --- | --- | --- | --- | --- |
+| **Sinus** | $\dfrac{2}{\pi}\hat{u} \approx 0{,}637\,\hat{u}$ | $\dfrac{\hat{u}}{\sqrt{2}} \approx 0{,}707\,\hat{u}$ | $\sqrt{2} \approx 1{,}414$ | $\dfrac{\pi}{2\sqrt{2}} \approx 1{,}111$ |
+| **Rechteck** | $\hat{u}$ | $\hat{u}$ | 1 | 1 |
+| **Dreieck** | $\dfrac{\hat{u}}{2}$ | $\dfrac{\hat{u}}{\sqrt{3}} \approx 0{,}577\,\hat{u}$ | $\sqrt{3} \approx 1{,}732$ | $\dfrac{2}{\sqrt{3}} \approx 1{,}155$ |
+
+## Mischgrößen und PWM
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Mischspannung | $U = \sqrt{U_\mathrm{DC}^2 + U_\sim^2}$ &emsp; $\bar{u} = U_\mathrm{DC}$ | $U_\sim$: Effektivwert des Wechselanteils |
+| Tastgrad | $D = \dfrac{t_\mathrm{ein}}{T}$ |  |
+| PWM (0 … $\hat{u}$) | $\bar{u} = D \cdot \hat{u}$ &emsp; $U = \sqrt D \cdot \hat{u}$ | Heizwiderstand: mit dem Effektivwert rechnen |
+| einweggleichgerichteter Sinus | $\bar{u} = \dfrac{\hat{u}}{\pi} \approx 0{,}318 \cdot \hat{u}$ &emsp; $U = \dfrac{\hat{u}}{2}$ | ohne Kondensator |

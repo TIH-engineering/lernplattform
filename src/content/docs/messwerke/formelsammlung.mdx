@@ -1,0 +1,37 @@
+---
+title: "Formelsammlung – Messwerke und Messbereiche"
+description: "Formelsammlung Messwerke und Messbereiche zum Nachschlagen und als PDF: Messwerke, Messbereich erweitern, Widerstand mit Strom- und Spannungsmesser."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Messwerke
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Drehspulmesswerk | $M_\mathrm{el} = B \cdot I \cdot N \cdot A$ &emsp; $\alpha = \dfrac{B \cdot N \cdot A}{c} \cdot I$ | lineare Skala, zeigt den Mittelwert; $c$: Federkonstante |
+| Dreheisenmesswerk | $\alpha \sim I^2$ | zeigt den Effektivwert |
+
+## Messbereich erweitern
+
+$I_\mathrm{M}$, $U_\mathrm{M} = R_\mathrm{i} \cdot I_\mathrm{M}$: Strom und Spannung des Messwerks bei Vollausschlag
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Vorwiderstand (Spannung) | $R_\mathrm{V} = \dfrac{U - U_\mathrm{M}}{I_\mathrm{M}} = R_\mathrm{i} \cdot (n - 1)$ | $n = U/U_\mathrm{M}$, in Reihe |
+| Nebenwiderstand (Strom) | $R_\mathrm{N} = \dfrac{U_\mathrm{M}}{I - I_\mathrm{M}} = \dfrac{R_\mathrm{i}}{n - 1}$ | $n = I/I_\mathrm{M}$, parallel (Shunt) |
+| Kennwiderstand | $r = \dfrac{1}{I_\mathrm{M}}$ &emsp; $R_\mathrm{e} = r \cdot U$ | in kΩ/V; $U$: eingestellter Bereich |
+| Verlustleistung des Shunts | $P = U_\mathrm{M} \cdot (I - I_\mathrm{M})$ |  |
+
+## Widerstand mit Strom- und Spannungsmesser
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| spannungsrichtig | $R_\mathrm{x} = \dfrac{U}{I - U/R_\mathrm{V}}$ | für kleine Widerstände; $R_\mathrm{V}$: Innenwiderstand des Voltmeters |
+| stromrichtig | $R_\mathrm{x} = \dfrac{U}{I} - R_\mathrm{A}$ | für große Widerstände; $R_\mathrm{A}$: Innenwiderstand des Amperemeters |
+| Grenze zwischen beiden | $R_\mathrm{g} = \sqrt{R_\mathrm{A} \cdot R_\mathrm{V}}$ | $R_\mathrm{x}$ kleiner → spannungsrichtig |
+| mit Spannungsteiler | $R_\mathrm{x} = R \cdot \dfrac{U_\mathrm{x}}{U - U_\mathrm{x}}$ | $R$: bekannter Widerstand in Reihe |

@@ -1,0 +1,32 @@
+---
+title: "Formelsammlung – Leistung bei Wechselstrom"
+description: "Formelsammlung Leistung bei Wechselstrom zum Nachschlagen und als PDF: Leistungen bei Sinus, Blindleistungskompensation."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Leistungen bei Sinus
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Scheinleistung | $S = U \cdot I = \sqrt{P^2 + Q^2}$ | in VA |
+| Wirkleistung | $P = U \cdot I \cdot \cos\varphi = I^2 \cdot R$ | in W; $R$: Wirkanteil der Reihenschaltung |
+| Blindleistung | $Q = U \cdot I \cdot \sin\varphi = I^2 \cdot X$ | in var; induktiv $Q > 0$, kapazitiv $Q < 0$ |
+| Leistungsfaktor | $\cos\varphi = \dfrac{P}{S}$ &emsp; $\tan\varphi = \dfrac{Q}{P}$ |  |
+| komplexe Scheinleistung | $\underline{S} = \underline{U} \cdot \underline{I}^* = P + \mathrm{j}Q$ | Strom **konjugiert** einsetzen |
+| mehrere Verbraucher | $P = \sum P_k$ &emsp; $Q = \sum Q_k$ &emsp; $S = \sqrt{P^2 + Q^2}$ | Scheinleistungen nie direkt addieren |
+| Leiterstrom | $I = \dfrac{P}{U \cdot \cos\varphi}$ | schlechter Leistungsfaktor → großer Strom |
+| Wirkenergie | $W = P \cdot t$ |  |
+
+## Blindleistungskompensation
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Blindleistung des Kondensators | $Q_\mathrm{C} = P \cdot (\tan\varphi_1 - \tan\varphi_2)$ | von $\cos\varphi_1$ auf $\cos\varphi_2$ |
+| Kapazität (parallel) | $C = \dfrac{Q_\mathrm{C}}{\omega \cdot U^2}$ |  |
+
+Bei **verzerrten** Strömen (Gleichrichter, LED-Netzteile) ist der Leistungsfaktor $P/S$ kleiner als $\cos\varphi$. Das Leistungsdreieck gilt dann nicht mehr vollständig.

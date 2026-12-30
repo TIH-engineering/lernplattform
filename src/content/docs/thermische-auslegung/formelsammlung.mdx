@@ -1,0 +1,44 @@
+---
+title: "Formelsammlung – Thermische Auslegung"
+description: "Formelsammlung Thermische Auslegung zum Nachschlagen und als PDF: Verlustleistung, Statisch: Wärmewiderstände, Dynamisch: Erwärmung und Pulse."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Verlustleistung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| allgemein | $P_\mathrm{V} = P_\mathrm{auf} - P_\mathrm{ab}$ |  |
+| Linearregler | $P_\mathrm{V} = (U_\mathrm{E} - U_\mathrm{A}) \cdot I_\mathrm{A} + U_\mathrm{E} \cdot I_\mathrm{q}$ | $I_\mathrm{q}$: Eigenverbrauch |
+| Bipolartransistor | $P_\mathrm{V} \approx U_\mathrm{CE} \cdot I_\mathrm{C}$ |  |
+| MOSFET (eingeschaltet) | $P_\mathrm{V} = I_\mathrm{D,eff}^2 \cdot R_\mathrm{DS(on)}$ | $R_\mathrm{DS(on)}$ im heißen Zustand einsetzen |
+| Diode | $P_\mathrm{V} \approx U_\mathrm{F} \cdot I_\mathrm{F,AV}$ | mittlerer Strom |
+
+## Statisch: Wärmewiderstände
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Temperaturdifferenz | $\Delta\vartheta = P_\mathrm{V} \cdot R_\mathrm{th}$ | $R_\mathrm{th}$ in K/W; wie $U = I \cdot R$ |
+| Wärmeleitung | $R_\mathrm{th} = \dfrac{d}{\lambda \cdot A}$ | $d$: Dicke, $\lambda$: Wärmeleitfähigkeit in $\mathrm{W/(m\,K)}$ |
+| Konvektion | $R_\mathrm{th} = \dfrac{1}{\alpha \cdot A}$ | $\alpha$ etwa 5 … 10 $\mathrm{W/(m^2\,K)}$ bei freier Luft |
+| Temperatur der Sperrschicht | $\vartheta_\mathrm{j} = \vartheta_\mathrm{a} + P_\mathrm{V} \cdot (R_\mathrm{th,jc} + R_\mathrm{th,ch} + R_\mathrm{th,ha})$ | j: Sperrschicht, c: Gehäuse, h: Kühlkörper, a: Umgebung |
+| ohne Kühlkörper | $\vartheta_\mathrm{j} = \vartheta_\mathrm{a} + P_\mathrm{V} \cdot R_\mathrm{th,ja}$ |  |
+| Kühlkörper auswählen | $R_\mathrm{th,ha} \leq \dfrac{\vartheta_\mathrm{j,max} - \vartheta_\mathrm{a,max}}{P_\mathrm{V}} - R_\mathrm{th,jc} - R_\mathrm{th,ch}$ | $\vartheta_\mathrm{j,max}$ mit Reserve wählen |
+| erlaubte Verlustleistung | $P_\mathrm{V,max} = \dfrac{\vartheta_\mathrm{j,max} - \vartheta_\mathrm{a}}{R_\mathrm{th,ges}}$ |  |
+| mehrere Bauteile, ein Kühlkörper | $\vartheta_\mathrm{h} = \vartheta_\mathrm{a} + (P_1 + P_2 + \ldots) \cdot R_\mathrm{th,ha}$ | danach jedes Bauteil einzeln: $\vartheta_\mathrm{j,1} = \vartheta_\mathrm{h} + P_1 \cdot (R_\mathrm{th,jc} + R_\mathrm{th,ch})$ |
+
+## Dynamisch: Erwärmung und Pulse
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Wärmekapazität | $C_\mathrm{th} = m \cdot c$ | in J/K; Aluminium 0,9, Kupfer 0,39, Silizium 0,7 $\mathrm{J/(g\,K)}$ |
+| Zeitkonstante | $\tau_\mathrm{th} = R_\mathrm{th} \cdot C_\mathrm{th}$ | nach $5\tau_\mathrm{th}$ ist die Endtemperatur erreicht |
+| Erwärmungskurve | $\vartheta(t) = \vartheta_\mathrm{a} + P_\mathrm{V} \cdot R_\mathrm{th} \cdot \left(1 - \mathrm{e}^{-t/\tau_\mathrm{th}}\right)$ |  |
+| Abkühlung | $\vartheta(t) = \vartheta_\mathrm{a} + \Delta\vartheta_0 \cdot \mathrm{e}^{-t/\tau_\mathrm{th}}$ | $\Delta\vartheta_0$: Übertemperatur am Anfang |
+| einzelner Puls | $\Delta\vartheta_\mathrm{j} = P_\mathrm{puls} \cdot Z_\mathrm{th}(t_\mathrm{puls})$ | $Z_\mathrm{th}$ aus dem Datenblatt |
+| sehr kurzer Puls | $\Delta\vartheta = \dfrac{P \cdot t}{C_\mathrm{th}}$ | Wärme fließt noch nicht ab |

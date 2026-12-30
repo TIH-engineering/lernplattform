@@ -1,0 +1,62 @@
+---
+title: "Formelsammlung – Aktuatoren und Motoren"
+description: "Formelsammlung Aktuatoren und Motoren zum Nachschlagen und als PDF: Gleichstrommotor, Drehfeldmotoren, Schrittmotor und Mechanik, Magnete und Relais, Antriebsregelung."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Gleichstrommotor
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Ankerspannung | $U = R_\mathrm{A} \cdot I + U_\mathrm{q}$ | stationär, $L_\mathrm{A}$ wirkt nur bei Stromänderung |
+| induzierte Spannung | $U_\mathrm{q} = k \cdot \omega$ | $\omega = 2\pi n$, $n$ in 1/s; $k$ in Vs = Nm/A |
+| Drehmoment | $M = k \cdot I$ | nutzbar $M = k \cdot (I - I_0)$; $I_0$: Leerlaufstrom |
+| Drehzahlkennlinie | $\omega = \dfrac{U}{k} - \dfrac{R_\mathrm{A}}{k^2} \cdot M$ | ohne Reibung |
+| Leerlauf | $\omega_0 \approx \dfrac{U}{k}$ | proportional zur Spannung |
+| Anlauf, Blockieren | $I_\mathrm{A} = \dfrac{U}{R_\mathrm{A}}$ &emsp; $M_\mathrm{A} = k \cdot I_\mathrm{A}$ | sehr großer Strom |
+| Leistung, Wirkungsgrad | $P_\mathrm{el} = U \cdot I$ &emsp; $P_\mathrm{mech} = M \cdot \omega$ &emsp; $\eta = \dfrac{P_\mathrm{mech}}{P_\mathrm{el}}$ |  |
+| mittlere Spannung mit PWM | $U = D \cdot U_\mathrm{B}$ |  |
+| Zeitkonstanten | $\tau_\mathrm{el} = \dfrac{L_\mathrm{A}}{R_\mathrm{A}}$ &emsp; $\tau_\mathrm{m} = \dfrac{R_\mathrm{A} \cdot J}{k^2}$ | $J$: Trägheitsmoment von Rotor und Last |
+
+## Drehfeldmotoren
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| synchrone Drehzahl | $n_\mathrm{s} = \dfrac{f}{p}$ | in 1/s; $p$: Polpaarzahl |
+| Schlupf (Asynchronmotor) | $s = \dfrac{n_\mathrm{s} - n}{n_\mathrm{s}}$ &emsp; $n = n_\mathrm{s} \cdot (1 - s)$ |  |
+| aufgenommene Leistung | $P_\mathrm{zu} = \dfrac{P_\mathrm{N}}{\eta}$ | $P_\mathrm{N}$ am Typenschild ist die Leistung an der **Welle** |
+| Leiterstrom | $I = \dfrac{P_\mathrm{N}}{\sqrt 3 \cdot U \cdot \eta \cdot \cos\varphi}$ | Drehstrommotor |
+| Nennmoment | $M_\mathrm{N} = \dfrac{P_\mathrm{N}}{2\pi \cdot n_\mathrm{N}}$ | $n_\mathrm{N}$ in 1/s |
+| elektrische Frequenz (BLDC) | $f_\mathrm{el} = p \cdot n$ | mal 6 = Kommutierungsschritte pro Sekunde |
+
+## Schrittmotor und Mechanik
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Schritte pro Umdrehung | $z = \dfrac{360°}{\alpha}$ | $\alpha$: Schrittwinkel; Mikroschritte: mal Teiler |
+| Drehzahl | $n = \dfrac{f_\mathrm{Schritt}}{z}$ | in 1/s |
+| Spindel | $\Delta x = \dfrac{h}{z}$ &emsp; $v = n \cdot h$ | $h$: Steigung pro Umdrehung |
+| Getriebe | $n_\mathrm{ab} = \dfrac{n_\mathrm{Motor}}{i}$ &emsp; $M_\mathrm{ab} = M_\mathrm{Motor} \cdot i \cdot \eta_\mathrm{G}$ | $i$: Übersetzung |
+
+## Magnete und Relais
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Zugkraft | $F = \dfrac{B^2 \cdot A}{2 \cdot \mu_0}$ | je Luftspalt |
+| Spulenwiderstand | $R = \dfrac{N \cdot l_\mathrm{m}}{\gamma \cdot A_\mathrm{Draht}}$ | $l_\mathrm{m}$: mittlere Windungslänge |
+| Abschalten | $u = L \cdot \dfrac{\mathrm{d}i}{\mathrm{d}t}$ | ohne Freilaufdiode hohe Spannung |
+| Strom mit Freilaufdiode | $i(t) = I_0 \cdot \mathrm{e}^{-t/\tau}$ &emsp; $\tau = \dfrac{L}{R}$ | Transistor sieht nur $U_\mathrm{B} + 0{,}7\,\mathrm{V}$ |
+
+## Antriebsregelung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Motor als Strecke | $G(s) \approx \dfrac{1/k}{1 + s \cdot \tau_\mathrm{m}}$ | Spannung → Winkelgeschwindigkeit, $\tau_\mathrm{el} \ll \tau_\mathrm{m}$ |
+| Drehzahlabfall ohne Regler | $\Delta\omega = \dfrac{R_\mathrm{A}}{k^2} \cdot M$ |  |
+| Stromregler | $K_\mathrm{P,I} = L_\mathrm{A} \cdot \omega_\mathrm{I}$ &emsp; $K_\mathrm{I,I} = R_\mathrm{A} \cdot \omega_\mathrm{I}$ | $\omega_\mathrm{I}$: Bandbreite in rad/s |
+| Drehzahlregler | $K_\mathrm{P,n} = \dfrac{J}{k} \cdot \omega_\mathrm{n}$ &emsp; $K_\mathrm{I,n} = K_\mathrm{P,n} \cdot \dfrac{\omega_\mathrm{n}}{5}$ | deutlich langsamer als der Stromregler; Startwerte |

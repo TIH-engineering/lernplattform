@@ -1,0 +1,44 @@
+---
+title: "Formelsammlung – Energie, Leistung, Wirkungsgrad"
+description: "Formelsammlung Energie, Leistung, Wirkungsgrad zum Nachschlagen und als PDF: Leistung und Energie, Mechanik und Wärme, Wirkungsgrad, Leistungsanpassung."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Leistung und Energie
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| elektrische Leistung | $P = U \cdot I = I^2 \cdot R = \dfrac{U^2}{R}$ | in W |
+| Energie (Arbeit) | $W = P \cdot t = U \cdot I \cdot t$ | $1\,\mathrm{kWh} = 3{,}6 \cdot 10^{6}\,\mathrm{Ws} = 3{,}6\,\mathrm{MJ}$ |
+| Energiekosten | $K = W \cdot k$ | $k$: Preis pro kWh |
+| größte Spannung an einem Widerstand | $U_\mathrm{max} = \sqrt{P_\mathrm{max} \cdot R}$ | $P_\mathrm{max}$: Belastbarkeit |
+| größter Strom | $I_\mathrm{max} = \sqrt{\dfrac{P_\mathrm{max}}{R}}$ |  |
+
+## Mechanik und Wärme
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Hubarbeit, Lageenergie | $W = m \cdot g \cdot h$ | $g = 9{,}81\,\mathrm{m/s^2}$ |
+| Bewegungsenergie | $W = \tfrac12 \cdot m \cdot v^2$ | $v$ in m/s |
+| mechanische Leistung | $P = F \cdot v = \dfrac{W}{t}$ |  |
+| Leistung an einer Welle | $P = M \cdot \omega = M \cdot 2\pi n$ | $M$ in Nm, $n$ in 1/s |
+| Wärmeenergie | $Q = m \cdot c \cdot \Delta\vartheta$ | Wasser: $c = 4{,}19\,\mathrm{kJ/(kg\,K)}$ |
+
+## Wirkungsgrad
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Wirkungsgrad | $\eta = \dfrac{P_\mathrm{ab}}{P_\mathrm{zu}} = \dfrac{P_\mathrm{ab}}{P_\mathrm{ab} + P_\mathrm{V}}$ | immer kleiner als 1 |
+| Verlustleistung | $P_\mathrm{V} = P_\mathrm{zu} - P_\mathrm{ab} = P_\mathrm{ab} \cdot \left(\dfrac{1}{\eta} - 1\right)$ |  |
+| Gesamtwirkungsgrad | $\eta_\mathrm{ges} = \eta_1 \cdot \eta_2 \cdot \eta_3 \cdots$ | hintereinander geschaltete Teile |
+
+## Leistungsanpassung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| größte Leistung an der Last | $R_\mathrm{L} = R_\mathrm{i} \quad\Rightarrow\quad P_\mathrm{max} = \dfrac{U_0^2}{4 R_\mathrm{i}}$ | Wirkungsgrad dabei nur 50 % |

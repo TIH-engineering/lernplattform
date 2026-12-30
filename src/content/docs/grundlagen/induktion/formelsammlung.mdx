@@ -1,0 +1,41 @@
+---
+title: "Formelsammlung – Induktion und Transformator"
+description: "Formelsammlung Induktion und Transformator zum Nachschlagen und als PDF: Kraft und Induktion, Spule, Transformator (ideal)."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Kraft und Induktion
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Kraft auf einen Leiter | $F = B \cdot I \cdot l$ | Leiter senkrecht zum Feld; sonst mal $\sin\alpha$ |
+| Kraft zwischen parallelen Leitern | $F = \dfrac{\mu_0 \cdot I_1 \cdot I_2 \cdot l}{2\pi \cdot a}$ | $a$: Abstand; gleiche Stromrichtung zieht an |
+| Bewegungsinduktion | $u = B \cdot l \cdot v$ | Leiter, Feld und Bewegung senkrecht zueinander |
+| Induktionsgesetz | $u_\mathrm{i} = -N \cdot \dfrac{\Delta\Phi}{\Delta t}$ | Minus: Lenzsche Regel |
+| sinusförmiger Fluss | $\hat{u} = N \cdot \omega \cdot \hat{\Phi}$ &emsp; $U = 4{,}44 \cdot f \cdot N \cdot \hat{\Phi}$ | $U$: Effektivwert |
+
+## Spule
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Selbstinduktion | $u_\mathrm{L} = L \cdot \dfrac{\Delta i}{\Delta t}$ | Der Strom in einer Spule springt nie. |
+| Energie | $W = \tfrac12 \cdot L \cdot I^2$ | in Ws |
+| Zeitkonstante mit Widerstand | $\tau = \dfrac{L}{R}$ |  |
+| Einschalten | $i(t) = \dfrac{U}{R} \cdot \left(1 - \mathrm{e}^{-t/\tau}\right)$ |  |
+| Abschalten (Freilauf) | $i(t) = I_0 \cdot \mathrm{e}^{-t/\tau}$ |  |
+| Reihe / parallel (nicht gekoppelt) | $L = L_1 + L_2$ &emsp; $\dfrac{1}{L} = \dfrac{1}{L_1} + \dfrac{1}{L_2}$ |  |
+| Gegeninduktivität | $M = k \cdot \sqrt{L_1 \cdot L_2}$ | $k$: Kopplungsfaktor, 0 … 1 |
+
+## Transformator (ideal)
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Übersetzung | $\ddot{u} = \dfrac{N_1}{N_2} = \dfrac{U_1}{U_2} = \dfrac{I_2}{I_1}$ |  |
+| Widerstandsübersetzung | $R_1' = \ddot{u}^2 \cdot R_2$ | so „sieht“ die Primärseite die Last |
+| Hauptgleichung | $U = 4{,}44 \cdot f \cdot N \cdot A_\mathrm{Fe} \cdot B_\mathrm{max}$ | $A_\mathrm{Fe}$ in m², $B_\mathrm{max}$: Scheitelwert in T |
+| Drahtquerschnitt | $A_\mathrm{Cu} = \dfrac{I}{J_\mathrm{max}}$ | $J_\mathrm{max}$: zulässige Stromdichte |

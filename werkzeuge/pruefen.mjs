@@ -1,11 +1,13 @@
 // Prüft die fertig gebaute Webseite im Ordner dist/:
 //  - fehlerhafte Formeln (KaTeX)
 //  - interne Links, Bilder und Sprungmarken (#…)
+//  - PDFs der Formelsammlungen (vorhanden und aktuell)
 //  - Verteilung der richtigen Antworten in jedem Quiz
 // Aufruf:  npm run build  und dann  node werkzeuge/pruefen.mjs
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STAND, formelseiten } from './formelsammlung-seiten.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const BASIS = ''; // Unterordner der Webseite ('' bei eigener Domain, früher '/lernplattform')
@@ -53,6 +55,15 @@ for (const [d, t] of inhalt) {
 			fehler++;
 		}
 	}
+}
+
+// 2a) Formelsammlungen: Gibt es zu jeder Seite ein PDF, und passt es zum aktuellen Text?
+const pdfStand = existsSync(STAND) ? JSON.parse(readFileSync(STAND, 'utf8')) : {};
+for (const { name, hash } of formelseiten()) {
+	const da = existsSync(join(DIST, 'downloads/formelsammlung', `${name}.pdf`));
+	if (da && pdfStand[name] === hash) continue;
+	console.log(`PDF     ${name}: ${da ? 'veraltet' : 'fehlt'} → node werkzeuge/formelsammlung-pdf.mjs`);
+	fehler++;
 }
 
 // 2b) Sprungmarken auf derselben Seite (href="#…"), relative Links (ohne / am Anfang) und srcset

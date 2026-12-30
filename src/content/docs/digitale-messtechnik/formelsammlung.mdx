@@ -1,0 +1,41 @@
+---
+title: "Formelsammlung – Digitale Messtechnik"
+description: "Formelsammlung Digitale Messtechnik zum Nachschlagen und als PDF: A/D-Umsetzer, Abtastung, Messgeräte."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## A/D-Umsetzer
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Stufenbreite | $U_\mathrm{LSB} = \dfrac{U_\mathrm{ref}}{2^n}$ | $n$: Bitzahl |
+| Code | $N = \dfrac{U_\mathrm{e}}{U_\mathrm{LSB}}$ (ganzzahlig) | höchster Code: $2^n - 1$ |
+| Spannung aus dem Code | $U_\mathrm{e} \approx N \cdot U_\mathrm{LSB}$ | schneidet der Umsetzer ab: $\left(N + \tfrac12\right) \cdot U_\mathrm{LSB}$ |
+| Quantisierungsfehler | $F_\mathrm{Q,max} = \pm \tfrac12 \cdot U_\mathrm{LSB}$ | bei rundender Kennlinie |
+| nötige Bitzahl | $n \geq \log_2\dfrac{U_\mathrm{ref}}{\Delta U}$ | $\Delta U$: gewünschte Auflösung |
+
+| Bit | 8 | 10 | 12 | 16 | 24 |
+| --- | --- | --- | --- | --- | --- |
+| **Stufen** $2^n$ | 256 | 1024 | 4096 | 65 536 | 16 777 216 |
+
+## Abtastung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Abtastfrequenz | $f_\mathrm{a} = \dfrac{1}{T_\mathrm{a}}$ |  |
+| Abtasttheorem | $f_\mathrm{a} > 2 \cdot f_\mathrm{max}$ | $f_\mathrm{max}$: höchste enthaltene Frequenz |
+
+## Messgeräte
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Fehlergrenze Digitalmultimeter | $\Delta x = \pm(p\,\%\ \text{vom Messwert} + d\ \text{Digits})$ | 1 Digit = letzte angezeigte Stelle |
+| Spannung am Oszilloskop | $U_\mathrm{ss} = \text{Kästchen} \cdot \text{V/div}$ | Tastkopf-Teilung beachten |
+| Periodendauer am Oszilloskop | $T = \text{Kästchen} \cdot \text{Zeit/div}$ | $f = 1/T$ |
+| Anstiegszeit und Bandbreite | $t_\mathrm{r} \approx \dfrac{0{,}35}{B}$ | Oszilloskop: $B$ mindestens fünfmal so groß wie die Signalfrequenz |
+| Anpassung am Funktionsgenerator | $U = U_0 \cdot \dfrac{R_\mathrm{L}}{50\,\Omega + R_\mathrm{L}}$ | an 50 Ω liegt die halbe Leerlaufspannung |

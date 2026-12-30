@@ -127,7 +127,7 @@
 	border-spacing: 0;
 	border: 1px solid var(--ds-linie);
 	border-radius: var(--ds-radius-klein);
-	overflow: hidden;
+	overflow: auto hidden; /* breite Tabellen am Handy seitlich verschieben statt abschneiden */
 }
 :root .sl-markdown-content th {
 	background: var(--ds-ton-petrol);
@@ -1163,4 +1163,198 @@ p + .ds-zusatz {
 }
 .labor-titel .l-text3 {
 	color: var(--ds-tuerkis);
+}
+
+/* ---------- 11. Formelsammlung ---------- */
+
+.ds-formelpdf a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.55rem 1rem;
+	border-radius: 0.5rem;
+	border: 1px solid var(--ds-petrol);
+	background: var(--ds-ton-petrol);
+	color: var(--ds-petrol-stark);
+	font-weight: 600;
+	text-decoration: none;
+}
+.ds-formelpdf svg {
+	width: 1.25rem;
+	height: 1.25rem;
+	flex: none;
+}
+.sl-markdown-content:has(.ds-formelpdf) :is(th, td):first-child {
+	padding-inline-start: 0.75rem;
+}
+.ds-formelpdf a:hover {
+	text-decoration: underline;
+}
+
+/* Formeltabellen (Größe | Formel | Erklärung): überall gleiche Spaltenbreiten.
+   Vergleichstabellen erkennt man an der fetten ersten Spalte, sie bleiben normal. */
+@media (min-width: 40rem) {
+	.sl-markdown-content:has(.ds-formelpdf) table:has(th:nth-child(3)):not(:has(th:nth-child(4), td:first-child strong)) {
+		display: table;
+		width: 100%;
+		font-size: 0.92em;
+	}
+	.sl-markdown-content:has(.ds-formelpdf) td:first-child {
+		hyphens: auto;
+	}
+	.sl-markdown-content:has(.ds-formelpdf) table:has(th:nth-child(3)):not(:has(th:nth-child(4), td:first-child strong)) th:nth-child(1) {
+		width: 25%;
+	}
+	.sl-markdown-content:has(.ds-formelpdf) table:has(th:nth-child(3)):not(:has(th:nth-child(4), td:first-child strong)) th:nth-child(2) {
+		width: 43%;
+	}
+}
+/* Jede Gleichung bleibt in einer Zeile */
+.sl-markdown-content:has(.ds-formelpdf) td .katex {
+	display: inline-block;
+	padding-block: 0.12em;
+	white-space: nowrap;
+}
+/* … nur in der Spalte „Erklärung“ darf sie am Bildschirm umbrechen, sonst wird die Tabelle zu breit */
+@media screen {
+	.sl-markdown-content:has(.ds-formelpdf) td:nth-child(3):last-child .katex {
+		display: inline;
+		white-space: normal;
+	}
+	.sl-markdown-content:has(.ds-formelpdf) table:has(th:nth-child(3)):not(:has(th:nth-child(4), td:first-child strong)) :is(th, td) {
+		padding-inline: 0.6rem;
+	}
+}
+/* Am Handy stehen Name, Formel und Erklärung untereinander */
+@media screen and (max-width: 39.99rem) {
+	.sl-markdown-content:has(.ds-formelpdf) table:has(th:nth-child(3)):not(:has(th:nth-child(4), td:first-child strong)) {
+		thead {
+			display: none;
+		}
+		tbody,
+		tr,
+		td {
+			display: block;
+			width: 100%;
+		}
+		tr {
+			padding: 0.6rem 0.75rem;
+		}
+		td {
+			padding: 0.15rem 0 !important;
+			border: 0;
+			overflow-x: auto;
+			overflow-y: hidden;
+		}
+		td:nth-child(1) {
+			font-weight: 600;
+		}
+		td:nth-child(2) {
+			padding-block: 0.4rem;
+		}
+		td:nth-child(3) {
+			color: var(--ds-text-leise);
+			font-size: 0.9em;
+		}
+	}
+}
+
+/* ---------- 12. Drucken und PDF ---------- */
+
+@media print {
+	:root,
+	body,
+	.page,
+	.main-frame,
+	.main-pane,
+	.content-panel {
+		background: #fff !important;
+	}
+	header.header,
+	nav.sidebar,
+	.right-sidebar-container,
+	mobile-starlight-toc,
+	.ds-themennavi,
+	.ds-formelpdf,
+	.sl-anchor-link,
+	starlight-menu-button,
+	footer {
+		display: none !important;
+	}
+	.main-frame,
+	.main-pane {
+		padding: 0 !important;
+		margin: 0 !important;
+		width: 100% !important;
+	}
+	.sl-container {
+		max-width: none !important;
+		margin: 0 !important;
+	}
+	.content-panel {
+		padding: 0 0 0.5rem !important;
+		border: 0 !important;
+	}
+	tr,
+	img,
+	svg,
+	.katex-display {
+		break-inside: avoid;
+	}
+	h2,
+	h3,
+	.sl-heading-wrapper,
+	thead {
+		break-after: avoid;
+	}
+
+	h1#_top {
+		font-size: 19pt !important;
+	}
+
+	/* Formelsammlung: enger gesetzt, damit wenig Papier nötig ist */
+	.sl-markdown-content:has(.ds-formelpdf) {
+		font-size: 9.5pt;
+		line-height: 1.4;
+
+		.sl-heading-wrapper {
+			margin-top: 0.9rem !important;
+			padding-top: 0 !important;
+			border: 0 !important;
+		}
+		.sl-heading-wrapper::before {
+			display: none !important;
+		}
+		h2 {
+			font-size: 12.5pt;
+			margin: 0 !important;
+			padding: 0 !important;
+			border: 0 !important;
+			background: none !important;
+		}
+		p:has(+ table) {
+			break-after: avoid;
+		}
+		table {
+			font-size: 9.5pt;
+			overflow: hidden;
+			display: table;
+			width: 100%;
+			margin-top: 0.4rem;
+			box-shadow: none;
+		}
+		th,
+		td {
+			padding: 0.28rem 0.5rem;
+			vertical-align: middle;
+		}
+		.katex {
+			font-size: 1.08em;
+		}
+		p,
+		ul,
+		ol {
+			margin-block: 0.4rem;
+		}
+	}
 }

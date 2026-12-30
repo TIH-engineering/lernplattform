@@ -1,0 +1,42 @@
+---
+title: "Formelsammlung – Sensoren"
+description: "Formelsammlung Sensoren zum Nachschlagen und als PDF: Temperatur, Kraft, Dehnung, Magnetfeld, Licht, Abstand, Gewicht."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Temperatur
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Metallwiderstand | $R_\vartheta = R_{20} \cdot \left(1 + \alpha_{20} \cdot \Delta\vartheta + \beta_{20} \cdot \Delta\vartheta^2\right)$ | $\Delta\vartheta = \vartheta - 20\,\mathrm{°C}$ |
+| Pt100 | $R_\vartheta = R_0 \cdot \left(1 + A \cdot \vartheta + B \cdot \vartheta^2\right)$ | ab 0 °C; $R_0 = 100\,\Omega$, $A = 3{,}9083 \cdot 10^{-3}\,\mathrm{°C^{-1}}$, $B = -5{,}775 \cdot 10^{-7}\,\mathrm{°C^{-2}}$ |
+| Pt100 (Näherung) | $\vartheta \approx \dfrac{R_\vartheta/R_0 - 1}{0{,}00385\,\mathrm{K^{-1}}}$ | genau bei 0 °C und 100 °C |
+| NTC | $R_T = R_{25} \cdot \mathrm{e}^{B \cdot \left(\frac{1}{T} - \frac{1}{T_{25}}\right)}$ | $T$ in **Kelvin**, $T_{25} = 298{,}15\,\mathrm{K}$ |
+| B-Wert | $B = \dfrac{\ln(R_1/R_2)}{\dfrac{1}{T_1} - \dfrac{1}{T_2}}$ | aus zwei Messungen |
+| Temperatur aus dem NTC | $T = \dfrac{1}{\dfrac{\ln(R_T/R_{25})}{B} + \dfrac{1}{T_{25}}}$ | danach 273,15 abziehen → °C |
+| Empfindlichkeit des NTC | $\dfrac{\Delta R}{R} \approx -\dfrac{B}{T^2} \cdot \Delta T$ | rund −4,4 % pro K bei 25 °C |
+| NTC im Spannungsteiler | $R_\mathrm{NTC} = R_1 \cdot \dfrac{U_\mathrm{a}}{U_\mathrm{B} - U_\mathrm{a}}$ | NTC unten; $R_1 = R_\mathrm{NTC}$ in der Bereichsmitte |
+| Thermoelement | $U_\mathrm{th} = k \cdot (\vartheta_\mathrm{M} - \vartheta_\mathrm{V})$ | Typ K: rund 41 µV/K; $\vartheta_\mathrm{V}$: Vergleichsstelle |
+
+Mit der Normtabelle beim Thermoelement **Spannungen** addieren, nicht Temperaturen.
+
+## Kraft, Dehnung, Magnetfeld
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Dehnungsmessstreifen | $\dfrac{\Delta R}{R} = k \cdot \varepsilon$ &emsp; $\varepsilon = \dfrac{\Delta l}{l}$ | $1\,\mathrm{\mu m/m} = 10^{-6}$ |
+| Piezo-Aufnehmer | $Q = k_\mathrm{p} \cdot F$ &emsp; $U = \dfrac{Q}{C}$ | Quarz: $k_\mathrm{p} \approx 2{,}3\,\mathrm{pC/N}$ |
+| Hall-Spannung | $U_\mathrm{H} = R_\mathrm{H} \cdot \dfrac{I \cdot B}{d}$ | $d$: Dicke in Feldrichtung |
+
+## Licht, Abstand, Gewicht
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Fotodiode | $I_\mathrm{P} = S \cdot E$ &emsp; $U_\mathrm{M} = I_\mathrm{P} \cdot R_\mathrm{M}$ | $S$ in A/lx, $E$ in lx |
+| Ultraschall | $s = \dfrac{v \cdot t}{2}$ | Schall in Luft: $v \approx (331{,}3 + 0{,}606 \cdot \vartheta/\mathrm{°C})\,\mathrm{m/s}$ |
+| Waage kalibrieren | $k = \dfrac{N_\mathrm{P} - N_0}{m_\mathrm{P}}$ &emsp; $m = \dfrac{N - N_0}{k}$ | $N_0$: leer, $N_\mathrm{P}$: mit Prüfmasse $m_\mathrm{P}$ |

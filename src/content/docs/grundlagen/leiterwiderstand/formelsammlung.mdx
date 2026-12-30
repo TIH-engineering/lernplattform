@@ -1,0 +1,41 @@
+---
+title: "Formelsammlung – Leiterwiderstand und Temperatur"
+description: "Formelsammlung Leiterwiderstand und Temperatur zum Nachschlagen und als PDF: Widerstand eines Leiters, Temperatur, Materialwerte bei 20 °C."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Widerstand eines Leiters
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Leiterwiderstand | $R = \dfrac{\rho \cdot l}{A} = \dfrac{l}{\gamma \cdot A}$ | $l$ in m, $A$ in mm², $\rho$ in $\Omega\,\mathrm{mm^2/m}$ |
+| elektrische Leitfähigkeit | $\gamma = \dfrac{1}{\rho}$ | in $\mathrm{m/(\Omega\,mm^2)}$ = $\mathrm{MS/m}$ |
+| Querschnitt eines Runddrahts | $A = \dfrac{d^2 \cdot \pi}{4}$ | $d$: Drahtdurchmesser |
+| Durchmesser | $d = \sqrt{\dfrac{4 A}{\pi}}$ |  |
+| zweiadrige Leitung | $R_\mathrm{Ltg} = \dfrac{2 \cdot \rho \cdot l}{A}$ | $l$: einfache Länge; Hin- und Rückleiter zählen |
+
+## Temperatur
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Widerstand bei der Temperatur $\vartheta$ | $R_\vartheta = R_{20} \cdot (1 + \alpha_{20} \cdot \Delta\vartheta)$ | $\Delta\vartheta = \vartheta - 20\,\mathrm{°C}$; nur für mäßige Temperaturen (bis etwa 200 °C) |
+| Temperaturdifferenz aus dem Widerstand | $\Delta\vartheta = \dfrac{R_\vartheta/R_{20} - 1}{\alpha_{20}}$ | Temperaturmessung über den Widerstand |
+| von warm auf 20 °C zurück | $R_{20} = \dfrac{R_\vartheta}{1 + \alpha_{20} \cdot \Delta\vartheta}$ |  |
+
+- **Kaltleiter (PTC):** $\alpha > 0$, Widerstand steigt beim Erwärmen (alle Metalle).
+- **Heißleiter (NTC):** $\alpha < 0$, Widerstand sinkt beim Erwärmen.
+
+## Materialwerte bei 20 °C
+
+| Material | $\rho$ in $\Omega\,\mathrm{mm^2/m}$ | $\gamma$ in $\mathrm{m/(\Omega\,mm^2)}$ | $\alpha_{20}$ in $1/\mathrm{K}$ |
+| --- | --- | --- | --- |
+| Kupfer | 0,0178 … 0,0179 | 56 | 0,0039 … 0,004 |
+| Aluminium | 0,028 | 36 | 0,004 |
+| Konstantan | 0,49 | 2,0 | ≈ 0 (darum für Präzisionswiderstände) |
+
+Die Werte sind je nach Tabelle leicht unterschiedlich. Für glühende Drähte (Glühlampe) ist die lineare Formel zu ungenau.

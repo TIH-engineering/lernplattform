@@ -1,0 +1,49 @@
+---
+title: "Formelsammlung – Grundlagen der Messtechnik"
+description: "Formelsammlung Grundlagen der Messtechnik zum Nachschlagen und als PDF: Einheiten, Kennlinie, Korrigieren und Kalibrieren, Genauigkeitsangaben."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Einheiten
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Messwert | Größe = Zahlenwert · Einheit | Einheit immer mitschreiben |
+
+| Größe | Einheit | in SI-Basiseinheiten |
+| --- | --- | --- |
+| **Kraft** | $1\,\mathrm{N}$ | $1\,\mathrm{kg\,m/s^2}$ |
+| **Energie** | $1\,\mathrm{J} = 1\,\mathrm{Nm} = 1\,\mathrm{Ws}$ | $1\,\mathrm{kg\,m^2/s^2}$ |
+| **Leistung** | $1\,\mathrm{W} = 1\,\mathrm{J/s}$ | $1\,\mathrm{kg\,m^2/s^3}$ |
+| **Spannung** | $1\,\mathrm{V} = 1\,\mathrm{W/A}$ | $1\,\mathrm{kg\,m^2/(A\,s^3)}$ |
+| **Widerstand** | $1\,\Omega = 1\,\mathrm{V/A}$ | $1\,\mathrm{kg\,m^2/(A^2\,s^3)}$ |
+| **Druck** | $1\,\mathrm{Pa} = 1\,\mathrm{N/m^2}$ | $1\,\mathrm{kg/(m\,s^2)}$; $1\,\mathrm{bar} = 10^5\,\mathrm{Pa}$ |
+
+## Kennlinie
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Empfindlichkeit | $E = \dfrac{\Delta Y}{\Delta X} = \dfrac{Y_2 - Y_1}{X_2 - X_1}$ | $X$: Messgröße, $Y$: Ausgang; z. B. in mV/°C |
+| lineare Kennlinie | $Y = k \cdot X + d$ | $k$: Empfindlichkeit, $d$: Nullpunkt |
+| Achsenabschnitt | $d = Y_1 - k \cdot X_1$ |  |
+| Messwert aus dem Signal | $X = \dfrac{Y - d}{k}$ |  |
+| Messspanne | $X_\mathrm{max} - X_\mathrm{min}$ | Bereich −20 … 80 °C → Spanne 100 K |
+
+## Korrigieren und Kalibrieren
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Korrektion | $K = -F$ &emsp; $x_\mathrm{korr} = x_\mathrm{a} + K$ | $F$: bekannter Fehler, $x_\mathrm{a}$: Anzeige |
+| Zweipunktkalibrierung | $x = x_1 + (N - N_1) \cdot \dfrac{x_2 - x_1}{N_2 - N_1}$ | $N$: Rohwert; Punkte möglichst weit auseinander |
+
+## Genauigkeitsangaben
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Prozent vom Endwert (% FS) | $\Delta x = \pm \dfrac{p}{100} \cdot x_\mathrm{Ende}$ | überall gleich groß |
+| Prozent vom Messwert | $\Delta x = \pm \left(\dfrac{p}{100} \cdot x + \Delta x_0\right)$ | $\Delta x_0$: fester Anteil |

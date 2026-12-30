@@ -1,0 +1,48 @@
+---
+title: "Formelsammlung – Messfehler und Messunsicherheit"
+description: "Formelsammlung Messfehler und Messunsicherheit zum Nachschlagen und als PDF: Fehler, Messreihe, Fehlerfortpflanzung."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Fehler
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| absoluter Fehler | $F = x_\mathrm{a} - x_\mathrm{r}$ | Ist − Soll; $x_\mathrm{a}$: Anzeige, $x_\mathrm{r}$: richtiger Wert |
+| relativer Fehler | $F_\mathrm{r} = \dfrac{F}{x_\mathrm{B}} \cdot 100\,\%$ | $x_\mathrm{B}$: Bezugswert (meist $x_\mathrm{r}$) |
+| Berichtigung | $x_\mathrm{korr} = x_\mathrm{a} - F$ | nur bei bekanntem systematischem Fehler |
+| Genauigkeitsklasse | $G = \pm \dfrac{\text{Klasse}}{100} \cdot x_\mathrm{e}$ | $x_\mathrm{e}$: Messbereichsendwert |
+| relative Fehlergrenze | $G_\mathrm{r} = \dfrac{G}{x_\mathrm{a}} \cdot 100\,\%$ | möglichst im letzten Drittel der Skala messen |
+
+## Messreihe
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Mittelwert | $\bar{x} = \dfrac{1}{n} \sum\limits_{i=1}^{n} x_i$ | $n$: Zahl der Messungen |
+| Standardabweichung | $s = \sqrt{\dfrac{1}{n - 1} \sum\limits_{i=1}^{n} (x_i - \bar{x})^2}$ | Streuung der einzelnen Werte |
+| Vertrauensbereich des Mittelwerts | $x = \bar{x} \pm \dfrac{t \cdot s}{\sqrt n}$ | $t$ aus der Tabelle |
+
+Vertrauensfaktor $t$ für 95 %:
+
+| $n$ | 3 | 4 | 5 | 6 | 8 | 10 | 20 | ∞ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $t$ | 4,30 | 3,18 | 2,78 | 2,57 | 2,36 | 2,26 | 2,09 | 1,96 |
+
+Bei einer Normalverteilung liegen 68 % der Werte in $\mu \pm \sigma$, 95 % in $\mu \pm 2\sigma$ und 99,7 % in $\mu \pm 3\sigma$.
+
+## Fehlerfortpflanzung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Summe, Differenz | $\Delta y = \Delta x_1 + \Delta x_2$ | ungünstigster Fall: **absolute** Fehler addieren |
+| Produkt, Quotient | $\dfrac{\Delta y}{y} = \dfrac{\Delta x_1}{x_1} + \dfrac{\Delta x_2}{x_2}$ | ungünstigster Fall: **relative** Fehler addieren |
+| Potenz $y = x^n$ | $\dfrac{\Delta y}{y} = n \cdot \dfrac{\Delta x}{x}$ | Quadrat: doppelter relativer Fehler |
+| zufällig: Summe, Differenz | $u_y = \sqrt{u_1^2 + u_2^2}$ | unabhängige Unsicherheiten |
+| zufällig: Produkt, Quotient | $\dfrac{u_y}{y} = \sqrt{\left(\dfrac{u_1}{x_1}\right)^2 + \left(\dfrac{u_2}{x_2}\right)^2}$ |  |
+
+**Runden:** Unsicherheit auf 1 bis 2 Stellen **aufrunden**, das Ergebnis auf dieselbe Dezimalstelle runden.

@@ -1,0 +1,41 @@
+---
+title: "Formelsammlung – Wechselgrößen und Blindwiderstände"
+description: "Formelsammlung Wechselgrößen und Blindwiderstände zum Nachschlagen und als PDF: Sinusförmige Größen, Blindwiderstände, Reihen- und Parallelschaltung mit Zeigern."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Sinusförmige Größen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Frequenz | $f = \dfrac{1}{T}$ | in Hz; $T$: Periodendauer |
+| Kreisfrequenz | $\omega = 2\pi \cdot f$ | in 1/s |
+| Augenblickswert | $u(t) = \hat{u} \cdot \sin(\omega t + \varphi_u)$ | Taschenrechner auf RAD, wenn $\omega t$ im Bogenmaß steht |
+| Effektivwert (Sinus) | $U = \dfrac{\hat{u}}{\sqrt 2} \approx 0{,}707 \cdot \hat{u}$ | 230 V Effektivwert → 325 V Scheitelwert |
+| Spitze-Spitze-Wert | $U_\mathrm{ss} = 2 \cdot \hat{u}$ |  |
+| Phasenverschiebung | $\varphi = \varphi_u - \varphi_i = \dfrac{\Delta t}{T} \cdot 360°$ | $\varphi > 0$: Spannung eilt vor |
+| Winkel umrechnen | $\varphi_\mathrm{rad} = \dfrac{\varphi}{180°} \cdot \pi$ |  |
+
+## Blindwiderstände
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| induktiver Blindwiderstand | $X_\mathrm{L} = \omega \cdot L$ | Strom eilt der Spannung um 90° **nach** |
+| kapazitiver Blindwiderstand | $X_\mathrm{C} = \dfrac{1}{\omega \cdot C}$ | Strom eilt der Spannung um 90° **vor** |
+| Blindleitwert | $B = \dfrac{1}{X}$ | in S |
+| ohmsches Gesetz (Effektivwerte) | $U = X \cdot I$ |  |
+
+**Eselsbrücke:** Kondensator: Strom eilt **vor** · Bei Induktivitäten kommt der Strom zu **spät**.
+
+## Reihen- und Parallelschaltung mit Zeigern
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| R und L in Reihe | $Z = \sqrt{R^2 + X_\mathrm{L}^2}$ &emsp; $\tan\varphi = \dfrac{X_\mathrm{L}}{R}$ | Spannungen **geometrisch** addieren |
+| R und C in Reihe | $Z = \sqrt{R^2 + X_\mathrm{C}^2}$ &emsp; $\tan\varphi = -\dfrac{X_\mathrm{C}}{R}$ |  |
+| R und X parallel | $I = \sqrt{I_\mathrm{R}^2 + I_\mathrm{X}^2}$ | Ströme geometrisch addieren |

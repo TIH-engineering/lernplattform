@@ -1,0 +1,43 @@
+---
+title: "Formelsammlung – Dioden"
+description: "Formelsammlung Dioden zum Nachschlagen und als PDF: Diode im Durchlassbetrieb, Gleichrichter mit Ladekondensator, Stabilisierung mit Z-Diode."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Diode im Durchlassbetrieb
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Schwellspannungsmodell | $U_\mathrm{F} \approx 0{,}7\,\mathrm{V}$ | Silizium; Schottky etwa 0,3 V |
+| mit Bahnwiderstand | $U = U_\mathrm{F0} + r_\mathrm{F} \cdot I$ | für große Ströme |
+| Verlustleistung | $P_\mathrm{V} \approx U_\mathrm{F} \cdot I_\mathrm{F}$ | $I_\mathrm{F}$: mittlerer Durchlassstrom |
+| Vorwiderstand für LEDs | $R_\mathrm{V} = \dfrac{U_\mathrm{B} - n \cdot U_\mathrm{F}}{I_\mathrm{F}}$ | $n$ gleiche LEDs in Reihe; Normwert aufrunden |
+
+## Gleichrichter mit Ladekondensator
+
+$U_\sim$: Effektivwert der Wechselspannung, $f$: Netzfrequenz, $I_\mathrm{L}$: Laststrom, $C_\mathrm{L}$: Ladekondensator
+
+| Größe | Einweggleichrichter | Brückengleichrichter |
+| --- | --- | --- |
+| **Spitzenwert der Ausgangsspannung** | $\hat{u}_\mathrm{a} \approx \sqrt 2 \cdot U_\sim - U_\mathrm{F}$ | $\hat{u}_\mathrm{a} \approx \sqrt 2 \cdot U_\sim - 2 \cdot U_\mathrm{F}$ |
+| **Brummspannung (Spitze–Spitze)** | $\Delta U \approx \dfrac{I_\mathrm{L}}{f \cdot C_\mathrm{L}}$ | $\Delta U \approx \dfrac{I_\mathrm{L}}{2 \cdot f \cdot C_\mathrm{L}}$ |
+| **Mittelwert der Ausgangsspannung** | $\bar{U}_\mathrm{a} \approx \hat{u}_\mathrm{a} - \dfrac{\Delta U}{2}$ | ebenso |
+| **Sperrspannung je Diode** | $\approx 2 \cdot \hat{u}$ | $\approx \hat{u}$ |
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Ladekondensator bemessen | $C_\mathrm{L} \geq \dfrac{I_\mathrm{L}}{2 \cdot f \cdot \Delta U}$ | Brückengleichrichter |
+| Spannungsverdoppler | $U_\mathrm{a} \approx 2 \cdot \hat{u} - 2 \cdot U_\mathrm{F}$ | unbelastet |
+
+## Stabilisierung mit Z-Diode
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Gesamtstrom | $I_\mathrm{ges} = \dfrac{U_\mathrm{e} - U_\mathrm{Z}}{R_\mathrm{V}} = I_\mathrm{Z} + I_\mathrm{L}$ |  |
+| größter Vorwiderstand | $R_\mathrm{V,max} = \dfrac{U_\mathrm{e,min} - U_\mathrm{Z}}{I_\mathrm{L,max} + I_\mathrm{Z,min}}$ | Normwert kleiner wählen |
+| größte Verlustleistung | $P_\mathrm{Z,max} = U_\mathrm{Z} \cdot \dfrac{U_\mathrm{e,max} - U_\mathrm{Z}}{R_\mathrm{V}}$ | ungünstigster Fall: Last abgeklemmt |

@@ -1,0 +1,49 @@
+---
+title: "Formelsammlung – Brücken, Umrichter und Photovoltaik"
+description: "Formelsammlung Brücken, Umrichter und Photovoltaik zum Nachschlagen und als PDF: Brücken, Umrichter, Zwischenkreis, Akkus und Photovoltaik."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Brücken
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Halbbrücke mit PWM | $U_\mathrm{M} = D \cdot U_\mathrm{B}$ | Mittelwert |
+| H-Brücke, bipolar | $\bar{U} = (2D - 1) \cdot U_\mathrm{B}$ | $D = 0{,}5$: Stillstand |
+| H-Brücke, unipolar | $\bar{U} = (D_1 - D_2) \cdot U_\mathrm{B}$ | jede Halbbrücke hat ihr eigenes Tastverhältnis |
+| Bremsen mit Gegenstrom | $I = \dfrac{U_\mathrm{B} + k \cdot \omega}{R_\mathrm{A}}$ | fast doppelter Anlaufstrom |
+
+## Umrichter
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Modulationsgrad | $m = \dfrac{\text{Amplitude Sollwert}}{\text{Amplitude Dreieck}} \leq 1$ |  |
+| Sinus-PWM | $U_\mathrm{LL} = 0{,}612 \cdot m \cdot U_\mathrm{ZK}$ | Leiterspannung, Effektivwert der Grundschwingung |
+| Raumzeigermodulation | $U_\mathrm{LL,max} = \dfrac{U_\mathrm{ZK}}{\sqrt 2} = 0{,}707 \cdot U_\mathrm{ZK}$ | rund 15 % mehr |
+| Trägerfrequenz | $f_\mathrm{T} \geq 20 \cdot f_\mathrm{aus}$ | Faustregel |
+
+## Zwischenkreis
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Spannung am Gleichrichter | $U_\mathrm{ZK} \approx \sqrt 2 \cdot U$ | 400 V Drehstrom → 566 V (unbelastet) |
+| Energie im Kondensator | $W = \tfrac12 \cdot C \cdot (U_2^2 - U_1^2)$ |  |
+| Spannung nach dem Bremsen | $U_2 = \sqrt{U_1^2 + \dfrac{2 \cdot W}{C}}$ | ohne Verluste (ungünstigster Fall) |
+| Bewegungsenergie | $W = \tfrac12 \cdot m \cdot v^2$ bzw. $W = \tfrac12 \cdot J \cdot \omega^2$ |  |
+| Entladen | $u(t) = U_0 \cdot \mathrm{e}^{-t/\tau}$ &emsp; $\tau = R \cdot C$ | Wartezeit einhalten und Spannungsfreiheit messen |
+
+## Akkus und Photovoltaik
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Akkupaket | $U = n_\mathrm{S} \cdot U_\mathrm{Zelle}$ &emsp; $Q = n_\mathrm{P} \cdot Q_\mathrm{Zelle}$ | $n_\mathrm{S}$ in Serie, $n_\mathrm{P}$ parallel |
+| Energie | $W = U_\mathrm{Nenn} \cdot Q$ | in Wh |
+| Leistung im MPP | $P_\mathrm{MPP} = U_\mathrm{MPP} \cdot I_\mathrm{MPP}$ | größtmögliche Leistung |
+| Leerlaufspannung und Temperatur | $U_\mathrm{OC}(\vartheta) = U_\mathrm{OC,25} \cdot \left(1 + \alpha_U \cdot (\vartheta - 25\,\mathrm{°C})\right)$ | typisch $\alpha_U \approx -0{,}25 \ldots -0{,}3\,\mathrm{\%/K}$ |
+| Leistung und Temperatur | $P(\vartheta) = P_{25} \cdot \left(1 + \alpha_P \cdot (\vartheta - 25\,\mathrm{°C})\right)$ | typisch $\alpha_P \approx -0{,}3 \ldots -0{,}4\,\mathrm{\%/K}$ |
+| Module pro String | $n \leq \dfrac{U_\mathrm{WR,max}}{U_\mathrm{OC}(\vartheta_\mathrm{min})}$ | kälteste Zelltemperatur; abrunden |

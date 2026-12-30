@@ -51,12 +51,13 @@ Jeder Themenbereich ist ein Ordner in `src/content/docs/<thema>/` mit eigenen Un
 
 1. `index.mdx` – Übersicht: Worum geht's, Lernziele, Wegweiser zu den Teilen
 2. `theorie.mdx` – Theorie
-3. `rechenbeispiele.mdx` – Rechenbeispiele
-4. `praxisbeispiele.mdx` – Praxisbeispiele (Schaltungen, Bauteile, Messungen)
-5. `quiz.mdx` – Quiz
-6. optional `interaktiv.mdx` – interaktive Labore (in der Seitenleiste vor dem Quiz)
-7. optional `simulationen.mdx` – Simulationen (z. B. LTspice, Falstad – nur als Link/Download)
-8. optional `literatur.mdx` – Weiterführende Literatur und Links
+3. `formelsammlung.mdx` – Formelsammlung (auch als PDF, siehe unten)
+4. `rechenbeispiele.mdx` – Rechenbeispiele
+5. `praxisbeispiele.mdx` – Praxisbeispiele (Schaltungen, Bauteile, Messungen)
+6. `quiz.mdx` – Quiz
+7. optional `interaktiv.mdx` – interaktive Labore (in der Seitenleiste vor dem Quiz)
+8. optional `simulationen.mdx` – Simulationen (z. B. LTspice, Falstad – nur als Link/Download)
+9. optional `literatur.mdx` – Weiterführende Literatur und Links
 
 Bei sehr umfangreichen Themen darf Theorie in mehrere Seiten (Unterordner) geteilt werden.
 Noch leere Themenbereiche bekommen in der Seitenleiste das Abzeichen **„in Arbeit“**
@@ -74,6 +75,17 @@ und eine Platzhalterseite.
 - Seitenbeschreibungen (`description`) der Beispielseiten listen die Überschriften auf.
 
 - **Fehlersuche:** Aufgaben zu defekten oder falsch bemessenen Schaltungen stehen bei den Praxisbeispielen, Überschrift „Fehlersuche: …“.
+
+### Formelsammlung (30.12.2026)
+
+- Eigene Seite zwischen Theorie und Rechenbeispielen (Grundlagen: zwischen Übersicht und Rechenbeispielen). Nicht bei Programmierung in C,
+  Projektmanagement, Projekten und Lernpfaden.
+- Aufbau: `<FormelPdf />` (Knopf zum Herunterladen), dann `##`-Abschnitte mit Tabellen `| Größe | Formel | Erklärung |`. Nur Formeln, die in der
+  Theorie (bzw. im Schulbuchstoff) vorkommen; ändert sich dort eine Formel, hier mitändern. Vergleichstabellen haben eine **fette** erste
+  Spalte – daran erkennt `ds.css`, dass sie am Handy nicht untereinander gestellt werden.
+- **PDF nach jeder Textänderung neu erzeugen:** `npm run build`, dann `node werkzeuge/formelsammlung-pdf.mjs` (nur geänderte; `--alle` nach
+  Änderungen am Aussehen). Braucht Edge oder Chrome am PC, läuft nicht auf GitHub – die PDFs in `public/downloads/formelsammlung/` und
+  `werkzeuge/formelsammlung-stand.json` mit committen. `pruefen.mjs` meldet fehlende und veraltete PDFs.
 
 ### Rechenbeispiele
 
@@ -117,7 +129,7 @@ in einem aufklappbaren `<details>`-Block („Lösung anzeigen“). Schwierigkeit
 - Schulbücher: **Grundlagen der Elektrotechnik 1 und 2** (GET1, GET2), Hans Deimel und Andreas Hasenzagl (digital über digi4school).
   Zusätzlich Übungsbuch **Lindner, Elektro-Aufgaben Bd. 1/2** (nur Aufgabennummern nennen).
 - **Keine eigene Theorie** – pro Thema: Übersicht (Schulbuchkasten **nur mit Kapitelangaben**, keine testrelevanten
-  Beispiel-/Aufgabennummern; „Das solltest du können“, kurze Formeltabelle), **Rechenbeispiele**, **Praxisbeispiele**, **Quiz**.
+  Beispiel-/Aufgabennummern; „Das solltest du können“, keine Formeltabelle mehr), **Formelsammlung**, **Rechenbeispiele**, **Praxisbeispiele**, **Quiz**.
 - **Stoffreihenfolge beachten:** In einem Thema nichts verwenden, was erst später kommt (z. B. Leistung erst ab Thema 6,
   Kondensator ab Thema 8, Hall-/Reedsensoren und Stromzange gar nicht – die stehen bei Sensoren bzw. Leistungsmessung).
   Kenngrößen wie Gleichrichtwert/Formfaktor/True RMS nicht doppeln, sie stehen bei Signalkennwerte.
@@ -167,6 +179,7 @@ in einem aufklappbaren `<details>`-Block („Lösung anzeigen“). Schwierigkeit
 | Bausteine | `src/components/`: `Quiz`, `Stufe` (Badge), `Loesung` (aufklappbar), `Abbildung` (Bild + Unterschrift) |
 | Schaltbilder | `werkzeuge/schaltbilder.mjs` erzeugt `src/assets/<thema>/*.svg` → `node werkzeuge/schaltbilder.mjs` |
 | Downloads (z. B. LTspice) | `public/downloads/<thema>/` |
+| Formelsammlungen als PDF | `public/downloads/formelsammlung/` (erzeugt mit `node werkzeuge/formelsammlung-pdf.mjs`) |
 | Deutsche Suchtexte | `src/content/i18n/de.json` |
 
 - YAML-Quiz: Zahlen in `loesung` mit **Punkt** schreiben; Texte mit Formeln in `'…'` oder als `>-`-Block.

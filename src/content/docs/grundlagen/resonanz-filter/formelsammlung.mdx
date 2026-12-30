@@ -1,0 +1,37 @@
+---
+title: "Formelsammlung – Resonanz und Filter"
+description: "Formelsammlung Resonanz und Filter zum Nachschlagen und als PDF: Resonanz, Reihen- und Parallelkreis, RC-Filter."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Resonanz
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Resonanzbedingung | $X_\mathrm{L} = X_\mathrm{C}$ bzw. $\operatorname{Im}(\underline{Z}) = 0$ |  |
+| Resonanzfrequenz | $f_0 = \dfrac{1}{2\pi \sqrt{L \cdot C}}$ &emsp; $\omega_0 = \dfrac{1}{\sqrt{L \cdot C}}$ | Thomsonsche Schwingungsformel |
+| fehlendes Bauteil | $C = \dfrac{1}{(2\pi f_0)^2 \cdot L}$ &emsp; $L = \dfrac{1}{(2\pi f_0)^2 \cdot C}$ |  |
+| Kennwiderstand | $Z_0 = \sqrt{\dfrac{L}{C}}$ | $= X_\mathrm{L} = X_\mathrm{C}$ bei Resonanz |
+| Bandbreite | $B = f_\mathrm{o} - f_\mathrm{u} = \dfrac{f_0}{Q}$ | zwischen den −3-dB-Punkten |
+
+## Reihen- und Parallelkreis
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Impedanz Reihenkreis | $Z = \sqrt{R^2 + (X_\mathrm{L} - X_\mathrm{C})^2}$ | bei Resonanz minimal: $Z = R$ |
+| Güte Reihenkreis | $Q = \dfrac{Z_0}{R}$ | Überhöhung: $U_\mathrm{L} = U_\mathrm{C} = Q \cdot U$ |
+| Admittanz Parallelkreis | $Y = \sqrt{\left(\dfrac{1}{R}\right)^2 + \left(\dfrac{1}{X_\mathrm{C}} - \dfrac{1}{X_\mathrm{L}}\right)^2}$ | bei Resonanz minimal: $Z = R$ ist maximal |
+| Güte Parallelkreis | $Q = \dfrac{R}{Z_0}$ | $R$ parallel; Überhöhung: $I_\mathrm{L} = I_\mathrm{C} = Q \cdot I$ |
+
+## RC-Filter
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Grenzfrequenz | $f_\mathrm{g} = \dfrac{1}{2\pi \cdot R \cdot C}$ | dort ist $R = X_\mathrm{C}$, $U_\mathrm{a}/U_\mathrm{e} = 1/\sqrt 2$ (−3 dB) |
+| Tiefpass | $\dfrac{U_\mathrm{a}}{U_\mathrm{e}} = \dfrac{1}{\sqrt{1 + (f/f_\mathrm{g})^2}}$ &emsp; $\varphi = -\arctan\dfrac{f}{f_\mathrm{g}}$ | Ausgang am Kondensator |
+| Hochpass | $\dfrac{U_\mathrm{a}}{U_\mathrm{e}} = \dfrac{f/f_\mathrm{g}}{\sqrt{1 + (f/f_\mathrm{g})^2}}$ &emsp; $\varphi = 90° - \arctan\dfrac{f}{f_\mathrm{g}}$ | Ausgang am Widerstand |

@@ -1,0 +1,45 @@
+---
+title: "Formelsammlung – Komplexe Wechselstromrechnung"
+description: "Formelsammlung Komplexe Wechselstromrechnung zum Nachschlagen und als PDF: Komplexe Zahlen, Impedanz und Admittanz, Schaltungen."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Komplexe Zahlen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| imaginäre Einheit | $\mathrm{j}^2 = -1$ &emsp; $\dfrac{1}{\mathrm{j}} = -\mathrm{j}$ | Multiplizieren mit $\mathrm{j}$ dreht um +90° |
+| kartesisch → Versorform | $Z = \sqrt{R^2 + X^2}$ &emsp; $\varphi = \arctan\dfrac{X}{R}$ | $\underline{Z} = R + \mathrm{j}X = Z \angle \varphi = Z \cdot \mathrm{e}^{\mathrm{j}\varphi}$ |
+| Versorform → kartesisch | $R = Z \cdot \cos\varphi$ &emsp; $X = Z \cdot \sin\varphi$ |  |
+| Addieren, Subtrahieren | $(a + \mathrm{j}b) \pm (c + \mathrm{j}d) = (a \pm c) + \mathrm{j}(b \pm d)$ | nur in **kartesischer** Form |
+| Multiplizieren | $Z_1 \angle \varphi_1 \cdot Z_2 \angle \varphi_2 = Z_1 Z_2 \angle (\varphi_1 + \varphi_2)$ | Winkel addieren |
+| Dividieren | $\dfrac{Z_1 \angle \varphi_1}{Z_2 \angle \varphi_2} = \dfrac{Z_1}{Z_2} \angle (\varphi_1 - \varphi_2)$ | Winkel subtrahieren |
+| konjugiert komplex | $\underline{Z}^* = R - \mathrm{j}X$ &emsp; $\underline{Z} \cdot \underline{Z}^* = R^2 + X^2$ | macht den Nenner reell |
+
+Bei **negativem Realteil** liefert $\arctan$ den falschen Winkel: um ± 180° korrigieren oder die Funktion Pol/Rec am Taschenrechner verwenden.
+
+## Impedanz und Admittanz
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| ohmsches Gesetz | $\underline{U} = \underline{Z} \cdot \underline{I}$ |  |
+| Widerstand | $\underline{Z}_\mathrm{R} = R$ | $\varphi = 0°$ |
+| Spule | $\underline{Z}_\mathrm{L} = \mathrm{j}\omega L$ | $\varphi = +90°$ |
+| Kondensator | $\underline{Z}_\mathrm{C} = \dfrac{1}{\mathrm{j}\omega C} = -\mathrm{j}\dfrac{1}{\omega C}$ | $\varphi = -90°$ |
+| Admittanz | $\underline{Y} = \dfrac{1}{\underline{Z}} = G + \mathrm{j}B$ | $G = \dfrac{R}{R^2 + X^2}$, $B = -\dfrac{X}{R^2 + X^2}$ |
+
+## Schaltungen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Reihenschaltung | $\underline{Z} = \underline{Z}_1 + \underline{Z}_2 + \ldots$ |  |
+| Parallelschaltung | $\underline{Y} = \underline{Y}_1 + \underline{Y}_2 + \ldots$ |  |
+| zwei parallel | $\underline{Z} = \dfrac{\underline{Z}_1 \cdot \underline{Z}_2}{\underline{Z}_1 + \underline{Z}_2}$ |  |
+| Spannungsteiler | $\underline{U}_2 = \underline{U} \cdot \dfrac{\underline{Z}_2}{\underline{Z}_1 + \underline{Z}_2}$ |  |
+| Stromteiler | $\underline{I}_1 = \underline{I} \cdot \dfrac{\underline{Z}_2}{\underline{Z}_1 + \underline{Z}_2}$ |  |
+| Reihe → parallel | $R_\mathrm{p} = \dfrac{R^2 + X^2}{R}$ &emsp; $X_\mathrm{p} = \dfrac{R^2 + X^2}{X}$ | gilt nur bei einer festen Frequenz |

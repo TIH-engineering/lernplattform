@@ -1,0 +1,18 @@
+---
+// Leiste oben auf jeder Formelsammlung: Herunterladen als PDF.
+//   <FormelPdf />
+// Der Dateiname ergibt sich aus der Adresse der Seite:
+//   /dioden/formelsammlung/ → /downloads/formelsammlung/dioden.pdf
+// Die PDFs erzeugt „node werkzeuge/formelsammlung-pdf.mjs“ (nach dem Bauen).
+import Zeichen from './Zeichen.astro';
+
+const { id } = (Astro.locals as unknown as { starlightRoute: { id: string } }).starlightRoute;
+const name = id.replace(/\/formelsammlung$/, '').replaceAll('/', '-');
+const basis = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<p class="ds-formelpdf">
+	<a href={`${basis}downloads/formelsammlung/${name}.pdf`} download={`Formelsammlung-${name}.pdf`}>
+		<Zeichen name="formel" />Als PDF herunterladen
+	</a>
+</p>

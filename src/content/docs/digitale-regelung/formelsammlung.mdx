@@ -1,0 +1,51 @@
+---
+title: "Formelsammlung – Digitale Regelung"
+description: "Formelsammlung Digitale Regelung zum Nachschlagen und als PDF: Abtastzeit, PI-Regler im Programm, Abgetastete Strecke und z-Transformation, Dead-Beat-Regler."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Abtastzeit
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Phasenverlust durch das Halten | $\Delta\varphi = \dfrac{\omega_\mathrm{D} \cdot T_\mathrm{s}}{2}$ | in rad; wirkt wie eine Totzeit von $T_\mathrm{s}/2$ |
+| Faustregel 1 | $T_\mathrm{s} \leq \dfrac{T_\mathrm{min}}{10}$ | $T_\mathrm{min}$: kleinste wichtige Zeitkonstante bzw. Anregelzeit |
+| Faustregel 2 | $\omega_\mathrm{D} \cdot T_\mathrm{s} \leq 0{,}1 \ldots 0{,}2$ | Phasenverlust höchstens 3 … 6° |
+
+## PI-Regler im Programm
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Stellungsform | $u_k = K_\mathrm{P} \cdot e_k + \dfrac{K_\mathrm{P} \cdot T_\mathrm{s}}{T_\mathrm{N}} \sum\limits_{i=0}^{k} e_i$ | Summe begrenzen (Anti-Windup) |
+| Geschwindigkeitsform | $u_k = u_{k-1} + q_0 \cdot e_k + q_1 \cdot e_{k-1}$ | braucht keine Summe |
+| Euler rückwärts | $q_0 = K_\mathrm{P} \cdot \left(1 + \dfrac{T_\mathrm{s}}{T_\mathrm{N}}\right)$ &emsp; $q_1 = -K_\mathrm{P}$ |  |
+| Tustin (Trapez) | $q_0 = K_\mathrm{P} \cdot \left(1 + \dfrac{T_\mathrm{s}}{2 T_\mathrm{N}}\right)$ &emsp; $q_1 = -K_\mathrm{P} \cdot \left(1 - \dfrac{T_\mathrm{s}}{2 T_\mathrm{N}}\right)$ | genauer bei glatten Verläufen |
+| Integral, Euler vorwärts | $S_k = S_{k-1} + T_\mathrm{s} \cdot e_{k-1}$ | kann bei großem $T_\mathrm{s}$ instabil werden |
+| Integral, Euler rückwärts | $S_k = S_{k-1} + T_\mathrm{s} \cdot e_k$ | Standard |
+| Integral, Tustin | $S_k = S_{k-1} + T_\mathrm{s} \cdot \dfrac{e_k + e_{k-1}}{2}$ |  |
+| Differenzierer | $d_k = \dfrac{e_k - e_{k-1}}{T_\mathrm{s}}$ |  |
+| Festkommazahl Q15 | $\text{Zahl} = \dfrac{\text{Ganzzahl}}{2^{15}}$ | Bereich −1 … 0,99997 |
+
+## Abgetastete Strecke und z-Transformation
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| PT1 als Differenzengleichung | $y_k = a \cdot y_{k-1} + b \cdot u_{k-1}$ | Eingang während eines Takts konstant |
+| Koeffizienten | $a = \mathrm{e}^{-T_\mathrm{s}/T}$ &emsp; $b = K \cdot (1 - a)$ |  |
+| Übertragungsfunktion | $G(z) = \dfrac{b}{z - a}$ | $z^{-1}$: ein Takt Verzögerung |
+| Endwert | $z = 1$ einsetzen | $G(1) = K$ |
+| Pole umrechnen | $z = \mathrm{e}^{s \cdot T_\mathrm{s}}$ | stabil, wenn $\lvert z \rvert < 1$ |
+| Takte bis 10 % | $n = \dfrac{\ln 0{,}1}{\ln r}$ | $r$: Abstand des Pols vom Ursprung |
+
+## Dead-Beat-Regler
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| allgemein | $G_\mathrm{R}(z) = \dfrac{1}{G_\mathrm{S}(z)} \cdot \dfrac{G_\mathrm{W}(z)}{1 - G_\mathrm{W}(z)}$ | $G_\mathrm{W}$: gewünschtes Verhalten |
+| für PT1-Strecke | $u_k = u_{k-1} + \dfrac{e_k - a \cdot e_{k-1}}{b}$ | nach einem Takt am Ziel, Stellgröße nicht begrenzt |
+| kleinste Abtastzeit | $T_\mathrm{s} \geq -T \cdot \ln\left(1 - \dfrac{1}{K \cdot u_\mathrm{max}}\right)$ | Sollwertsprung auf 1, größte Stellgröße $u_\mathrm{max}$ |

@@ -1,0 +1,73 @@
+---
+title: "Formelsammlung – Transistoren"
+description: "Formelsammlung Transistoren zum Nachschlagen und als PDF: Bipolartransistor, Transistor als Schalter, Längsregler und Stromquelle, Arbeitspunkt (Spannungsteiler an der Basis), Kleinsignalgrößen und Grundschaltungen, Differenzverstärker."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Bipolartransistor
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Kollektorstrom | $I_\mathrm{C} = B \cdot I_\mathrm{B}$ | aktiver Bereich; $B$: Stromverstärkung |
+| Emitterstrom | $I_\mathrm{E} = I_\mathrm{C} + I_\mathrm{B}$ |  |
+| Basis-Emitter-Spannung | $U_\mathrm{BE} \approx 0{,}7\,\mathrm{V}$ | leitend; Sättigung: $U_\mathrm{CE,sat} \approx 0{,}1 \ldots 0{,}3\,\mathrm{V}$ |
+| Verlustleistung | $P_\mathrm{V} \approx U_\mathrm{CE} \cdot I_\mathrm{C}$ |  |
+
+## Transistor als Schalter
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| nötiger Basisstrom | $I_\mathrm{B} = \ddot{u} \cdot \dfrac{I_\mathrm{C}}{B_\mathrm{min}}$ | Übersteuerungsfaktor $\ddot{u} = 2 \ldots 5$ |
+| Basiswiderstand | $R_\mathrm{B} = \dfrac{U_\mathrm{Steuer} - U_\mathrm{BE}}{I_\mathrm{B}}$ | Normwert kleiner wählen |
+| MOSFET, Durchlassverluste | $P_\mathrm{leit} = I_\mathrm{D}^2 \cdot R_\mathrm{DS(on)}$ | bei PWM mal Tastverhältnis |
+| MOSFET, Schaltzeit | $t \approx \dfrac{Q_\mathrm{G}}{I_\mathrm{G}}$ | $Q_\mathrm{G}$: Gateladung |
+
+## Längsregler und Stromquelle
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Längsregler, Ausgangsspannung | $U_\mathrm{a} = U_\mathrm{Z} - U_\mathrm{BE}$ |  |
+| Vorwiderstand der Z-Diode | $R_\mathrm{V} = \dfrac{U_\mathrm{bb} - U_\mathrm{Z}}{I_\mathrm{Z} + I_\mathrm{B}}$ | $I_\mathrm{B} = I_\mathrm{L}/B$ |
+| Verlustleistung im Transistor | $P_\mathrm{T} = (U_\mathrm{bb} - U_\mathrm{a}) \cdot I_\mathrm{L}$ | $U_\mathrm{bb}$: Eingangsspannung |
+| Konstantstromquelle | $I_\mathrm{L} \approx \dfrac{U_\mathrm{Ref} - U_\mathrm{BE}}{R_\mathrm{E}}$ |  |
+| größter Lastwiderstand | $R_\mathrm{L,max} \approx \dfrac{U_\mathrm{bb} - U_\mathrm{Ref}}{I_\mathrm{L}}$ | der Transistor bleibt im aktiven Bereich |
+
+## Arbeitspunkt (Spannungsteiler an der Basis)
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Basisspannung | $U_\mathrm{Basis} \approx U_\mathrm{B} \cdot \dfrac{R_2}{R_1 + R_2}$ | Basisstrom vernachlässigt |
+| Kollektorstrom | $I_\mathrm{C} \approx I_\mathrm{E} = \dfrac{U_\mathrm{Basis} - U_\mathrm{BE}}{R_\mathrm{E}}$ |  |
+| Kollektorspannung | $U_\mathrm{C} = U_\mathrm{B} - I_\mathrm{C} \cdot R_\mathrm{C}$ &emsp; $U_\mathrm{CE} = U_\mathrm{C} - U_\mathrm{E}$ |  |
+| Arbeitsgerade | $U_\mathrm{B} = I_\mathrm{C} \cdot (R_\mathrm{C} + R_\mathrm{E}) + U_\mathrm{CE}$ |  |
+
+## Kleinsignalgrößen und Grundschaltungen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Emitterwiderstand | $r_\mathrm{e} = \dfrac{U_\mathrm{T}}{I_\mathrm{E}} \approx \dfrac{26\,\mathrm{mV}}{I_\mathrm{E}}$ | Raumtemperatur |
+| Eingangswiderstand, Steilheit | $r_\mathrm{BE} = \beta \cdot r_\mathrm{e}$ &emsp; $S = \dfrac{1}{r_\mathrm{e}}$ | $\beta \approx B$ |
+| untere Grenzfrequenz | $f_\mathrm{g} = \dfrac{1}{2\pi \cdot C_\mathrm{K} \cdot r_\mathrm{ein}}$ | Koppelkondensator $C_\mathrm{K}$ |
+
+| | Emitterschaltung | Kollektorschaltung | Basisschaltung |
+| --- | --- | --- | --- |
+| Spannungsverstärkung $v_\mathrm{u}$ | $-\dfrac{R_\mathrm{C} \parallel R_\mathrm{L}}{r_\mathrm{e}}$; ohne $C_\mathrm{E}$: $\approx -\dfrac{R_\mathrm{C} \parallel R_\mathrm{L}}{R_\mathrm{E}}$ | $\dfrac{R_\mathrm{E}'}{r_\mathrm{e} + R_\mathrm{E}'} \approx 1$ | $+\dfrac{R_\mathrm{C} \parallel R_\mathrm{L}}{r_\mathrm{e}}$ |
+| Eingangswiderstand | $R_1 \parallel R_2 \parallel r_\mathrm{BE}$ | $R_1 \parallel R_2 \parallel (\beta + 1)(r_\mathrm{e} + R_\mathrm{E}')$ | $\approx r_\mathrm{e}$ |
+| Ausgangswiderstand | $\approx R_\mathrm{C}$ | $\approx r_\mathrm{e} + \dfrac{R_\mathrm{G}'}{\beta + 1}$ | $\approx R_\mathrm{C}$ |
+
+$R_\mathrm{E}' = R_\mathrm{E} \parallel R_\mathrm{L}$ und $R_\mathrm{G}' = R_\mathrm{G} \parallel R_1 \parallel R_2$ mit dem Innenwiderstand $R_\mathrm{G}$ der Signalquelle
+
+## Differenzverstärker
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Arbeitspunkt | $I_\mathrm{E,ges} = \dfrac{U_\mathrm{B} - U_\mathrm{BE}}{R_\mathrm{E}}$ &emsp; $I_\mathrm{C1} = I_\mathrm{C2} \approx \dfrac{I_\mathrm{E,ges}}{2}$ | Versorgung $\pm U_\mathrm{B}$, Basen auf 0 V |
+| Differenz- und Gleichtaktsignal | $u_\mathrm{D} = u_\mathrm{e1} - u_\mathrm{e2}$ &emsp; $u_\mathrm{Gl} = \dfrac{u_\mathrm{e1} + u_\mathrm{e2}}{2}$ |  |
+| Differenzverstärkung | $v_\mathrm{D} = \dfrac{R_\mathrm{C}}{2 \cdot r_\mathrm{e}}$ | ein Ausgang; zwischen beiden Kollektoren doppelt so groß |
+| Gleichtaktverstärkung | $v_\mathrm{Gl} \approx -\dfrac{R_\mathrm{C}}{2 \cdot R_\mathrm{E}}$ | ein Ausgang |
+| Gleichtaktunterdrückung | $\mathrm{CMRR} \approx \dfrac{R_\mathrm{E}}{r_\mathrm{e}}$ &emsp; $\mathrm{CMRR_{dB}} = 20 \lg \mathrm{CMRR}$ | mit Stromquelle: deren Innenwiderstand statt $R_\mathrm{E}$ |

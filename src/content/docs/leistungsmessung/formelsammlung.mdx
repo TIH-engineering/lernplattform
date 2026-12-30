@@ -1,0 +1,40 @@
+---
+title: "Formelsammlung – Leistungs- und Impedanzmessung"
+description: "Formelsammlung Leistungs- und Impedanzmessung zum Nachschlagen und als PDF: Leistung, Fehler bei der Leistungsmessung, Impedanz."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Leistung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Augenblicks- und Wirkleistung | $p(t) = u(t) \cdot i(t)$ &emsp; $P = \dfrac{1}{T} \displaystyle\int_0^T u \cdot i\,\mathrm{d}t$ | über ganze Perioden mitteln |
+| Sinusgrößen | $P = U I \cos\varphi$ &emsp; $Q = U I \sin\varphi$ &emsp; $S = U I$ |  |
+| Leistungsfaktor | $\lambda = \dfrac{P}{S}$ | nur bei Sinus gleich $\cos\varphi$ |
+| verzerrter Strom | $S^2 = P^2 + Q^2 + D^2$ &emsp; $\lambda = \dfrac{I_1}{I} \cdot \cos\varphi_1$ | $I_1$: Grundschwingung, $D$: Verzerrungsblindleistung |
+| aus Abtastwerten | $P = \dfrac{1}{N} \sum\limits_{k=1}^{N} u_k \cdot i_k$ &emsp; $U = \sqrt{\dfrac{1}{N} \sum\limits_{k=1}^{N} u_k^2}$ | ebenso $I$; dann $S = U \cdot I$ |
+
+## Fehler bei der Leistungsmessung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Phasenfehler durch Zeitversatz | $\Delta\varphi = 360° \cdot f \cdot \Delta t$ | $1° = 0{,}0175\,\mathrm{rad}$ |
+| Leistungsfehler | $\dfrac{\Delta P}{P} \approx \mp \tan\varphi \cdot \Delta\varphi_\mathrm{rad}$ | groß bei kleinem Leistungsfaktor |
+| Nullpunktfehler | $\Delta P = \overline{u} \cdot I_\mathrm{off} + \overline{i} \cdot U_\mathrm{off} + U_\mathrm{off} \cdot I_\mathrm{off}$ | $\overline{u}$, $\overline{i}$: Mittelwerte |
+| Aufzeichnungsdauer | $T = \dfrac{N}{f_\mathrm{A}}$ | $N$: Speichertiefe, $f_\mathrm{A}$: Abtastrate |
+
+## Impedanz
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| mit Strom und Spannung | $Z = \dfrac{U}{I}$ &emsp; $\varphi = 360° \cdot \dfrac{\Delta t}{T}$ | $I$ über einen Messwiderstand: $I = U_R/R_\mathrm{M}$ |
+| mit Referenzwiderstand | $\underline{Z} = R_\mathrm{ref} \cdot \dfrac{\underline{U}_2}{\underline{U}_1 - \underline{U}_2}$ | komplex rechnen; $\underline{U}_2$ am Bauteil |
+| Verlustfaktor (Kondensator) | $D = \tan\delta = \dfrac{R_\mathrm{s}}{X_C}$ |  |
+| Güte | $Q = \dfrac{X}{R_\mathrm{s}} = \dfrac{1}{D}$ |  |
+| Reihen- → Parallelmodell | $R_\mathrm{p} = R_\mathrm{s} \cdot (1 + Q^2)$ &emsp; $X_\mathrm{p} = X_\mathrm{s} \cdot \left(1 + \dfrac{1}{Q^2}\right)$ | bei einer festen Frequenz |
+| Eigenresonanz | $f_0 = \dfrac{1}{2\pi \sqrt{L \cdot C}}$ | Bauteil mit parasitärem $L$ oder $C$ |

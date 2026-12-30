@@ -1,0 +1,79 @@
+---
+title: "Formelsammlung – Regler auslegen"
+description: "Formelsammlung Regler auslegen zum Nachschlagen und als PDF: Regler, Stabilität, Entwurf mit bekannten Zeitkonstanten, Einstellregeln, Zweipunktregler."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Regler
+
+| Regler | Stellgröße |
+| --- | --- |
+| **P** | $u = K_\mathrm{P} \cdot e$ |
+| **I** | $u = \dfrac{1}{T_\mathrm{I}} \displaystyle\int e\,\mathrm{d}t$ |
+| **PI** | $u = K_\mathrm{P} \cdot \left(e + \dfrac{1}{T_\mathrm{N}} \displaystyle\int e\,\mathrm{d}t\right)$ |
+| **PD** | $u = K_\mathrm{P} \cdot \left(e + T_\mathrm{V} \dfrac{\mathrm{d}e}{\mathrm{d}t}\right)$ |
+| **PID** | $u = K_\mathrm{P} \cdot \left(e + \dfrac{1}{T_\mathrm{N}} \displaystyle\int e\,\mathrm{d}t + T_\mathrm{V} \dfrac{\mathrm{d}e}{\mathrm{d}t}\right)$ |
+
+$K_\mathrm{P}$: Verstärkung · $T_\mathrm{N}$: Nachstellzeit · $T_\mathrm{V}$: Vorhaltezeit
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| bleibende Abweichung (P-Regler) | $e_\infty = \dfrac{w}{1 + K_0}$ &emsp; $K_0 = K_\mathrm{P} \cdot K_\mathrm{S}$ | Strecke mit Ausgleich |
+| D-Anteil mit Filter | $G_\mathrm{D} = K_\mathrm{P} \cdot \dfrac{T_\mathrm{V} \cdot s}{1 + T_\mathrm{f} \cdot s}$ | $T_\mathrm{f} = T_\mathrm{V}/5 \ldots T_\mathrm{V}/10$ |
+| PI-Regler mit OPV | $K_\mathrm{P} = \dfrac{R_2}{R_1}$ &emsp; $T_\mathrm{N} = R_2 \cdot C$ | OPV nicht in der Begrenzung |
+
+## Stabilität
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Stabilitätsgrenze | $G_0(\mathrm{j}\omega) = -1$ | Betrag 1 und Phase −180° |
+| Phasenreserve | $\varphi_\mathrm{R} = 180° + \varphi_0(\omega_\mathrm{D})$ | bei $\lvert G_0 \rvert = 1$; üblich 45° … 65° |
+| Amplitudenreserve | $A_\mathrm{R} = \dfrac{1}{\lvert G_0(\mathrm{j}\omega_{180}) \rvert}$ | bei Phase −180°; in dB: $20 \cdot \lg A_\mathrm{R}$ |
+| Anregelzeit | $t_\mathrm{an} \approx \dfrac{1{,}5 \ldots 3}{\omega_\mathrm{D}}$ | $\omega_\mathrm{D}$: Durchtrittsfrequenz |
+
+| Phasenreserve | 0° | ≈ 30° | ≈ 45° | ≈ 60 … 65° | ≥ 75° |
+| --- | --- | --- | --- | --- | --- |
+| **Überschwingen** | Dauerschwingung | über 30 % | 20 … 25 % | wenige Prozent | keines, langsam |
+
+## Entwurf mit bekannten Zeitkonstanten
+
+$T_1$, $T_2$: große Zeitkonstanten · $T_\sigma$: Summe aller übrigen kleinen Zeitkonstanten
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| PI, Betragsoptimum | $T_\mathrm{N} = T_1$ &emsp; $K_\mathrm{P} = \dfrac{T_1}{2 \cdot K_\mathrm{S} \cdot T_\sigma}$ | Überschwingen rund 4 % |
+| PID, Betragsoptimum | $T_\mathrm{N} = T_1 + T_2$ &emsp; $T_\mathrm{V} = \dfrac{T_1 \cdot T_2}{T_1 + T_2}$ &emsp; $K_\mathrm{P} = \dfrac{T_\mathrm{N}}{2 \cdot K_\mathrm{S} \cdot T_\sigma}$ | $T_\sigma$ mit Sensor, Filter und Rechenzeit |
+| symmetrisches Optimum (PI) | $T_\mathrm{N} = 4 \cdot T_\sigma$ &emsp; $K_\mathrm{P} = \dfrac{T_\mathrm{I}}{2 \cdot K_\mathrm{S} \cdot T_\sigma}$ | Strecke mit I-Anteil: $G_\mathrm{S} = \dfrac{K_\mathrm{S}}{T_\mathrm{I} s (1 + T_\sigma s)}$ |
+
+## Einstellregeln
+
+Kennwerte $K_\mathrm{S}$, $T_\mathrm{u}$, $T_\mathrm{g}$ aus der Sprungantwort. Abkürzung: $K^* = \dfrac{T_\mathrm{g}}{K_\mathrm{S} \cdot T_\mathrm{u}}$
+
+| Regel | Regler | $K_\mathrm{P}$ | $T_\mathrm{N}$ | $T_\mathrm{V}$ |
+| --- | --- | --- | --- | --- |
+| **Chien, Hrones, Reswick** (Führung, ohne Überschwingen) | P | $0{,}3 \cdot K^*$ | – | – |
+| | PI | $0{,}35 \cdot K^*$ | $1{,}2 \cdot T_\mathrm{g}$ | – |
+| | PID | $0{,}6 \cdot K^*$ | $T_\mathrm{g}$ | $0{,}5 \cdot T_\mathrm{u}$ |
+| **Ziegler, Nichols** (Sprungantwort) | P | $K^*$ | – | – |
+| | PI | $0{,}9 \cdot K^*$ | $3{,}33 \cdot T_\mathrm{u}$ | – |
+| | PID | $1{,}2 \cdot K^*$ | $2 \cdot T_\mathrm{u}$ | $0{,}5 \cdot T_\mathrm{u}$ |
+| **Ziegler, Nichols** (Schwingversuch) | P | $0{,}5 \cdot K_\mathrm{krit}$ | – | – |
+| | PI | $0{,}45 \cdot K_\mathrm{krit}$ | $0{,}85 \cdot T_\mathrm{krit}$ | – |
+| | PID | $0{,}6 \cdot K_\mathrm{krit}$ | $0{,}5 \cdot T_\mathrm{krit}$ | $0{,}12 \cdot T_\mathrm{krit}$ |
+
+$K_\mathrm{krit}$, $T_\mathrm{krit}$: Verstärkung und Periodendauer bei Dauerschwingung mit reinem P-Regler
+
+## Zweipunktregler
+
+$y_\mathrm{max}$: Endwert bei Dauerbetrieb · $y_0$: Ruhewert ohne Heizung · $T$: Zeitkonstante · $T_\mathrm{t}$: Totzeit
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Steigung beim Heizen | $v_\mathrm{auf} = \dfrac{y_\mathrm{max} - y}{T}$ | am oberen Schaltpunkt |
+| Steigung beim Abkühlen | $v_\mathrm{ab} = \dfrac{y - y_0}{T}$ | am unteren Schaltpunkt |
+| Überschwingen durch Totzeit | $\Delta y \approx v \cdot T_\mathrm{t}$ | über bzw. unter den Schaltpunkt hinaus |

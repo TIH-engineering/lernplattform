@@ -1,0 +1,46 @@
+---
+title: "Formelsammlung – Netzwerke und Ersatzquellen"
+description: "Formelsammlung Netzwerke und Ersatzquellen zum Nachschlagen und als PDF: Gleichungen aufstellen, Ersatzspannungsquelle, Stern-Dreieck-Umwandlung."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Gleichungen aufstellen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Knotengleichungen | $k - 1$ | $k$: Zahl der Knoten |
+| Maschengleichungen | $z - (k - 1)$ | $z$: Zahl der Zweige |
+
+**Überlagerung:** Jede Quelle einzeln wirken lassen und die Teilströme mit Vorzeichen addieren. Dabei die anderen Spannungsquellen durch einen **Kurzschluss**, die anderen Stromquellen durch eine **Unterbrechung** ersetzen.
+
+## Ersatzspannungsquelle
+
+1. Last entfernen und die **Leerlaufspannung** $U_0$ an den Klemmen berechnen.
+2. Spannungsquellen kurzschließen, Stromquellen auftrennen und den Widerstand $R_\mathrm{i}$ zwischen den Klemmen berechnen.
+3. Last wieder anschließen.
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Laststrom | $I_\mathrm{L} = \dfrac{U_0}{R_\mathrm{i} + R_\mathrm{L}}$ | Thévenin |
+| Lastspannung | $U_\mathrm{L} = U_0 \cdot \dfrac{R_\mathrm{L}}{R_\mathrm{i} + R_\mathrm{L}}$ |  |
+| Ersatzstromquelle | $I_\mathrm{k} = \dfrac{U_0}{R_\mathrm{i}}$ | Norton; $R_\mathrm{i}$ parallel |
+| Spannungsteiler als Quelle | $U_0 = U \cdot \dfrac{R_2}{R_1 + R_2}$ &emsp; $R_\mathrm{i} = \dfrac{R_1 \cdot R_2}{R_1 + R_2}$ | Klemmen an $R_2$ |
+
+## Stern-Dreieck-Umwandlung
+
+$R_1$, $R_2$, $R_3$ sind die Sternwiderstände an den Klemmen 1, 2 und 3. $R_{12}$ liegt im Dreieck zwischen den Klemmen 1 und 2 usw.
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Dreieck → Stern | $R_1 = \dfrac{R_{12} \cdot R_{31}}{R_{12} + R_{23} + R_{31}}$ | Produkt der beiden Nachbarn durch Summe aller drei |
+|  | $R_2 = \dfrac{R_{12} \cdot R_{23}}{R_{12} + R_{23} + R_{31}}$ |  |
+|  | $R_3 = \dfrac{R_{23} \cdot R_{31}}{R_{12} + R_{23} + R_{31}}$ |  |
+| Stern → Dreieck | $R_{12} = R_1 + R_2 + \dfrac{R_1 \cdot R_2}{R_3}$ | die beiden angrenzenden plus Produkt durch den dritten |
+|  | $R_{23} = R_2 + R_3 + \dfrac{R_2 \cdot R_3}{R_1}$ |  |
+|  | $R_{31} = R_3 + R_1 + \dfrac{R_3 \cdot R_1}{R_2}$ |  |
+| drei gleiche Widerstände | $R_\Delta = 3 \cdot R_\mathrm{Y}$ |  |

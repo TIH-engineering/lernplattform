@@ -1,0 +1,49 @@
+---
+title: "Formelsammlung – Elektrisches Feld und Kondensator"
+description: "Formelsammlung Elektrisches Feld und Kondensator zum Nachschlagen und als PDF: Elektrisches Feld, Kapazität, Schaltungen von Kondensatoren, Laden und Entladen über einen Widerstand."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Elektrisches Feld
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Kraft auf eine Ladung | $F = Q \cdot E$ | $E$: Feldstärke |
+| Feldstärke (homogen) | $E = \dfrac{U}{d}$ | in V/m; $d$: Plattenabstand |
+| Flussdichte | $D = \dfrac{Q}{A} = \varepsilon_0 \cdot \varepsilon_\mathrm{r} \cdot E$ | in $\mathrm{As/m^2}$ |
+| elektrische Feldkonstante | $\varepsilon_0 = 8{,}85 \cdot 10^{-12}\,\mathrm{F/m}$ | $\varepsilon_\mathrm{r}$: Permittivitätszahl, Luft ≈ 1 |
+
+## Kapazität
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Kapazität | $C = \dfrac{Q}{U}$ | in Farad, $1\,\mathrm{F} = 1\,\mathrm{As/V}$ |
+| Plattenkondensator | $C = \dfrac{\varepsilon_0 \cdot \varepsilon_\mathrm{r} \cdot A}{d}$ |  |
+| Koaxialleitung | $C = \dfrac{2\pi \cdot \varepsilon_0 \cdot \varepsilon_\mathrm{r} \cdot l}{\ln(D/d)}$ | $D$: Innendurchmesser des Schirms, $d$: Durchmesser des Innenleiters |
+| Kugel gegen Erde | $C = 4\pi \cdot \varepsilon_0 \cdot \varepsilon_\mathrm{r} \cdot r$ | weit von der Erde entfernt |
+| Energie | $W = \tfrac12 \cdot C \cdot U^2 = \tfrac12 \cdot Q \cdot U$ | in Ws = J |
+
+## Schaltungen von Kondensatoren
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Parallelschaltung | $C = C_1 + C_2 + \ldots$ | gleiche Spannung, Ladungen addieren sich |
+| Reihenschaltung | $\dfrac{1}{C} = \dfrac{1}{C_1} + \dfrac{1}{C_2} + \ldots$ | gleiche Ladung, Spannungen addieren sich |
+| zwei in Reihe | $C = \dfrac{C_1 \cdot C_2}{C_1 + C_2}$ &emsp; $\dfrac{U_1}{U_2} = \dfrac{C_2}{C_1}$ | am kleineren liegt die größere Spannung |
+
+## Laden und Entladen über einen Widerstand
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Zeitkonstante | $\tau = R \cdot C$ | nach $5\tau$ praktisch fertig (99,3 %) |
+| Laden | $u_\mathrm{C}(t) = U_\mathrm{q} \cdot \left(1 - \mathrm{e}^{-t/\tau}\right)$ | nach $1\tau$: 63 % |
+| Entladen | $u_\mathrm{C}(t) = U_0 \cdot \mathrm{e}^{-t/\tau}$ | nach $1\tau$: 37 % |
+| Ladestrom | $i(t) = \dfrac{U_\mathrm{q}}{R} \cdot \mathrm{e}^{-t/\tau}$ | am größten im ersten Moment |
+| Zeit bis zur Spannung $u$ (Laden) | $t = \tau \cdot \ln\dfrac{U_\mathrm{q}}{U_\mathrm{q} - u}$ |  |
+| Zeit bis zur Spannung $u$ (Entladen) | $t = \tau \cdot \ln\dfrac{U_0}{u}$ |  |
+| Strom und Spannung | $i = C \cdot \dfrac{\Delta u}{\Delta t}$ | Die Spannung am Kondensator springt nie. |

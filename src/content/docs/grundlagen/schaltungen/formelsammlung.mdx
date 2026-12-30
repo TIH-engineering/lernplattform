@@ -1,0 +1,47 @@
+---
+title: "Formelsammlung – Reihen- und Parallelschaltung"
+description: "Formelsammlung Reihen- und Parallelschaltung zum Nachschlagen und als PDF: Kirchhoffsche Gesetze, Reihenschaltung, Parallelschaltung, Belasteter Spannungsteiler."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Kirchhoffsche Gesetze
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Knotenregel | $\sum I_\mathrm{zu} = \sum I_\mathrm{ab}$ | Summe aller Ströme in einem Knoten ist null |
+| Maschenregel | $\sum U = 0$ | Summe aller Spannungen in einem Umlauf (Vorzeichen beachten) |
+
+## Reihenschaltung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Strom | $I = I_1 = I_2 = \ldots$ | überall gleich |
+| Spannung | $U = U_1 + U_2 + \ldots$ |  |
+| Gesamtwiderstand | $R_\mathrm{ges} = R_1 + R_2 + \ldots$ | größer als der größte Einzelwiderstand |
+| Spannungsteiler | $\dfrac{U_1}{U_2} = \dfrac{R_1}{R_2}$ &emsp; $U_2 = U \cdot \dfrac{R_2}{R_1 + R_2}$ | unbelastet: Es fließt kein Strom aus dem Abgriff |
+| Vorwiderstand | $R_\mathrm{V} = \dfrac{U - U_\mathrm{Last}}{I}$ | nimmt die überschüssige Spannung auf |
+
+## Parallelschaltung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Spannung | $U = U_1 = U_2 = \ldots$ | überall gleich |
+| Strom | $I = I_1 + I_2 + \ldots$ |  |
+| Gesamtwiderstand | $\dfrac{1}{R_\mathrm{ges}} = \dfrac{1}{R_1} + \dfrac{1}{R_2} + \ldots$ | kleiner als der kleinste Einzelwiderstand |
+| Gesamtleitwert | $G_\mathrm{ges} = G_1 + G_2 + \ldots$ |  |
+| zwei Widerstände | $R_\mathrm{ges} = \dfrac{R_1 \cdot R_2}{R_1 + R_2}$ |  |
+| $n$ gleiche Widerstände | $R_\mathrm{ges} = \dfrac{R}{n}$ |  |
+| Stromteiler | $\dfrac{I_1}{I_2} = \dfrac{R_2}{R_1}$ &emsp; $I_1 = I \cdot \dfrac{R_2}{R_1 + R_2}$ | der kleinere Widerstand führt den größeren Strom |
+
+## Belasteter Spannungsteiler
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Ersatzwiderstand unten | $R_{2\mathrm{L}} = \dfrac{R_2 \cdot R_\mathrm{L}}{R_2 + R_\mathrm{L}}$ | Last liegt parallel zu $R_2$ |
+| Ausgangsspannung | $U_2 = U \cdot \dfrac{R_{2\mathrm{L}}}{R_1 + R_{2\mathrm{L}}}$ | sinkt gegenüber dem Leerlauf |
+| Querstrom (Faustregel) | $I_\mathrm{q} \approx 10 \cdot I_\mathrm{L}$ | Strom durch $R_2$; dann ändert die Last die Spannung nur wenig |

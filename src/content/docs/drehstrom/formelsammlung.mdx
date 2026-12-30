@@ -1,0 +1,49 @@
+---
+title: "Formelsammlung – Drehstrom"
+description: "Formelsammlung Drehstrom zum Nachschlagen und als PDF: Spannungen und Ströme, Leistung (symmetrische Last), Drehfeld, Kompensation, Gleichrichter."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Spannungen und Ströme
+
+$U$, $I$: Leiterspannung und Leiterstrom · $U_\mathrm{Str}$, $I_\mathrm{Str}$: Größen an einem Strang
+
+| | Stern (Y) | Dreieck (Δ) |
+| --- | --- | --- |
+| **Spannung** | $U_\mathrm{Str} = \dfrac{U}{\sqrt 3}$ | $U_\mathrm{Str} = U$ |
+| **Strom** | $I_\mathrm{Str} = I$ | $I_\mathrm{Str} = \dfrac{I}{\sqrt 3}$ |
+| **am 400-V-Netz** | 230 V am Strang | 400 V am Strang |
+| **gleiche Widerstände** | $P_\mathrm{Y}$ | $P_\Delta = 3 \cdot P_\mathrm{Y}$ |
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| drei Strangspannungen | $u_\mathrm{1N} = \hat{u} \sin(\omega t)$ &emsp; $u_\mathrm{2N} = \hat{u} \sin(\omega t - 120°)$ | $u_\mathrm{3N} = \hat{u} \sin(\omega t - 240°)$ |
+| Strangstrom | $\underline{I}_k = \dfrac{\underline{U}_{k\mathrm{N}}}{\underline{Z}_k}$ | Stern mit Neutralleiter: jeder Strang für sich |
+| Neutralleiterstrom | $\underline{I}_\mathrm{N} = \underline{I}_1 + \underline{I}_2 + \underline{I}_3$ | symmetrische Last: 0 |
+| Leiterstrom im Dreieck | $\underline{I}_1 = \underline{I}_{12} - \underline{I}_{31}$ | komplex rechnen |
+
+## Leistung (symmetrische Last)
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Wirkleistung | $P = \sqrt 3 \cdot U \cdot I \cdot \cos\varphi = 3 \cdot U_\mathrm{Str} \cdot I_\mathrm{Str} \cdot \cos\varphi$ | für Stern **und** Dreieck |
+| Blindleistung | $Q = \sqrt 3 \cdot U \cdot I \cdot \sin\varphi$ |  |
+| Scheinleistung | $S = \sqrt 3 \cdot U \cdot I = \sqrt{P^2 + Q^2}$ |  |
+| Leiterstrom | $I = \dfrac{P}{\sqrt 3 \cdot U \cdot \cos\varphi}$ | bei Motoren $P_\mathrm{zu} = P_\mathrm{N}/\eta$ einsetzen |
+| unsymmetrische Last | $P = P_1 + P_2 + P_3$ | jeden Strang einzeln |
+| Aron-Schaltung | $P = P_1 + P_2$ | Dreileiternetz, zwei Leistungsmesser; ein Wert kann negativ sein |
+
+## Drehfeld, Kompensation, Gleichrichter
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| synchrone Drehzahl | $n_\mathrm{s} = \dfrac{f}{p} = \dfrac{60 \cdot f}{p}\ \text{in}\ \mathrm{min^{-1}}$ | $p$: Polpaarzahl |
+| Blindleistung der Kondensatoren | $Q_\mathrm{C} = P \cdot (\tan\varphi_1 - \tan\varphi_2)$ | alle drei zusammen |
+| Kondensatoren im Dreieck | $C_\Delta = \dfrac{Q_\mathrm{C}}{3 \cdot \omega \cdot U^2}$ | je Kondensator |
+| Kondensatoren im Stern | $C_\mathrm{Y} = \dfrac{Q_\mathrm{C}}{3 \cdot \omega \cdot U_\mathrm{Str}^2} = 3 \cdot C_\Delta$ |  |
+| B6-Gleichrichter | $U_\mathrm{d,AV} = \dfrac{3\sqrt 2}{\pi} \cdot U \approx 1{,}35 \cdot U$ | Mittelwert; mit Kondensator unbelastet $\hat{u} = \sqrt 2 \cdot U$ |

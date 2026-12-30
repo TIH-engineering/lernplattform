@@ -1,0 +1,44 @@
+---
+title: "Formelsammlung – Spulen und Transformatoren"
+description: "Formelsammlung Spulen und Transformatoren zum Nachschlagen und als PDF: Magnetkreis, Drosseln, Transformatoren."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Magnetkreis
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Durchflutung | $\Theta = N \cdot I = \Phi \cdot R_\mathrm{m,ges}$ | in A |
+| magnetischer Widerstand | $R_\mathrm{m} = \dfrac{l}{\mu_0 \cdot \mu_\mathrm{r} \cdot A}$ | Luftspalt: $\mu_\mathrm{r} = 1$; Abschnitte addieren |
+| Flussdichte | $B = \dfrac{\Phi}{A}$ &emsp; $H = \dfrac{B}{\mu_0 \cdot \mu_\mathrm{r}}$ | $\mu_0 = 1{,}257 \cdot 10^{-6}\,\mathrm{Vs/(Am)}$ |
+| Eisen mit Luftspalt | $\Theta = H_\mathrm{Fe} \cdot l_\mathrm{Fe} + \dfrac{B}{\mu_0} \cdot \delta$ | $H_\mathrm{Fe}$ aus der B-H-Kennlinie, $\delta$: Luftspalt |
+| Induktivität | $L = \dfrac{N^2}{R_\mathrm{m,ges}}$ | ohne Sättigung |
+| Kraft eines Elektromagneten | $F = \dfrac{B^2 \cdot A}{2 \cdot \mu_0}$ | je Luftspalt |
+
+## Drosseln
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| AL-Wert | $L = A_\mathrm{L} \cdot N^2$ &emsp; $N = \sqrt{\dfrac{L}{A_\mathrm{L}}}$ | $A_\mathrm{L}$ in nH aus dem Datenblatt; $N$ aufrunden |
+| AL-Wert aus dem Luftspalt | $A_\mathrm{L} \approx \dfrac{\mu_0 \cdot A_\mathrm{e}}{\delta}$ | wenn der Spalt überwiegt |
+| Spitzenflussdichte | $\hat{B} = \dfrac{L \cdot I_\mathrm{max}}{N \cdot A_\mathrm{e}} < B_\mathrm{max}$ | Ferrit: $B_\mathrm{max} \approx 0{,}25 \ldots 0{,}3\,\mathrm{T}$ |
+| Stromanstieg | $\dfrac{\Delta i}{\Delta t} = \dfrac{u}{L}$ | so misst man auch $L$: $L = U \cdot \Delta t/\Delta i$ |
+| Energie | $W = \tfrac12 \cdot L \cdot I^2$ |  |
+| Kupferverluste | $P = I_\mathrm{eff}^2 \cdot R_\mathrm{DC}$ | bei hoher Frequenz mehr (Skin-Effekt) |
+| Wicklungswiderstand | $R_\mathrm{DC} = \rho \cdot \dfrac{N \cdot l_\mathrm{m}}{A_\mathrm{Cu}}$ | $l_\mathrm{m}$: mittlere Windungslänge; $\rho$ bei 100 °C rund $0{,}023\,\mathrm{\Omega\,mm^2/m}$ |
+| Füllfaktor | $k_\mathrm{Cu} = \dfrac{N \cdot A_\mathrm{Cu}}{A_\mathrm{Fenster}}$ | mit runden Drähten höchstens 0,3 … 0,4 |
+
+## Transformatoren
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| idealer Transformator | $\ddot{u} = \dfrac{N_1}{N_2} = \dfrac{U_1}{U_2} = \dfrac{I_2}{I_1}$ |  |
+| Mindest-Windungszahl (Sinus) | $N_1 \geq \dfrac{U_\mathrm{eff}}{4{,}44 \cdot f \cdot \hat{B} \cdot A_\mathrm{e}}$ | aufrunden |
+| Mindest-Windungszahl (Rechteck $\pm U$) | $N_1 \geq \dfrac{U}{4 \cdot f \cdot \hat{B} \cdot A_\mathrm{e}}$ | ohne Gleichanteil; Ferrit bei 100 kHz: 0,1 … 0,2 T |
+| Kopplungsfaktor | $k = \sqrt{1 - \dfrac{L_\mathrm{kurz}}{L_\mathrm{leer}}}$ | Sekundärseite kurzgeschlossen bzw. offen gemessen |
+| Wicklungskapazität | $C_\mathrm{W} = \dfrac{1}{(2\pi f_0)^2 \cdot L}$ | $f_0$: Eigenresonanz |

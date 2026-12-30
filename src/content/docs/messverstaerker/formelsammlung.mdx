@@ -1,0 +1,45 @@
+---
+title: "Formelsammlung – Messverstärker und Signalaufbereitung"
+description: "Formelsammlung Messverstärker und Signalaufbereitung zum Nachschlagen und als PDF: Differenz- und Gleichtaktspannung, Instrumentenverstärker, Strommessung mit Shunt, Stromschleife 4–20 mA."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Differenz- und Gleichtaktspannung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Differenzspannung | $U_\mathrm{D} = U_1 - U_2$ | das Nutzsignal |
+| Gleichtaktspannung | $U_\mathrm{CM} = \dfrac{U_1 + U_2}{2}$ | liegt auf beiden Eingängen gleich |
+| Gleichtaktunterdrückung | $\mathrm{CMRR} = \dfrac{V_\mathrm{D}}{V_\mathrm{CM}}$ &emsp; $\mathrm{CMRR_{dB}} = 20 \lg \mathrm{CMRR}$ | möglichst groß |
+| scheinbares Eingangssignal | $\Delta U_\mathrm{D} = \dfrac{U_\mathrm{CM}}{\mathrm{CMRR}}$ | Fehler durch die Gleichtaktspannung |
+
+## Instrumentenverstärker
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Ausgangsspannung | $U_\mathrm{a} = V \cdot (U_1 - U_2) + U_\mathrm{REF}$ | $U_\mathrm{REF}$ verschiebt den Nullpunkt |
+| Verstärkung (drei OPV) | $V = 1 + \dfrac{2R}{R_\mathrm{G}}$ | bei fertigen Bausteinen die Formel aus dem Datenblatt nehmen |
+
+## Strommessung mit Shunt
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Messspannung | $U = I \cdot R_\mathrm{S}$ | $R_\mathrm{S}$: Shunt |
+| Verlustleistung | $P = I^2 \cdot R_\mathrm{S}$ |  |
+| Spitze durch die Induktivität | $\Delta U = L_\mathrm{S} \cdot \dfrac{\Delta i}{\Delta t}$ | bei steilen Stromflanken |
+| RC-Glied dagegen | $R \cdot C = \dfrac{L_\mathrm{S}}{R_\mathrm{S}}$ | gleiche Zeitkonstante hebt die Spitze auf |
+| Ladung zählen | $Q = \displaystyle\int i\,\mathrm{d}t$ | ein Offset wird ständig mitgezählt |
+| Trennverstärker | $\dfrac{\Delta U}{\Delta t} < \mathrm{CMTI}$ | $1\,\mathrm{V/ns} = 1\,\mathrm{kV/\mu s}$ |
+
+## Stromschleife 4–20 mA
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Strom aus dem Messwert | $I = 4\,\mathrm{mA} + 16\,\mathrm{mA} \cdot \dfrac{x - x_\mathrm{min}}{x_\mathrm{max} - x_\mathrm{min}}$ | unter 4 mA: Drahtbruch oder Fehler |
+| Messwert aus dem Strom | $x = x_\mathrm{min} + \dfrac{I - 4\,\mathrm{mA}}{16\,\mathrm{mA}} \cdot (x_\mathrm{max} - x_\mathrm{min})$ |  |
+| Spannungsbilanz | $U_\mathrm{V} \geq U_\mathrm{MU,min} + I_\mathrm{max} \cdot (R_\mathrm{B} + R_\mathrm{L})$ | $U_\mathrm{MU,min}$: Mindestspannung am Messumformer, $R_\mathrm{B}$: Bürde, $R_\mathrm{L}$: Leitung |

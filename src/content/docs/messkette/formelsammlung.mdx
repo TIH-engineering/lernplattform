@@ -1,0 +1,38 @@
+---
+title: "Formelsammlung – Messkette entwerfen"
+description: "Formelsammlung Messkette entwerfen zum Nachschlagen und als PDF: Skalierung, Filter und Abtastrate, Fehlerbudget."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Skalierung
+
+$x$: Messgröße, $E$: Empfindlichkeit des Sensors, $V$: Verstärkung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Spannung am Umsetzer | $U = V \cdot E \cdot x$ | Bereich gut ausnutzen, Reserve lassen |
+| Empfindlichkeit am Umsetzer | $E_\mathrm{ADU} = V \cdot E$ | z. B. in V/bar |
+| Auflösung | $\Delta x = \dfrac{U_\mathrm{ref}/2^n}{E_\mathrm{ADU}}$ | kleinster Schritt der Messgröße |
+| Umrechnung im Programm | $x = N \cdot \dfrac{U_\mathrm{ref}}{2^n \cdot E_\mathrm{ADU}}$ | $N$: Code des Umsetzers |
+
+## Filter und Abtastrate
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| nötige Dämpfung | $a = 20 \cdot \lg\dfrac{U_\mathrm{Störung}}{U_\mathrm{erlaubt}}\,\mathrm{dB}$ |  |
+| Grenzfrequenz (1. Ordnung) | $f_\mathrm{g} = \dfrac{f_\mathrm{Störung}}{\sqrt{10^{a/10} - 1}}$ | für $a > 20\,\mathrm{dB}$: $f_\mathrm{g} \approx f_\mathrm{Störung}/10^{a/20}$ |
+| Verlust beim Nutzsignal | $1 - \dfrac{1}{\sqrt{1 + (f/f_\mathrm{g})^2}}$ | bei der höchsten Nutzfrequenz $f$ |
+| Abtastrate | $f_\mathrm{s} > 2 \cdot f$ | $f$: höchste Frequenz, die nach dem Filter noch stört; deutlich darüber wählen |
+
+## Fehlerbudget
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Beitrag in Prozent | $a_i = \dfrac{\text{Fehler des Bausteins}}{\text{Signal an dieser Stelle}} \cdot 100\,\%$ | alle auf dieselbe Größe beziehen |
+| ungünstigster Fall | $F = a_1 + a_2 + a_3 + \ldots$ | alle Fehler wirken in dieselbe Richtung |
+| Messunsicherheit | $U = 2 \cdot \dfrac{\sqrt{a_1^2 + a_2^2 + \ldots}}{\sqrt 3}$ | unabhängige Beiträge, im Bereich $\pm a_i$ gleich verteilt; Erweiterungsfaktor 2 |

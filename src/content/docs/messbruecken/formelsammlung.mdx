@@ -1,0 +1,43 @@
+---
+title: "Formelsammlung – Messbrücken"
+description: "Formelsammlung Messbrücken zum Nachschlagen und als PDF: Wheatstone-Brücke, Brücken mit Dehnungsmessstreifen, Mechanik."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Wheatstone-Brücke
+
+$R_1$ und $R_2$ bilden den einen, $R_3$ und $R_4$ den anderen Spannungsteiler ($R_2$, $R_4$ unten).
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Diagonalspannung | $U_\mathrm{B} = U_0 \cdot \left(\dfrac{R_2}{R_1 + R_2} - \dfrac{R_4}{R_3 + R_4}\right)$ | unbelastet; $U_0$: Speisespannung |
+| Abgleich | $\dfrac{R_1}{R_2} = \dfrac{R_3}{R_4}$ | dann ist $U_\mathrm{B} = 0$ |
+| unbekannter Widerstand | $R_\mathrm{x} = R_2 \cdot \dfrac{R_3}{R_4}$ | $R_\mathrm{x}$ an der Stelle von $R_1$ |
+| Wechselstrombrücke | $\dfrac{\underline{Z}_1}{\underline{Z}_2} = \dfrac{\underline{Z}_3}{\underline{Z}_4}$ | Betrag **und** Phase abgleichen |
+| Ersatzquelle | $R_\mathrm{i} = \dfrac{R_1 R_2}{R_1 + R_2} + \dfrac{R_3 R_4}{R_3 + R_4}$ &emsp; $I_\mathrm{L} = \dfrac{U_\mathrm{B}}{R_\mathrm{i} + R_\mathrm{L}}$ | belastete Brücke |
+| Thomson-Brücke | $R_\mathrm{x} = R_\mathrm{N} \cdot \dfrac{R_1}{R_2}$ | sehr kleine Widerstände |
+
+## Brücken mit Dehnungsmessstreifen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Widerstandsänderung | $\dfrac{\Delta R}{R} = k \cdot \varepsilon$ | $k \approx 2$ (Metall); $\varepsilon = \Delta l/l$ |
+| Viertelbrücke (1 DMS) | $U_\mathrm{B} \approx \dfrac{U_0}{4} \cdot k \cdot \varepsilon$ |  |
+| Halbbrücke (2 DMS) | $U_\mathrm{B} \approx \dfrac{U_0}{2} \cdot k \cdot \varepsilon$ | einer gedehnt, einer gestaucht |
+| Vollbrücke (4 DMS) | $U_\mathrm{B} \approx U_0 \cdot k \cdot \varepsilon$ | je zwei gedehnt und gestaucht |
+| Viertelbrücke exakt | $U_\mathrm{B} = U_0 \cdot \dfrac{\delta}{2 \cdot (2 + \delta)}$ | $\delta = \Delta R/R$; Fehler der Näherung $\approx \delta/2$ |
+
+## Mechanik
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| mechanische Spannung | $\sigma = \dfrac{F}{A} = E \cdot \varepsilon$ | Stahl: $E = 210\,000\,\mathrm{N/mm^2}$ |
+| Querdehnung | $\varepsilon_\mathrm{quer} = -\nu \cdot \varepsilon$ | Stahl: $\nu \approx 0{,}3$ |
+| Zugstange, Vollbrücke | $U_\mathrm{B} \approx U_0 \cdot \dfrac{k \cdot \varepsilon \cdot (1 + \nu)}{2}$ | zwei DMS längs, zwei quer |
+
+**Anordnung:** gleiches Vorzeichen **gegenüber**, verschiedenes Vorzeichen **nebeneinander**.

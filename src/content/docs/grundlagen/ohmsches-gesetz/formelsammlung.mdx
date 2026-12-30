@@ -1,0 +1,30 @@
+---
+title: "Formelsammlung – Ohmsches Gesetz und Quellen"
+description: "Formelsammlung Ohmsches Gesetz und Quellen zum Nachschlagen und als PDF: Widerstand und Leitwert, Reale Quellen."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Widerstand und Leitwert
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| ohmsches Gesetz | $U = R \cdot I$ &emsp; $I = \dfrac{U}{R}$ &emsp; $R = \dfrac{U}{I}$ | $R$ in $\Omega$; gilt für lineare Widerstände |
+| Leitwert | $G = \dfrac{1}{R} = \dfrac{I}{U}$ | in Siemens, $1\,\mathrm{S} = 1/\Omega$ |
+| Widerstand aus der Kennlinie | $R = \dfrac{\Delta U}{\Delta I}$ | Steigungsdreieck der Widerstandsgeraden |
+
+## Reale Quellen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Klemmenspannung | $U_\mathrm{Kl} = U_\mathrm{q} - R_\mathrm{i} \cdot I$ | $U_\mathrm{q}$: Quellenspannung, $R_\mathrm{i}$: Innenwiderstand |
+| Strom mit Last | $I = \dfrac{U_\mathrm{q}}{R_\mathrm{i} + R_\mathrm{L}}$ | $R_\mathrm{L}$: Lastwiderstand |
+| Leerlauf | $I = 0 \quad\Rightarrow\quad U_0 = U_\mathrm{q}$ | offene Klemmen |
+| Kurzschluss | $U_\mathrm{Kl} = 0 \quad\Rightarrow\quad I_\mathrm{k} = \dfrac{U_\mathrm{q}}{R_\mathrm{i}}$ | verbundene Klemmen |
+| Innenwiderstand aus zwei Messungen | $R_\mathrm{i} = \dfrac{U_1 - U_2}{I_2 - I_1} = \dfrac{U_0}{I_\mathrm{k}}$ | zwei verschiedene Belastungen |
+| reale Stromquelle | $I = I_\mathrm{q} - \dfrac{U_\mathrm{Kl}}{R_\mathrm{i}}$ | $R_\mathrm{i}$ liegt parallel zur Quelle |
+| Umrechnung Spannungs- ↔ Stromquelle | $I_\mathrm{q} = \dfrac{U_\mathrm{q}}{R_\mathrm{i}}$ &emsp; $U_\mathrm{q} = I_\mathrm{q} \cdot R_\mathrm{i}$ | $R_\mathrm{i}$ bleibt gleich |

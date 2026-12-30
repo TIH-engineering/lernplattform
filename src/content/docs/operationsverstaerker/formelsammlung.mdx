@@ -1,0 +1,52 @@
+---
+title: "Formelsammlung – Operationsverstärker"
+description: "Formelsammlung Operationsverstärker zum Nachschlagen und als PDF: Goldene Regeln (mit Gegenkopplung), Verstärker, Rechenschaltungen, Schmitt-Trigger (invertierend, symmetrische Versorgung), Grenzen des realen OPV."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Goldene Regeln (mit Gegenkopplung)
+
+1. In die Eingänge fließt **kein Strom**: $I_+ = I_- = 0$
+2. Der OPV regelt die Eingangsspannungen **gleich**: $U_+ = U_-$
+
+## Verstärker
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| invertierend | $V = -\dfrac{R_\mathrm{f}}{R_1}$ | Eingangswiderstand $R_1$ |
+| nichtinvertierend | $V = 1 + \dfrac{R_\mathrm{f}}{R_\mathrm{g}}$ | Eingangswiderstand sehr groß |
+| Spannungsfolger | $U_\mathrm{a} = U_\mathrm{e}$ | $V = 1$; entkoppelt zwei Stufen |
+| Verstärkung in dB | $V_\mathrm{dB} = 20 \cdot \lg\lvert V \rvert$ &emsp; $\lvert V \rvert = 10^{V_\mathrm{dB}/20}$ | 20 dB = 10-fach, 6 dB ≈ 2-fach |
+| mehrere Stufen | $V_\mathrm{ges} = V_1 \cdot V_2 \cdots$ | in dB addieren |
+
+## Rechenschaltungen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Umkehraddierer | $U_\mathrm{a} = -R_\mathrm{f} \cdot \left(\dfrac{U_1}{R_1} + \dfrac{U_2}{R_2} + \ldots\right)$ |  |
+| Differenzverstärker | $U_\mathrm{a} = \dfrac{R_2}{R_1} \cdot (U_2 - U_1)$ | mit $R_1 = R_3$ und $R_2 = R_4$ |
+| Integrierer | $U_\mathrm{a}(t) = U_\mathrm{a}(0) - \dfrac{U_\mathrm{e}}{R \cdot C} \cdot t$ | bei konstantem $U_\mathrm{e}$; Sinus: $\lvert V \rvert = \dfrac{1}{\omega R C}$ |
+| Differenzierer | $U_\mathrm{a} = -R \cdot C \cdot \dfrac{\mathrm{d}U_\mathrm{e}}{\mathrm{d}t}$ | Sinus: $\lvert V \rvert = \omega R C$ |
+| Transimpedanzverstärker | $U_\mathrm{a} = -I_\mathrm{P} \cdot R_\mathrm{f}$ &emsp; $f_\mathrm{g} = \dfrac{1}{2\pi \cdot R_\mathrm{f} \cdot C_\mathrm{f}}$ | Strom einer Fotodiode in Spannung |
+| Pegelanpassung | $u_\mathrm{a} = R_\mathrm{p} \cdot \left(\dfrac{u_\mathrm{e}}{R_1} + \dfrac{U_\mathrm{ref}}{R_2}\right)$ | $R_\mathrm{p} = R_1 \parallel R_2 \parallel R_3$; Spannungsfolger danach |
+
+## Schmitt-Trigger (invertierend, symmetrische Versorgung)
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Schaltschwellen | $U_\mathrm{T\pm} = \pm \dfrac{R_2}{R_1 + R_2} \cdot U_\mathrm{sat}$ | $U_\mathrm{sat}$: Ausgangsspannung im Anschlag |
+| Hysterese | $U_\mathrm{H} = U_\mathrm{T+} - U_\mathrm{T-} = 2 \cdot \dfrac{R_2}{R_1 + R_2} \cdot U_\mathrm{sat}$ |  |
+
+## Grenzen des realen OPV
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Aussteuerung | $U_\mathrm{e,max} = \dfrac{U_\mathrm{a,max}}{\lvert V \rvert}$ |  |
+| Verstärkung und Bandbreite | $V \cdot f_\mathrm{g} \approx \mathrm{GBW}$ | Verstärkungs-Bandbreite-Produkt aus dem Datenblatt |
+| Slew-Rate | $SR = \dfrac{\Delta U_\mathrm{a}}{\Delta t}$ &emsp; $f_\mathrm{max} = \dfrac{SR}{2\pi \cdot \hat{u}_\mathrm{a}}$ | in V/µs; für unverzerrten Sinus |
+| Offsetfehler am Ausgang | $\Delta U_\mathrm{a} \approx U_\mathrm{OS} \cdot \left(1 + \dfrac{R_\mathrm{f}}{R_1}\right)$ | gilt für beide Verstärker ($R_\mathrm{g}$ statt $R_1$) |

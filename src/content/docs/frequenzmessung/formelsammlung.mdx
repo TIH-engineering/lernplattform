@@ -1,0 +1,37 @@
+---
+title: "Formelsammlung – Komparator, Frequenz- und Zeitmessung"
+description: "Formelsammlung Komparator, Frequenz- und Zeitmessung zum Nachschlagen und als PDF: Frequenz messen, Drehzahl und Tastgrad, Schaltungen mit Komparatoren."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Frequenz messen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Torzeitverfahren | $f_\mathrm{x} = \dfrac{N}{T_\mathrm{Tor}}$ | $N$: gezählte Impulse in der Torzeit |
+| Zählfehler | $F_\mathrm{r} = \pm\dfrac{1}{N} = \pm\dfrac{1}{f_\mathrm{x} \cdot T_\mathrm{Tor}}$ | ±1 Impuls; gut bei **hohen** Frequenzen |
+| Periodendauermessung | $T_\mathrm{x} = \dfrac{N}{f_\mathrm{ref}}$ &emsp; $f_\mathrm{x} = \dfrac{f_\mathrm{ref}}{N}$ | $N$: Referenzimpulse in einer Periode |
+| Zählfehler | $F_\mathrm{r} = \pm\dfrac{1}{N} = \pm\dfrac{f_\mathrm{x}}{f_\mathrm{ref}}$ | gut bei **niedrigen** Frequenzen; über $m$ Perioden $m$-mal kleiner |
+| Grenze zwischen beiden | $f_\mathrm{g} = \sqrt{\dfrac{f_\mathrm{ref}}{T_\mathrm{Tor}}}$ | darunter Periodendauer, darüber Torzeit messen |
+| Messung über $m$ Perioden | $f_\mathrm{x} = \dfrac{m \cdot f_\mathrm{ref}}{N}$ | reziproke Messung, Fehler $1/N$ |
+| Gesamtfehler | $F_\mathrm{r,ges} = \pm\left(\dfrac{1}{N} + \dfrac{\Delta f_\mathrm{ref}}{f_\mathrm{ref}}\right)$ | mit dem Fehler der Zeitbasis |
+
+## Drehzahl und Tastgrad
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Drehzahl | $n = \dfrac{1}{z \cdot T_\mathrm{p}}$ | in 1/s, mal 60 für 1/min; $z$: Impulse pro Umdrehung, $T_\mathrm{p}$: Impulsperiode |
+| Tastgrad | $D = \dfrac{t_\mathrm{ein}}{T}$ |  |
+
+## Schaltungen mit Komparatoren
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Hysterese | $U_\mathrm{H} = \beta \cdot \Delta U_\mathrm{a}$ &emsp; $\beta = \dfrac{R_2}{R_1 + R_2}$ | $\Delta U_\mathrm{a}$: Spannungshub des Ausgangs |
+| PWM aus Dreieck und Sollwert | $D = \dfrac{U_\mathrm{soll} - U_\mathrm{min}}{U_\mathrm{max} - U_\mathrm{min}}$ | Dreieck zwischen $U_\mathrm{min}$ und $U_\mathrm{max}$ |
+| Schutzwiderstand am Digitaleingang | $R_\mathrm{V} \geq \dfrac{U_\mathrm{Fehler} - (U_\mathrm{DD} + 0{,}3\,\mathrm{V})}{I_\mathrm{zul}}$ | $I_\mathrm{zul}$: erlaubter Strom der Schutzdiode |

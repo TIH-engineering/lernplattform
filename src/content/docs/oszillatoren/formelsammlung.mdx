@@ -1,0 +1,47 @@
+---
+title: "Formelsammlung – Oszillatoren"
+description: "Formelsammlung Oszillatoren zum Nachschlagen und als PDF: Schwingbedingung, Sinus-Oszillatoren, Rechteckgeneratoren und Kippstufen, Quarz."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Schwingbedingung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Amplitude | $\lvert \underline{A} \cdot \underline{\beta} \rvert = 1$ | zum Anschwingen etwas größer als 1 |
+| Phase | $\varphi_A + \varphi_\beta = 0°$ (oder $n \cdot 360°$) | $A$: Verstärker, $\beta$: Rückkopplung |
+
+## Sinus-Oszillatoren
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| RC-Phasenschieber | $f_0 = \dfrac{1}{2\pi \sqrt 6 \cdot R C}$ &emsp; $R_\mathrm{f} \geq 29 \cdot R$ | drei Hochpässe; Dämpfung 1/29 |
+| Wien-Brücke | $f_0 = \dfrac{1}{2\pi \cdot R C}$ &emsp; $A = 1 + \dfrac{R_1}{R_2} = 3$ | also $R_1 = 2 \cdot R_2$; Dämpfung 1/3 |
+| LC-Oszillator | $f_0 = \dfrac{1}{2\pi \sqrt{L C}}$ | Colpitts: $C = \dfrac{C_1 C_2}{C_1 + C_2}$ |
+
+## Rechteckgeneratoren und Kippstufen
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Relaxationsoszillator (OPV) | $T = 2 \cdot R_1 C \cdot \ln\dfrac{1 + k}{1 - k}$ &emsp; $k = \dfrac{R_3}{R_2 + R_3}$ | $R_2 = R_3$: $T \approx 2{,}2 \cdot R_1 C$ |
+| Timer 555, astabil | $t_\mathrm{H} \approx 0{,}693 \cdot (R_\mathrm{A} + R_\mathrm{B}) \cdot C$ &emsp; $t_\mathrm{L} \approx 0{,}693 \cdot R_\mathrm{B} \cdot C$ |  |
+| Timer 555, Frequenz | $f \approx \dfrac{1{,}44}{(R_\mathrm{A} + 2 R_\mathrm{B}) \cdot C}$ |  |
+| Timer 555, Monoflop | $t_\mathrm{i} = \ln 3 \cdot R C \approx 1{,}1 \cdot R C$ | unabhängig von der Versorgung |
+| Multivibrator (Transistoren) | $t_1 \approx 0{,}69 \cdot R_\mathrm{B2} C_1$ &emsp; $t_2 \approx 0{,}69 \cdot R_\mathrm{B1} C_2$ | $T = t_1 + t_2$; $R_\mathrm{B}$ kleiner als $B_\mathrm{min} \cdot R_\mathrm{C}$ |
+
+## Quarz
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Serienresonanz | $f_\mathrm{s} = \dfrac{1}{2\pi \sqrt{L_1 C_1}}$ | Quarz niederohmig |
+| Parallelresonanz | $f_\mathrm{p} = f_\mathrm{s} \cdot \sqrt{1 + \dfrac{C_1}{C_0}}$ | Quarz hochohmig |
+| Lastkapazität | $C_\mathrm{L} = \dfrac{C_1 \cdot C_2}{C_1 + C_2} + C_\mathrm{stray}$ | $C_1$, $C_2$: die äußeren Kondensatoren |
+| gleiche Kondensatoren | $C = 2 \cdot (C_\mathrm{L} - C_\mathrm{stray})$ | $C_\mathrm{stray}$: Leiterbahnen und Pins, etwa 2 … 5 pF |
+| Abweichung in ppm | $\Delta f_\mathrm{ppm} = \dfrac{f_\mathrm{ist} - f_\mathrm{soll}}{f_\mathrm{soll}} \cdot 10^{6}$ | 1 ppm ≈ 0,086 s pro Tag |
+| kritische Steilheit | $g_\mathrm{m,crit} = 4 \cdot \mathrm{ESR} \cdot (2\pi f)^2 \cdot (C_0 + C_\mathrm{L})^2$ | muss unter dem Höchstwert im µC-Datenblatt liegen |
+| Belastung des Quarzes | $DL = \dfrac{\mathrm{ESR}}{2} \cdot \left(\pi f \cdot U_\mathrm{pp} \cdot C_\mathrm{tot}\right)^2$ | $C_\mathrm{tot} = C_1 + \tfrac12 C_\mathrm{stray} + C_\mathrm{Tastkopf}$ |

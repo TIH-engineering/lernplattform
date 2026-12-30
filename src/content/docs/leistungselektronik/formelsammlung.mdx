@@ -1,0 +1,67 @@
+---
+title: "Formelsammlung – Leistungselektronik"
+description: "Formelsammlung Leistungselektronik zum Nachschlagen und als PDF: Linearregler und Schaltwandler, DC-DC-Wandler (ideal, nicht lückend), Verluste im MOSFET, Gate-Treiber, Layout, Kondensatoren, PWM und Regelung."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Linearregler und Schaltwandler
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Verlustleistung Linearregler | $P_\mathrm{V} = (U_\mathrm{e} - U_\mathrm{a}) \cdot I$ |  |
+| Wirkungsgrad Linearregler | $\eta \approx \dfrac{U_\mathrm{a}}{U_\mathrm{e}}$ | ohne Eigenverbrauch |
+| Tastverhältnis | $D = \dfrac{t_\mathrm{ein}}{T} = t_\mathrm{ein} \cdot f_\mathrm{s}$ | $f_\mathrm{s}$: Schaltfrequenz |
+| Volt-Sekunden-Gleichgewicht | $U_\mathrm{L,ein} \cdot t_\mathrm{ein} = U_\mathrm{L,aus} \cdot t_\mathrm{aus}$ | Beträge, eingeschwungener Zustand |
+| Eingangsstrom | $I_\mathrm{e} = \dfrac{U_\mathrm{a} \cdot I_\mathrm{a}}{\eta \cdot U_\mathrm{e}}$ |  |
+
+## DC-DC-Wandler (ideal, nicht lückend)
+
+| | Buck (Tiefsetzsteller) | Boost (Hochsetzsteller) | Buck-Boost (invertierend) |
+| --- | --- | --- | --- |
+| Ausgangsspannung $U_\mathrm{a}$ | $D \cdot U_\mathrm{e}$ | $\dfrac{U_\mathrm{e}}{1 - D}$ | $-\dfrac{D}{1 - D} \cdot U_\mathrm{e}$ |
+| Tastverhältnis $D$ | $\dfrac{U_\mathrm{a}}{U_\mathrm{e}}$ | $1 - \dfrac{U_\mathrm{e}}{U_\mathrm{a}}$ | $\dfrac{\lvert U_\mathrm{a} \rvert}{U_\mathrm{e} + \lvert U_\mathrm{a} \rvert}$ |
+| mittlerer Drosselstrom $\bar{I}_\mathrm{L}$ | $I_\mathrm{a}$ | $\dfrac{I_\mathrm{a}}{1 - D}$ | $\dfrac{\lvert I_\mathrm{a} \rvert}{1 - D}$ |
+| Stromwelligkeit $\Delta I_\mathrm{L}$ | $\dfrac{U_\mathrm{a} \cdot (1 - D)}{L \cdot f_\mathrm{s}}$ | $\dfrac{U_\mathrm{e} \cdot D}{L \cdot f_\mathrm{s}}$ | $\dfrac{U_\mathrm{e} \cdot D}{L \cdot f_\mathrm{s}}$ |
+| Spannungsrippel (Kondensator) | $\dfrac{\Delta I_\mathrm{L}}{8 \cdot f_\mathrm{s} \cdot C_\mathrm{a}}$ | $\dfrac{I_\mathrm{a} \cdot D}{f_\mathrm{s} \cdot C_\mathrm{a}}$ | $\dfrac{\lvert I_\mathrm{a} \rvert \cdot D}{f_\mathrm{s} \cdot C_\mathrm{a}}$ |
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Spitzenstrom der Drossel | $I_\mathrm{L,max} = \bar{I}_\mathrm{L} + \dfrac{\Delta I_\mathrm{L}}{2}$ | muss unter dem Sättigungsstrom liegen |
+| Rippel durch den ESR (Buck) | $\Delta U_\mathrm{ESR} \approx \Delta I_\mathrm{L} \cdot \mathrm{ESR}$ |  |
+| Einbruch beim Lastsprung | $\Delta U \approx \dfrac{\Delta I \cdot \Delta t}{C_\mathrm{a}}$ | $\Delta t$: Reaktionszeit |
+| Sperrwandler | $U_\mathrm{a} = \dfrac{N_2}{N_1} \cdot \dfrac{D}{1 - D} \cdot U_\mathrm{e}$ | galvanisch getrennt |
+| Sperrspannung im Sperrwandler | $U_\mathrm{DS,max} \approx U_\mathrm{e} + \dfrac{N_1}{N_2} \cdot U_\mathrm{a}$ | plus Spitze durch die Streuinduktivität |
+
+## Verluste im MOSFET
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Durchlassverluste | $P_\mathrm{leit} = I_\mathrm{D,eff}^2 \cdot R_\mathrm{DS(on)} \approx D \cdot I^2 \cdot R_\mathrm{DS(on)}$ | rechts: Strom während der EIN-Zeit fast konstant |
+| Schaltverluste | $P_\mathrm{schalt} \approx \tfrac12 \cdot U_\mathrm{DS} \cdot I_\mathrm{D} \cdot (t_\mathrm{ein} + t_\mathrm{aus}) \cdot f_\mathrm{s}$ | Dreiecksnäherung |
+| Gesamtverluste | $P_\mathrm{V} \approx P_\mathrm{leit} + P_\mathrm{schalt}$ |  |
+
+## Gate-Treiber, Layout, Kondensatoren
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Gatestrom | $I_\mathrm{G} \approx \dfrac{Q_\mathrm{G}}{t_\mathrm{s}}$ | $Q_\mathrm{G}$: Gateladung, $t_\mathrm{s}$: Schaltzeit |
+| mittlerer Treiberstrom | $I_\mathrm{Treiber} \approx Q_\mathrm{G} \cdot f_\mathrm{s}$ |  |
+| Bootstrap-Kondensator | $\Delta U_\mathrm{BS} \approx \dfrac{Q_\mathrm{G}}{C_\mathrm{BS}}$ | Spannungseinbruch je Einschalten |
+| Spannungsspitze | $\Delta U = L_\mathrm{s} \cdot \dfrac{\Delta i}{\Delta t}$ | $L_\mathrm{s}$: Streuinduktivität der Leiterschleife |
+| Impedanz des Kondensators | $\underline{Z} = \mathrm{ESR} + \mathrm{j}\left(\omega \cdot \mathrm{ESL} - \dfrac{1}{\omega C}\right)$ | bei $f_0$ bleibt nur der ESR |
+| Eigenresonanz | $f_0 = \dfrac{1}{2\pi \sqrt{\mathrm{ESL} \cdot C}}$ | darüber wirkt er induktiv |
+
+## PWM und Regelung
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Timer, flankenorientiert | $f = \dfrac{f_\mathrm{Takt}}{\text{Endwert} + 1}$ &emsp; $D = \dfrac{\text{Vergleich}}{\text{Endwert} + 1}$ | zählt 0 … Endwert |
+| Timer, mittenzentriert | $f = \dfrac{f_\mathrm{Takt}}{2 \cdot \text{Endwert}}$ &emsp; $D = \dfrac{\text{Vergleich}}{\text{Endwert}}$ | zählt hinauf und hinunter |
+| Spannungsfehler durch Totzeit | $\lvert \Delta U \rvert \approx U_\mathrm{B} \cdot t_\mathrm{tot} \cdot f$ | Halbbrücke |
+| Heizwiderstand an PWM | $P = D \cdot \dfrac{U_\mathrm{B}^2}{R}$ |  |
+| Tiefsetzsteller als Strecke | $G(s) = \dfrac{U_\mathrm{e}}{1 + s\dfrac{L}{R} + s^2 L C}$ &emsp; $f_0 = \dfrac{1}{2\pi \sqrt{L C}}$ | $R$: Last; Verluste und ESR vernachlässigt |

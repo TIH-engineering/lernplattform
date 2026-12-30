@@ -18,17 +18,18 @@ const BASIS = '/';
 const inArbeit = { text: 'in Arbeit', variant: /** @type {const} */ ('note') };
 
 // Ein Themenbereich, der schon Inhalte hat – immer gleicher Aufbau:
-// Übersicht, Theorie, Rechenbeispiele, Praxisbeispiele, Quiz (+ optionale Zusatzteile).
+// Übersicht, Theorie, Formelsammlung, Rechenbeispiele, Praxisbeispiele, Quiz (+ optionale Zusatzteile).
 // theorieOrdner: true  → Theorie besteht aus mehreren Seiten im Unterordner „theorie/“
 //                         (Reihenfolge über „sidebar.order“ im Kopf jeder Seite).
 /**
  * @param {string} label
  * @param {string} ordner
- * @param {{ theorieOrdner?: boolean, zusatz?: [string, string][], rechenLabel?: string, interaktiv?: boolean }} [optionen]
+ * @param {{ theorieOrdner?: boolean, zusatz?: [string, string][], rechenLabel?: string, interaktiv?: boolean, formeln?: boolean }} [optionen]
  */
 // interaktiv: Seite „interaktiv.mdx“ mit Laboren zum Ausprobieren
+// formeln: false → keine Seite „formelsammlung.mdx“ (nur bei Programmierung in C)
 // rechenLabel: anderer Name für die Seite „rechenbeispiele“ (z. B. „Programmieraufgaben“)
-const thema = (label, ordner, { theorieOrdner = false, zusatz = [], rechenLabel = 'Rechenbeispiele', interaktiv = false } = {}) => ({
+const thema = (label, ordner, { theorieOrdner = false, zusatz = [], rechenLabel = 'Rechenbeispiele', interaktiv = false, formeln = true } = {}) => ({
 	label,
 	collapsed: true,
 	items: [
@@ -36,6 +37,7 @@ const thema = (label, ordner, { theorieOrdner = false, zusatz = [], rechenLabel 
 		theorieOrdner
 			? { label: 'Theorie', collapsed: true, items: [{ autogenerate: { directory: `${ordner}/theorie` } }] }
 			: { label: 'Theorie', slug: `${ordner}/theorie` },
+		...(formeln ? [{ label: 'Formelsammlung', slug: `${ordner}/formelsammlung` }] : []),
 		{ label: rechenLabel, slug: `${ordner}/rechenbeispiele` },
 		{ label: 'Praxisbeispiele', slug: `${ordner}/praxisbeispiele` },
 		...(interaktiv ? [{ label: 'Interaktiv', slug: `${ordner}/interaktiv` }] : []),
@@ -45,7 +47,7 @@ const thema = (label, ordner, { theorieOrdner = false, zusatz = [], rechenLabel 
 });
 
 // Grundlagen der Elektrotechnik: Theorie steht im Schulbuch, daher pro Thema nur
-// Übersicht, Rechenbeispiele, Praxisbeispiele und Quiz. Ordner: src/content/docs/grundlagen/<ordner>/
+// Übersicht, Formelsammlung, Rechenbeispiele, Praxisbeispiele und Quiz. Ordner: src/content/docs/grundlagen/<ordner>/
 // Regel (ganze Seite): Rechenbeispiele = fiktive Schaltung, Bauteil/Messgerät mit Kennwerten, Messwerte auswerten,
 //        LTspice-Kontrolle; Praxisbeispiele = Alltagsgerät/Anwendung, Maschine mit Typenschild, Labor-/Werkstattsituation.
 // Themen in nurBeispiele hätten nur eine Seite „Beispiele“ (rechenbeispiele.mdx) – derzeit keine.
@@ -78,6 +80,7 @@ const grundlagen = {
 			collapsed: true,
 			items: [
 				{ label: 'Übersicht', slug: `grundlagen/${ordner}` },
+				{ label: 'Formelsammlung', slug: `grundlagen/${ordner}/formelsammlung` },
 				...(nurBeispiele.has(ordner)
 					? [{ label: 'Beispiele', slug: `grundlagen/${ordner}/rechenbeispiele` }]
 					: [
@@ -158,6 +161,7 @@ export default defineConfig({
 						thema('Programmierung in C', 'programmierung', {
 							theorieOrdner: true,
 							rechenLabel: 'Programmieraufgaben',
+							formeln: false,
 							zusatz: [['Werkzeuge & Links', 'literatur']],
 						}),
 					],

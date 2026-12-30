@@ -1,0 +1,45 @@
+---
+title: "Formelsammlung – A/D- und D/A-Umsetzer"
+description: "Formelsammlung A/D- und D/A-Umsetzer zum Nachschlagen und als PDF: D/A-Umsetzer, A/D-Umsetzer, Kennwerte und Fehler, Abtastung in der Praxis."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## D/A-Umsetzer
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Ausgangsspannung | $U_\mathrm{a} = Z \cdot \dfrac{U_\mathrm{ref}}{2^n} = Z \cdot U_\mathrm{LSB}$ | $Z$: Zahl, $n$: Bitzahl |
+| PWM als D/A-Umsetzer | $U = D \cdot U_\mathrm{H}$ | Mittelwert nach dem Tiefpass; $U_\mathrm{H}$: High-Pegel |
+| PWM-Frequenz | $f_\mathrm{PWM} = \dfrac{f_\mathrm{clk}}{2^n}$ | mehr Bits → niedrigere Frequenz |
+| Welligkeit nach dem RC-Tiefpass | $U_\mathrm{ss} \approx \dfrac{U_\mathrm{H} \cdot D \cdot (1 - D)}{f_\mathrm{PWM} \cdot R C}$ | am größten bei $D = 0{,}5$ |
+
+## A/D-Umsetzer
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Umsetzzeit (SAR) | $t_\mathrm{U} = \dfrac{n_\mathrm{Abtasten} + n_\mathrm{Vergleichen}}{f_\mathrm{ADC}}$ | Zahl der Takte aus dem Datenblatt |
+| Dual-Slope | $T_2 = T_1 \cdot \dfrac{U_\mathrm{e}}{U_\mathrm{ref}}$ &emsp; $N_2 = N_1 \cdot \dfrac{U_\mathrm{e}}{U_\mathrm{ref}}$ | unabhängig von $R$, $C$ und Takt; $T_1 = 20\,\mathrm{ms}$ unterdrückt 50 Hz |
+| Flash | $2^n - 1$ Komparatoren | sehr schnell, aber aufwendig |
+
+## Kennwerte und Fehler
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| differenzielle Nichtlinearität | $\mathrm{DNL} = \dfrac{\text{Stufe}}{\text{mittlere Stufe}} - 1$ | in LSB; über −1: Umsetzer ist monoton |
+| integrale Nichtlinearität | $\mathrm{INL} = \dfrac{\text{Abweichung von der Geraden}}{\text{mittlere Stufe}}$ | in LSB; Gerade durch die Endpunkte |
+| idealer Signal-Rausch-Abstand | $\mathrm{SNR_{ideal}} = 6{,}02 \cdot n + 1{,}76\,\mathrm{dB}$ | voll ausgesteuerter Sinus |
+| effektive Bitzahl | $\mathrm{ENOB} = \dfrac{\mathrm{SINAD} - 1{,}76\,\mathrm{dB}}{6{,}02\,\mathrm{dB}}$ |  |
+| Grenze durch Taktjitter | $\mathrm{SNR_{jitter}} = -20 \lg\left(2\pi f \cdot t_\mathrm{j}\right)$ | $f$: Signalfrequenz, $t_\mathrm{j}$: Jitter |
+
+## Abtastung in der Praxis
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Abtastzeit | $t_\mathrm{S} \geq (n + 1) \cdot \ln 2 \cdot (R_\mathrm{Q} + R_\mathrm{SW}) \cdot C_\mathrm{S}$ | ohne Kondensator am Eingang; Fehler höchstens ½ LSB |
+| Kondensator am Eingang | $C_\mathrm{F} \geq (2^{n+1} - 1) \cdot C_\mathrm{S}$ | wenn die Quelle während des Abtastens nicht nachlädt |
+| Überabtastung | $4^k$ Werte mitteln → $k$ Bit mehr | nur mit mindestens etwa 1 LSB Rauschen |

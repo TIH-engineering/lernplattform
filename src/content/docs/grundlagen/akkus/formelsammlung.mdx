@@ -1,0 +1,29 @@
+---
+title: "Formelsammlung – Batterien und Akkus"
+description: "Formelsammlung Batterien und Akkus zum Nachschlagen und als PDF: Kapazität und Energie, Zellen zusammenschalten."
+sidebar:
+  label: Formelsammlung
+---
+
+import FormelPdf from '../../../../components/FormelPdf.astro';
+
+<FormelPdf />
+
+## Kapazität und Energie
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| Kapazität (Ladung) | $Q = I \cdot t$ | in Ah oder mAh |
+| Laufzeit | $t = \dfrac{Q}{I}$ | Näherung; bei großen Strömen und Kälte kürzer |
+| gespeicherte Energie | $W = U_\mathrm{N} \cdot Q$ | in Wh; $U_\mathrm{N}$: Nennspannung |
+| Strom bei der C-Rate $k$ | $I = k \cdot \dfrac{Q}{1\,\mathrm{h}}$ | 2 Ah bei 0,5C → 1 A |
+| Ladezeit | $t \approx \dfrac{Q}{I_\mathrm{L} \cdot \eta_Q}$ | $\eta_Q$: Ladewirkungsgrad (Li-Ion rund 0,99, NiMH rund 0,7) |
+| Klemmenspannung unter Last | $U_\mathrm{Kl} = U_0 - R_\mathrm{i} \cdot I$ | $R_\mathrm{i}$ steigt mit Alter und Kälte |
+
+## Zellen zusammenschalten
+
+| Größe | Formel | Erklärung |
+| --- | --- | --- |
+| $s$ Zellen in Reihe | $U = s \cdot U_\mathrm{Zelle}$ &emsp; $R_\mathrm{i} = s \cdot R_\mathrm{i,Zelle}$ | Kapazität bleibt gleich |
+| $p$ Zellen parallel | $Q = p \cdot Q_\mathrm{Zelle}$ &emsp; $R_\mathrm{i} = \dfrac{R_\mathrm{i,Zelle}}{p}$ | Spannung bleibt gleich |
+| Energie des Akkupakets | $W = s \cdot p \cdot U_\mathrm{Zelle} \cdot Q_\mathrm{Zelle}$ | „4s2p“ heißt 4 in Reihe, 2 parallel |
