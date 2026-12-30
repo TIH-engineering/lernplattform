@@ -104,3 +104,25 @@ fragen:
       - text: Weil das Oszilloskop dann nicht triggern kann
       - text: Das ist kein Problem.
     erklaerung: Für Potenziale, die nicht auf Erde liegen, braucht man einen dafür zugelassenen Differenztastkopf. Messungen an Netzspannung nur unter Aufsicht der Lehrkraft – und den Schutzleiter des Oszilloskops nie unterbrechen.
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein USB-Oszilloskop hat differenzielle Eingänge (±25 V). Was gilt?'
+    optionen:
+      - text: 'Jede einzelne Leitung muss innerhalb der erlaubten Spannung gegen Masse bleiben.'
+        richtig: true
+      - text: 'Es zählt nur die Spannung zwischen den beiden Leitungen.'
+      - text: 'Differenzielle Eingänge sind immer galvanisch getrennt.'
+      - text: 'Mit einem Laptop im Akkubetrieb darf man auch an Netzspannung messen.'
+    erklaerung: 'Differenziell heißt nicht getrennt: Über die Eingangswiderstände besteht eine Verbindung zur Masse. Akkubetrieb ersetzt keine geprüfte Isolierung.'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Ein Rechteck mit 10 Hz erscheint am Oszilloskop mit schrägen Dächern. Was ist die wahrscheinlichste Ursache?'
+    optionen:
+      - text: 'Der Kanal steht auf AC-Kopplung.'
+        richtig: true
+      - text: 'Der Trigger steht auf Auto.'
+      - text: 'Die Abtastrate ist zu hoch.'
+      - text: 'Das Oszilloskop hat zu viel Bandbreite.'
+    erklaerung: 'Die AC-Kopplung ist ein Hochpass. Langsame Signale werden dadurch verformt. Auf DC umschalten.'

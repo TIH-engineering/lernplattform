@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Digitale Messtechnik und Laborgeräte
-description: "Praxisbeispiele: Akkuspannung mit dem Mikrocontroller messen · Tastkopf abgleichen · Netzspannung am Oszilloskop · Aliasing sichtbar machen · Frequenzspektrum mit dem Smartphone · Verstärker mit dem Funktionsgenerator prüfen · Fehlersuche: Der Mikrocontroller startet immer wieder neu · Zwei Kanäle, eine Masse."
+description: "Praxisbeispiele: Akkuspannung mit dem Mikrocontroller messen · Tastkopf abgleichen · Netzspannung am Oszilloskop · Aliasing sichtbar machen · Frequenzspektrum mit dem Smartphone · Verstärker mit dem Funktionsgenerator prüfen · Fehlersuche: Der Mikrocontroller startet immer wieder neu · Zwei Kanäle, eine Masse · Kleine Spannung zwischen zwei großen."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -159,5 +159,23 @@ an $R_1$ messen und klemmt die Masse des Tastkopfs zwischen $R_1$ und $R_2$.
    Schaltung verhält sich falsch, im schlimmsten Fall brennt $R_1$ durch.
 2. Beide Tastköpfe mit der Masse an den Minuspol, Kanal 1 oben an $R_1$, Kanal 2 zwischen $R_1$ und $R_2$. Dann mit der Funktion **Math: CH1 − CH2** die Differenz
    anzeigen. Oder einen Differenztastkopf verwenden.
+
+</Loesung>
+
+## Kleine Spannung zwischen zwei großen
+
+<Stufe wert="standard" />
+
+Im Motortreiber eines E-Bikes (48 V) soll die Gate-Source-Spannung des oberen MOSFETs gemessen werden. Das Gate liegt auf 60 V, die Source auf 48 V. Jeder Kanal des Oszilloskops hat ±1,5 % Fehler.
+
+1. Warum darf die Masseklemme nicht an die Source?
+2. Wie groß kann der Fehler mit „CH1 − CH2“ werden? Vergleiche mit einem Differenztastkopf (±2 %).
+3. Ein Mitschüler will ein USB-Messgerät mit differenziellen Eingängen (±25 V) verwenden, „weil es ja nur 12 V Unterschied sind“. Geht das?
+
+<Loesung>
+
+1. Sie ist mit dem Schutzleiter verbunden und würde die Source auf Erde legen. Ist die Versorgung geerdet, ist das ein Kurzschluss über den MOSFET.
+2. $0{,}015 \cdot 60\,\mathrm{V} + 0{,}015 \cdot 48\,\mathrm{V} = 1{,}62\,\mathrm{V}$ – bezogen auf 12 V sind das **±13,5 %**. Der Differenztastkopf misst dieselben 12 V auf ±0,24 V genau.
+3. Nein. Die Differenz passt zwar, aber beide Leitungen liegen **gegen Masse** weit über 25 V. Das Gerät (und der angeschlossene Computer) kann zerstört werden.
 
 </Loesung>

@@ -132,3 +132,33 @@ fragen:
       - text: Nur Oszilloskope
       - text: Keine – Eichen ist freiwillig
     erklaerung: Wo nach Messwerten abgerechnet wird, schreibt das Gesetz die Eichung vor. Laborgeräte werden kalibriert.
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Ein Drucksensor gibt 0,5 V bis 4,5 V aus. Welchen Vorteil hat es, dass er bei 0 bar nicht 0 V liefert?'
+    optionen:
+      - text: 'Ein Leitungsbruch (0 V) lässt sich vom Druck null unterscheiden.'
+        richtig: true
+      - text: 'Der Sensor verbraucht dadurch weniger Strom.'
+      - text: 'Die Auflösung des Umsetzers wird größer.'
+      - text: 'Der Linearitätsfehler verschwindet.'
+    erklaerung: 'Das nennt man lebenden Nullpunkt. 0 V kann der gesunde Sensor nicht ausgeben, also ist etwas defekt. Die Auflösung wird sogar etwas kleiner, weil nur 4 V des Bereichs genutzt werden.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein Sensor misst 0 bis 250 °C mit ±0,4 % vom Endwert. Wie viele °C kann die Anzeige bei 50 °C falsch sein?'
+    loesung: 1
+    einheit: '°C'
+    toleranz: 2
+    erklaerung: 'Vom Endwert heißt: überall gleich viel, $0{,}004 \cdot 250\,\mathrm{°C} = 1{,}0\,\mathrm{°C}$. Bei 50 °C sind das 2 % vom Messwert.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Welchen Fehler beseitigt eine Zweipunktkalibrierung **nicht**?'
+    optionen:
+      - text: 'den Linearitätsfehler'
+        richtig: true
+      - text: 'den Nullpunktfehler'
+      - text: 'den Steigungsfehler'
+      - text: 'eine falsch eingegebene Empfindlichkeit'
+    erklaerung: 'Zwei Punkte legen eine Gerade fest, also Nullpunkt und Steigung (und damit auch die Empfindlichkeit). Eine Krümmung bleibt bestehen und braucht eine Formel oder Tabelle.'

@@ -169,3 +169,14 @@ fragen:
       - text: 'Der Ausgang geht auf 5 V.'
       - text: 'Der OPV wird zerstört.'
     erklaerung: 'Sein Ausgang reicht nur bis etwa 1,5 V unter die Versorgung. Dafür braucht man einen Rail-to-Rail-Typ.'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Wozu dient beim Transimpedanzverstärker ein kleiner Kondensator parallel zum Rückkoppelwiderstand?'
+    optionen:
+      - text: 'Er verhindert Schwingen und legt die Bandbreite fest.'
+        richtig: true
+      - text: 'Er vergrößert die Verstärkung für Gleichstrom.'
+      - text: 'Er gleicht den Dunkelstrom der Fotodiode aus.'
+      - text: 'Er versorgt die Fotodiode mit Sperrspannung.'
+    erklaerung: 'Die Sperrschichtkapazität der Fotodiode dreht die Phase in der Rückkopplung. $C_\mathrm{f}$ gleicht das aus: $f_\mathrm{g} = 1/(2\pi R_\mathrm{f} C_\mathrm{f})$'

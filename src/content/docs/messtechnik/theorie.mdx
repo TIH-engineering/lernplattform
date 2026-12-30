@@ -1,11 +1,13 @@
 ---
 title: Theorie – Grundlagen der Messtechnik
-description: "Messen, Messtechnik und Metrologie, SI-Basiseinheiten und Vorsätze, Messgröße, Messwert und Messergebnis, Mess- und Anzeigebereich, Kennlinie, Empfindlichkeit, Linearisierung um einen Arbeitspunkt, Drift und Hysterese, Kalibrieren, Justieren, Eichen, Messprinzip und Messverfahren, Messkette."
+description: "Messen, Messtechnik und Metrologie, SI-Basiseinheiten und Vorsätze, Messgröße, Messwert und Messergebnis, Mess- und Anzeigebereich, Kennlinie, Empfindlichkeit, Linearisierung um einen Arbeitspunkt, Drift und Hysterese, Messprinzip und Messverfahren, Messkette, Kalibrieren, Justieren, Eichen, Zweipunktkalibrierung, Kennlinienfehler, lebender Nullpunkt, Datenblattangaben."
 ---
 
 import Abbildung from '../../../components/Abbildung.astro';
 import Messkette from '../../../assets/mtrs/messkette.svg';
 import NTC from '../../../assets/mtrs/ntc-linearisierung.svg';
+import Kasten from '../../../components/Kasten.astro';
+import BKennlinienfehler from '../../../assets/mtrs/kennlinienfehler.svg';
 
 ## 1 · Was heißt Messen?
 
@@ -170,3 +172,55 @@ K = -F
 \qquad
 x_\mathrm{korr} = x_\mathrm{a} + K
 $$
+
+### Zweipunktkalibrierung
+
+Mit **zwei** bekannten Werten lassen sich Nullpunkt und Steigung einer ganzen Messkette korrigieren. Man legt $x_1$ und $x_2$ an und notiert die Anzeigen oder Rohwerte $N_1$ und $N_2$. Danach gilt für jeden Rohwert $N$:
+
+<Kasten typ="formel" titel="Zweipunktkalibrierung">
+
+$$
+x = x_1 + (N - N_1) \cdot \frac{x_2 - x_1}{N_2 - N_1}
+$$
+
+<span slot="gilt">Für (fast) lineare Kennlinien. Eine Krümmung bleibt bestehen, sie muss man eigens linearisieren.</span>
+
+</Kasten>
+
+- Die beiden Punkte sollen **weit auseinander** liegen, etwa bei 10 % und 90 % des Bereichs. Liegen sie eng beisammen, wird jeder Fehler der Referenz stark vergrößert.
+- Die Referenz soll etwa **zehnmal genauer** sein als das geprüfte Gerät, mindestens aber drei- bis fünfmal.
+- Kontrolliert wird mit einem **dritten** Wert dazwischen.
+
+## 8 · Drei Fehler einer Kennlinie
+
+<Abbildung bild={BKennlinienfehler} unterschrift="Reale Kennlinien weichen auf drei Arten von der idealen Geraden ab" />
+
+| Fehler | Auswirkung | Abhilfe |
+| --- | --- | --- |
+| **Nullpunktfehler** (Offset) | überall gleich viel daneben, bei kleinen Messwerten besonders störend | einen Wert bei null messen und abziehen |
+| **Steigungsfehler** (Verstärkungsfehler) | wächst mit dem Messwert | Zweipunktkalibrierung |
+| **Linearitätsfehler** | größte Abweichung von einer Geraden, meist in der Mitte | Formel oder Tabelle im Programm |
+
+Beim Linearitätsfehler kommt es darauf an, **welche** Gerade gemeint ist: die durch Anfangs- und Endpunkt oder die bestpassende. Der zweite Wert sieht im Datenblatt schöner aus.
+
+### Messspanne und lebender Nullpunkt
+
+Der **Messbereich** hat zwei Grenzen (−20 bis 80 °C), die **Messspanne** ist ihr Abstand (100 K). Viele Sensoren geben beim Messwert null nicht 0 V aus, sondern zum Beispiel 0,5 V. Dieser **lebende Nullpunkt** hat einen großen Vorteil: Kommen
+0 V an, ist die Leitung gebrochen oder die Versorgung fehlt – und nicht „der Druck ist null“. Dasselbe Prinzip nutzt die [Stromschleife 4–20 mA](/messverstaerker/theorie/#6--die-420-ma-stromschleife).
+
+## 9 · Datenblatt lesen: Prozent wovon?
+
+„Genauigkeit ±1 %“ ist ohne Bezug wertlos:
+
+| Angabe | englisch | Bedeutung |
+| --- | --- | --- |
+| **vom Endwert** (v. E.) | % FS, *full scale* | überall gleich viele Einheiten – bei kleinen Messwerten relativ schlecht |
+| **vom Messwert** (v. M.) | % of reading | wächst mit dem Messwert, dazu kommt fast immer ein fester Anteil |
+
+So liest du eine Genauigkeitsangabe:
+
+1. **Bezug:** Endwert, Messwert oder Messspanne?
+2. **Bedingungen:** Bei welcher Temperatur, Versorgung und Frequenz gilt sie?
+3. **typisch oder maximal?** *Typisch* beschreibt ein durchschnittliches Exemplar, nur *maximal* ist garantiert.
+4. **Was fehlt?** Drift, Alterung und Linearität stehen oft in eigenen Zeilen und kommen dazu.
+5. In die **Einheit der Messgröße** umrechnen – erst dann kann man zwei Sensoren vergleichen.

@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Leistungs- und Impedanzmessung
-description: "Rechenbeispiele: Leistung aus dem Oszilloskopbild · Wirkleistung aus Abtastwerten · Leistungsfaktor eines Netzteils · LCR-Messung auswerten · Eigenresonanz eines Abblockkondensators · Verlustleistung im ESR · Impedanz einer Spule im Labor messen · Zeitversatz bei einer Drosselmessung · Wirkungsgrad mit Unsicherheit · Aufzeichnung planen."
+description: "Rechenbeispiele: Leistung aus dem Oszilloskopbild · Wirkleistung aus Abtastwerten · Leistungsfaktor eines Netzteils · LCR-Messung auswerten · Eigenresonanz eines Abblockkondensators · Verlustleistung im ESR · Impedanz einer Spule im Labor messen · Zeitversatz bei einer Drosselmessung · Wirkungsgrad mit Unsicherheit · Aufzeichnung planen · Unbekannte Impedanz aus zwei Spannungen · Vom Reihen- zum Parallelmodell · Stromzange nicht genullt."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -218,5 +218,67 @@ Ein Oszilloskop hat 100 MHz Bandbreite, höchstens 500 MS/s und einen Speicher f
 1. Eigene Anstiegszeit: $0{,}35/100\,\mathrm{MHz} = 3{,}5\,\mathrm{ns}$ – weniger als ein Drittel von 15 ns ✓
 2. Abstand 2 ns → 7 bis 8 Punkte
 3. $10^6/500\,\mathrm{MS/s} = 2\,\mathrm{ms}$ → 400 Perioden
+
+</Loesung>
+
+## Unbekannte Impedanz aus zwei Spannungen
+
+<Stufe wert="vertiefung" />
+
+An einer Reihenschaltung aus $R_\mathrm{ref} = 220\,\Omega$ und einem unbekannten Bauteil liegen 1,00 V bei 2 kHz. Am Bauteil misst man 0,60 V, diese Spannung eilt der Gesamtspannung um 38° **voraus**.
+
+1. Berechne $\underline{Z}$.
+2. Was für ein Bauteil ist es, und welche Werte hat es?
+3. Was käme heraus, wenn man nur mit den Beträgen rechnet?
+
+<Loesung>
+
+1. $\underline{U}_2 = 0{,}60\,\mathrm{V} \cdot (\cos 38° + \mathrm{j} \sin 38°) = (0{,}473 + \mathrm{j}0{,}369)\,\mathrm{V}$
+
+   $\underline{U}_1 - \underline{U}_2 = (0{,}527 - \mathrm{j}0{,}369)\,\mathrm{V}$
+
+   $$
+   \underline{Z} = 220\,\Omega \cdot \frac{0{,}473 + \mathrm{j}0{,}369}{0{,}527 - \mathrm{j}0{,}369} = (60 + \mathrm{j}196)\,\Omega
+   $$
+2. Positiver Blindwiderstand → eine **Spule** mit $L = \dfrac{196\,\Omega}{2\pi \cdot 2\,\mathrm{kHz}} = 15{,}6\,\mathrm{mH}$ und 60 Ω Wirkwiderstand. $\lvert\underline{Z}\rvert = 205\,\Omega$ – der Referenzwiderstand war gut gewählt.
+3. $220\,\Omega \cdot 0{,}60/(1{,}00 - 0{,}60) = 330\,\Omega$, also 60 % zu viel.
+
+</Loesung>
+
+## Vom Reihen- zum Parallelmodell
+
+<Stufe wert="standard" />
+
+Ein LCR-Meter zeigt für eine Spule $R_\mathrm{s} = 8\,\Omega$ und $X_\mathrm{s} = 120\,\Omega$.
+
+1. Rechne in das Parallelmodell um.
+2. Wiederhole die Rechnung für $R_\mathrm{s} = 30\,\Omega$ und $X_\mathrm{s} = 40\,\Omega$ und kontrolliere mit $\underline{Z} = R_\mathrm{p} \parallel \mathrm{j}X_\mathrm{p}$.
+
+<Loesung>
+
+1. $Q = 120/8 = 15$ → $R_\mathrm{p} = 8\,\Omega \cdot 226 = 1808\,\Omega$, $X_\mathrm{p} = 120\,\Omega \cdot (1 + 1/225) = 120{,}5\,\Omega$ – der Blindwiderstand bleibt fast gleich.
+2. $Q = 1{,}33$ → $R_\mathrm{p} = 30\,\Omega \cdot 2{,}78 = 83{,}3\,\Omega$, $X_\mathrm{p} = 40\,\Omega \cdot 1{,}5625 = 62{,}5\,\Omega$
+
+   Kontrolle über die Leitwerte: $\underline{Y} = \dfrac{1}{83{,}3\,\Omega} - \mathrm{j}\dfrac{1}{62{,}5\,\Omega} = (12 - \mathrm{j}16)\,\mathrm{mS}$ → $\underline{Z} = 1/\underline{Y} = (30 + \mathrm{j}40)\,\Omega$ ✓
+
+Bei kleiner Güte unterscheiden sich die Modelle stark. Dann muss man dazusagen, welches man meint.
+
+</Loesung>
+
+## Stromzange nicht genullt
+
+<Stufe wert="standard" />
+
+Eine Gleichstromzange zeigt ohne Strom 30 mA an. Damit wird die Eingangsleistung eines Wandlers an 48 V Gleichspannung gemessen.
+
+1. Wie groß ist der Fehler der Leistung?
+2. Wie viel Prozent sind das bei 25 W Last und bei 2 W im Leerlauf?
+3. Wie würde sich derselbe Offset bei einer Messung an sinusförmiger Wechselspannung auswirken?
+
+<Loesung>
+
+1. $\Delta P = 48\,\mathrm{V} \cdot 30\,\mathrm{mA} = 1{,}44\,\mathrm{W}$
+2. Bei 25 W: **5,8 %** · bei 2 W: **72 %** – die Leerlaufmessung ist wertlos.
+3. Der Mittelwert der Spannung ist null, der Offset fällt aus der **Wirkleistung** heraus. Effektivwert und Scheinleistung werden trotzdem etwas zu groß.
 
 </Loesung>

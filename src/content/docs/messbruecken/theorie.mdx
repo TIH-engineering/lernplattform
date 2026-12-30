@@ -1,10 +1,12 @@
 ---
 title: Theorie – Messbrücken
-description: "Aufbau der Wheatstone-Brücke, Diagonalspannung, Abgleichbedingung, Abgleich- und Ausschlagverfahren, Empfindlichkeit, Näherung für kleine Widerstandsänderungen, Viertel-, Halb- und Vollbrücke, Dehnungsmessstreifen, Temperaturkompensation, Pt100 in der Brücke, belastete Brücke mit Ersatzspannungsquelle, stromgespeiste Brücke, Thomson-Brücke und Vierleitermessung."
+description: "Aufbau der Wheatstone-Brücke, Diagonalspannung, Abgleichbedingung, Abgleich- und Ausschlagverfahren, Empfindlichkeit, Näherung für kleine Widerstandsänderungen, Viertel-, Halb- und Vollbrücke, Dehnungsmessstreifen, Zugstange, Wechselstrombrücke, Temperaturkompensation, Pt100 in der Brücke, belastete Brücke mit Ersatzspannungsquelle, stromgespeiste Brücke, Thomson-Brücke und Vierleitermessung."
 ---
 
 import Abbildung from '../../../components/Abbildung.astro';
 import Wheatstone from '../../../assets/mtrs/wheatstone.svg';
+import Kasten from '../../../components/Kasten.astro';
+import BZugstange from '../../../assets/mtrs/zugstange.svg';
 
 ## 1 · Aufbau der Wheatstone-Brücke
 
@@ -68,6 +70,46 @@ Je mehr aktive DMS, desto **größer** das Signal – und desto besser die Kompe
 
 Hersteller geben das Ausgangssignal einer Wägezelle als **Kennwert in mV/V** an: z. B. 2 mV/V heißt 2 mV Diagonalspannung pro Volt Speisespannung bei Nennlast.
 Weil das Signal proportional zu $U_0$ ist, misst man in der Praxis **ratiometrisch**: Der A/D-Umsetzer bekommt $U_0$ als Referenzspannung, dann kürzt sich $U_0$ heraus.
+
+### Wohin mit welchem Streifen?
+
+DMS mit **gleichem** Vorzeichen (beide gedehnt oder beide gestaucht) gehören in der Brücke **gegenüber**, DMS mit **verschiedenem** Vorzeichen **nebeneinander**. Setzt man zwei gleiche nebeneinander, heben sich ihre Wirkungen auf, und die Brücke zeigt fast nichts.
+
+Bei einem Biegebalken ist das einfach: Oben wird gedehnt, unten gestaucht. In einer **Zugstange** wird dagegen alles gedehnt. Hier hilft eine Nebenwirkung: Wer länger wird, wird auch dünner.
+
+<Abbildung bild={BZugstange} unterschrift="Zugstange mit Vollbrücke: zwei Streifen längs, zwei quer" />
+
+<Kasten typ="formel" titel="Vollbrücke an einer Zugstange">
+
+$$
+\varepsilon = \frac{F}{A \cdot E} \qquad \varepsilon_\mathrm{quer} = -\nu \cdot \varepsilon \qquad U_\mathrm{B} \approx U_0 \cdot \frac{k \cdot \varepsilon \cdot (1 + \nu)}{2}
+$$
+
+<span slot="gilt">$E$: Elastizitätsmodul (Stahl 210 000 N/mm²), $\nu$: Querkontraktionszahl (Stahl etwa 0,3). Zwei DMS längs, zwei quer.</span>
+
+</Kasten>
+
+Weil Vorder- und Rückseite beklebt sind, hebt sich eine Verbiegung der Stange heraus.
+
+### Wie genau ist die Näherung?
+
+Die Formel der Viertelbrücke gilt nur für kleine Änderungen. Exakt ist mit $\delta = \Delta R/R$:
+
+$$
+U_\mathrm{B} = U_0 \cdot \frac{\delta}{2 \cdot (2 + \delta)}
+$$
+
+Die Näherung $U_0 \cdot \delta/4$ ist um den Bruchteil $\delta/2$ **zu groß**. Bei einem DMS mit $\delta = 0{,}002$ sind das bedeutungslose 0,1 %. Bei einem Pt100 mit $\delta = 0{,}2$ sind es aber 10 % – dort rechnet man immer exakt.
+
+### Brücken mit Wechselspannung
+
+Speist man die Brücke mit Wechselspannung, lassen sich auch unbekannte Spulen und Kondensatoren messen. Die Abgleichbedingung sieht gleich aus, gilt aber für die komplexen Widerstände:
+
+$$
+\frac{\underline{Z}_1}{\underline{Z}_2} = \frac{\underline{Z}_3}{\underline{Z}_4}
+$$
+
+Sie muss für **Betrag und Phase** erfüllt sein. Deshalb braucht man zum Abgleichen zwei verstellbare Bauteile. Heute übernimmt das meist ein [LCR-Meter](/leistungsmessung/theorie/#lcr-meter).
 
 ## 5 · Pt100 in der Brücke
 

@@ -121,3 +121,30 @@ fragen:
       - text: 'Glühlampe'
       - text: 'Motor mit cos φ = 0,95'
     erklaerung: 'Der Fehler wächst mit $\tan\varphi$ – nahe 90° wird er riesig.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Eine Stromzange hat 20 mA Offset. Wie groß ist der Fehler der Leistung an 24 V Gleichspannung?'
+    loesung: 0.48
+    einheit: 'W'
+    toleranz: 2
+    erklaerung: '$\Delta P = 24\,\mathrm{V} \cdot 20\,\mathrm{mA} = 0{,}48\,\mathrm{W}$ – unabhängig von der Last, also besonders störend bei kleinen Leistungen.'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Ein Kondensator mit 100 nF liegt parallel zu einem mit 22 µF. Bei 10 MHz ist die gemeinsame Impedanz **höher** als die jedes einzelnen. Warum?'
+    optionen:
+      - text: 'Der große wirkt dort bereits induktiv, der kleine noch kapazitiv – beide bilden einen Parallelschwingkreis.'
+        richtig: true
+      - text: 'Die Kapazitäten liegen in Reihe und werden kleiner.'
+      - text: 'Der Verlustwiderstand beider Kondensatoren addiert sich.'
+      - text: 'Bei 10 MHz sind beide Kondensatoren in Reihenresonanz.'
+    erklaerung: 'Das ist die Antiresonanz. Ein wenig ESR dämpft die Spitze.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Eine Spule hat $R_\mathrm{s} = 5\,\Omega$ und $X_\mathrm{s} = 100\,\Omega$. Wie groß ist $R_\mathrm{p}$ im Parallelmodell?'
+    loesung: 2005
+    einheit: 'Ω'
+    toleranz: 1
+    erklaerung: '$Q = 100/5 = 20$, $R_\mathrm{p} = R_\mathrm{s} \cdot (1 + Q^2) = 5\,\Omega \cdot 401 = 2005\,\Omega$'

@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – A/D- und D/A-Umsetzer
-description: "Praxisbeispiele: Welcher Umsetzer passt? · Akkuspannung mit großem Teiler · Messwert hängt vom USB-Kabel ab · Verrauschter Messwert · Sinus aus dem Mikrocontroller · Fehlersuche: Ein Kanal stört den anderen · Fehlersuche: Mehr Code, weniger Spannung."
+description: "Praxisbeispiele: Welcher Umsetzer passt? · Akkuspannung mit großem Teiler · Messwert hängt vom USB-Kabel ab · Verrauschter Messwert · Sinus aus dem Mikrocontroller · Fehlersuche: Ein Kanal stört den anderen · Fehlersuche: Mehr Code, weniger Spannung · Der Sollwert stimmt nicht."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -129,5 +129,23 @@ Ein selbst gebautes Netzgerät stellt die Ausgangsspannung mit einem 8-Bit-D/A-U
 1. Die Stufe ist −4 mV statt +10 mV: $\mathrm{DNL} = (-4 - 10)/10 = -1{,}4\,\mathrm{LSB}$
 2. Der Umsetzer ist **nicht monoton**. Von 0111 1111 auf 1000 0000 wechseln alle Bits: Das höchste Bit löst alle anderen ab. Ist sein Widerstand nur wenig ungenau, wird die Stufe zu klein oder sogar negativ.
 3. Der Regler erhöht den Code, weil er mehr Spannung will – und bekommt weniger. An dieser Stelle wirkt die Gegenkopplung falsch herum, die Regelung pendelt.
+
+</Loesung>
+
+## Der Sollwert stimmt nicht
+
+<Stufe wert="standard" />
+
+Ein Ladegerät stellt seinen Ladestrom über die Ausgangsspannung eines 12-Bit-D/A-Umsetzers ein. Der Baustein verwendet seine Versorgung (Nennwert 5,00 V) als Referenz. Das Programm soll 1,800 V ausgeben, gemessen werden aber 1,750 V.
+
+1. Welchen Code schreibt das Programm?
+2. An der Versorgung misst man 4,86 V. Erklärt das den Fehler? Wie viele Schritte sind das?
+3. Welcher Code wäre richtig, und wie löst man das Problem dauerhaft?
+
+<Loesung>
+
+1. $1{,}800\,\mathrm{V} \cdot 4096/5{,}00\,\mathrm{V} = 1474{,}6$ → Code **1475**
+2. $1475 \cdot 4{,}86\,\mathrm{V}/4096 = 1{,}750\,\mathrm{V}$ ✓. Es fehlen 50 mV, das sind rund **41 Schritte** zu je 1,22 mV. Der Umsetzer ist in Ordnung, seine Referenz nicht.
+3. $1{,}800\,\mathrm{V} \cdot 4096/4{,}86\,\mathrm{V} = 1517$. Dauerhaft: Versorgung messen und im Programm berücksichtigen, oder besser einen Umsetzer mit eigener **Referenzspannung** verwenden.
 
 </Loesung>

@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Messbrücken
-description: "Rechenbeispiele: Abgleich mit einer Widerstandsdekade · Diagonalspannung einer unabgeglichenen Brücke · Unbekannter Widerstand aus der Diagonalspannung · Belastete Brücke · DMS in Viertel- und Vollbrücke · Pt100 in der Brücke · Thomson-Brücke · Simulation der Ausschlagbrücke."
+description: "Rechenbeispiele: Abgleich mit einer Widerstandsdekade · Diagonalspannung einer unabgeglichenen Brücke · Unbekannter Widerstand aus der Diagonalspannung · Belastete Brücke · DMS in Viertel- und Vollbrücke · Pt100 in der Brücke · Thomson-Brücke · Simulation der Ausschlagbrücke · Näherung oder exakt?."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -160,5 +160,28 @@ $350\,\Omega \cdot (1 + k \cdot \varepsilon)$ modelliert, die Dehnung wird von 0
 2. Die Näherung gilt nur für **kleine** Änderungen. Exakt: $U_\mathrm{B} = 5\,\mathrm{V} \cdot \left(\dfrac{1{,}02}{2{,}02} - 0{,}5\right) \approx 24{,}75\,\mathrm{mV}$ – die
    Viertelbrücke ist leicht **nichtlinear** (1 % Abweichung bei dieser großen Dehnung). In der Vollbrücke mit gegensinnig gedehnten DMS ist die Kennlinie
    exakt linear.
+
+</Loesung>
+
+## Näherung oder exakt?
+
+<Stufe wert="standard" />
+
+Eine Viertelbrücke mit $U_0 = 2{,}5\,\mathrm{V}$ enthält einmal einen DMS ($k = 2$, $\varepsilon = 1200\,\mathrm{\mu m/m}$), einmal einen Pt100 bei 70 °C ($127{,}08\,\Omega$, übrige Widerstände 100 Ω).
+
+1. Berechne beide Diagonalspannungen mit der Näherung und exakt.
+2. Um wie viel Prozent liegt die Näherung daneben?
+
+<Loesung>
+
+**DMS:** $\delta = 2 \cdot 1200 \cdot 10^{-6} = 0{,}0024$
+
+- Näherung: $2{,}5\,\mathrm{V} \cdot 0{,}0024/4 = 1{,}500\,\mathrm{mV}$ · exakt: $2{,}5\,\mathrm{V} \cdot \dfrac{0{,}0024}{2 \cdot 2{,}0024} = 1{,}498\,\mathrm{mV}$ → **0,12 %** zu groß, egal
+
+**Pt100:** $\delta = 27{,}08/100 = 0{,}2708$
+
+- Näherung: $2{,}5\,\mathrm{V} \cdot 0{,}2708/4 = 169\,\mathrm{mV}$ · exakt: $2{,}5\,\mathrm{V} \cdot \dfrac{0{,}2708}{2 \cdot 2{,}2708} = 149\,\mathrm{mV}$ → **13,5 %** zu groß, unbrauchbar
+
+Die Faustregel „Fehler = $\delta/2$“ stimmt in beiden Fällen.
 
 </Loesung>

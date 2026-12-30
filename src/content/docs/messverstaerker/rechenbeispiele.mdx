@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Messverstärker und Schnittstellen
-description: "Rechenbeispiele: Differenz- und Gleichtaktspannung · Fehler durch die Gleichtaktunterdrückung · Instrumentenverstärker für eine Wägezelle · Shunt und Strommessverstärker · Offsetfehler bei kleinem Shunt · Messwert aus der Stromschleife · Spannungsbilanz einer Stromschleife · Differenzverstärker aus 1-%-Widerständen · Strom in beide Richtungen messen."
+description: "Rechenbeispiele: Differenz- und Gleichtaktspannung · Fehler durch die Gleichtaktunterdrückung · Instrumentenverstärker für eine Wägezelle · Shunt und Strommessverstärker · Offsetfehler bei kleinem Shunt · Messwert aus der Stromschleife · Spannungsbilanz einer Stromschleife · Differenzverstärker aus 1-%-Widerständen · Strom in beide Richtungen messen · Isolierter Strommesspfad."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -178,5 +178,26 @@ Ein Strommessverstärker ($V = 50$, Referenzeingang auf 1,65 V) soll ±16 A mess
 1. Nutzbar sind ±1,5 V: $1{,}5\,\mathrm{V}/16\,\mathrm{A} = 93{,}8\,\mathrm{mV/A}$ → $R_\mathrm{S} \leq 93{,}8\,\mathrm{mV/A}/50 = 1{,}88\,\mathrm{m\Omega}$
 2. $50 \cdot 1{,}5\,\mathrm{m\Omega} = 75\,\mathrm{mV/A}$ → $\pm 20\,\mathrm{A}$ · $P = (16\,\mathrm{A})^2 \cdot 1{,}5\,\mathrm{m\Omega} = 0{,}38\,\mathrm{W}$
 3. $(3{,}3\,\mathrm{V}/4096)/75\,\mathrm{mV/A} = 10{,}7\,\mathrm{mA}$
+
+</Loesung>
+
+## Isolierter Strommesspfad
+
+<Stufe wert="vertiefung" />
+
+Ein Strom mit ±80 A Scheitelwert (Sinus) wird mit einem Shunt von 1,5 mΩ und einem Trennverstärker gemessen: Eingang ±250 mV, Verstärkung 8, Offset höchstens 0,2 mV, CMTI 25 kV/µs. Der Shunt liegt in der Phase eines Umrichters mit 600 V Zwischenkreis, die Transistoren schalten
+in 12 ns.
+
+1. Welche Spannungen liegen am Eingang und am Ausgang?
+2. Welchem Strom entspricht der Offset?
+3. Wie viel Leistung geht im Shunt verloren?
+4. Ist der Trennverstärker für diese Flanken geeignet?
+
+<Loesung>
+
+1. $80\,\mathrm{A} \cdot 1{,}5\,\mathrm{m\Omega} = \pm 120\,\mathrm{mV}$ – der Bereich reicht mit Reserve für Überströme. Ausgang: $\pm 0{,}96\,\mathrm{V}$
+2. $0{,}2\,\mathrm{mV}/1{,}5\,\mathrm{m\Omega} = 0{,}13\,\mathrm{A}$, das sind 0,17 % vom Endwert.
+3. Effektivwert $80\,\mathrm{A}/\sqrt 2 = 56{,}6\,\mathrm{A}$ → $P = (56{,}6\,\mathrm{A})^2 \cdot 1{,}5\,\mathrm{m\Omega} = 4{,}8\,\mathrm{W}$. Der Shunt braucht viel Kupferfläche oder Kühlung.
+4. $600\,\mathrm{V}/12\,\mathrm{ns} = 50\,\mathrm{V/ns} = 50\,\mathrm{kV/\mu s}$ – doppelt so steil wie erlaubt. **Nicht geeignet.** Mit Reserve wählt man einen Typ mit mindestens 100 kV/µs, denn am steilsten Punkt ist die Flanke schneller als im Mittel.
 
 </Loesung>

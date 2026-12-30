@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Messfehler und Messunsicherheit
-description: "Rechenbeispiele: Absoluter und relativer Fehler · Fehlergrenze aus der Genauigkeitsklasse · Welches Messgerät ist besser? · Messreihe auswerten · Gesamtaufgabe im Teststil · Leistung aus Spannung und Strom · Widerstand aus Spannung und Strom · Strom aus einer Knotenregel."
+description: "Rechenbeispiele: Absoluter und relativer Fehler · Fehlergrenze aus der Genauigkeitsklasse · Welches Messgerät ist besser? · Messreihe auswerten · Gesamtaufgabe im Teststil · Leistung aus Spannung und Strom · Widerstand aus Spannung und Strom · Strom aus einer Knotenregel · Querschnitt aus dem Durchmesser."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -170,5 +170,27 @@ $I_4 = I_1 - I_2 - I_3 = 4{,}2 - 1{,}5 - 0{,}9 = 1{,}8\,\mathrm{A}$ · Fehlergre
 
 Bei Summen und Differenzen addieren sich die **absoluten** Fehler: $\Delta I_4 = 3 \cdot 0{,}075\,\mathrm{A} = 0{,}225\,\mathrm{A}$ →
 $I_4 = (1{,}8 \pm 0{,}23)\,\mathrm{A}$, also ±12,5 %. Direkt mit einem vierten Gerät gemessen wären es nur ±0,075 A.
+
+</Loesung>
+
+## Querschnitt aus dem Durchmesser
+
+<Stufe wert="standard" />
+
+Der Durchmesser eines Drahts wird mit $d = (1{,}38 \pm 0{,}01)\,\mathrm{mm}$ gemessen.
+
+1. Berechne den Querschnitt und seine Fehlergrenze.
+2. Gib das Ergebnis richtig gerundet an.
+3. Lohnt es sich, für den Widerstand des Drahts die Länge (2 m ± 2 mm) genauer zu messen?
+
+<Loesung>
+
+1. $A = \dfrac{\pi}{4} d^2 = 1{,}4957\,\mathrm{mm^2}$. Der Durchmesser geht **quadratisch** ein, sein relativer Fehler verdoppelt sich:
+
+   $$
+   \frac{\Delta A}{A} = 2 \cdot \frac{0{,}01}{1{,}38} = 1{,}45\,\% \quad\Rightarrow\quad \Delta A = 0{,}0217\,\mathrm{mm^2}
+   $$
+2. Unsicherheit auf zwei Stellen aufrunden, Ergebnis an dieselbe Stelle anpassen: $A = (1{,}496 \pm 0{,}022)\,\mathrm{mm^2}$
+3. Nein. Die Länge trägt nur $2/2000 = 0{,}1\,\%$ bei, der Durchmesser 1,45 %. Verbessern muss man immer den **größten** Beitrag.
 
 </Loesung>

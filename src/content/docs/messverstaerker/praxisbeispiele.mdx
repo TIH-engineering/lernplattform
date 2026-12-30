@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Messverstärker und Schnittstellen
-description: "Praxisbeispiele: Küchenwaage mit Mikrocontroller · Akkustrom in beide Richtungen · Low-Side-Messung mit Überraschung · Phasenstrom im Wechselrichter · Drucksensor in der Anlage · Brummen durch Masseschleife · Fehlersuche: Der Strom scheint nie über 12 A zu steigen."
+description: "Praxisbeispiele: Küchenwaage mit Mikrocontroller · Akkustrom in beide Richtungen · Low-Side-Messung mit Überraschung · Phasenstrom im Wechselrichter · Drucksensor in der Anlage · Brummen durch Masseschleife · Fehlersuche: Der Strom scheint nie über 12 A zu steigen · Der E-Scooter verliert Ladung im Stehen."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -140,5 +140,25 @@ A/D-Umsetzer ist mit 3,3 V Referenz noch nicht am Anschlag.
 1. Der **Verstärker** ist am Anschlag: $3{,}1\,\mathrm{V}/(50 \cdot 5\,\mathrm{m\Omega}) = 12{,}4\,\mathrm{A}$. Der Umsetzer sieht 3,1 V – einen scheinbar gültigen Wert.
 2. Der Wert **sieht plausibel aus**. Das Programm merkt nicht, dass der Strom doppelt so hoch ist, und schaltet nicht ab.
 3. Kleinerer Shunt (2 mΩ → 31 A) oder kleinere Verstärkung; im Programm ab etwa 3,0 V „Messbereich überschritten“ melden; die Abschaltung einem eigenen Komparator überlassen.
+
+</Loesung>
+
+## Der E-Scooter verliert Ladung im Stehen
+
+<Stufe wert="standard" />
+
+Die Akkuanzeige eines E-Scooters (10 Ah) zählt die Ladung über einen Shunt mit 0,8 mΩ. Der Strommessverstärker hat 20 µV Offset.
+
+1. Welchen Strom täuscht der Offset vor?
+2. Wie viel Ladung fehlt in der Anzeige nach einem Tag Stillstand?
+3. Was käme mit einem Standard-OPV mit 2 mV Offset heraus?
+4. Nenne zwei Maßnahmen im Programm.
+
+<Loesung>
+
+1. $20\,\mathrm{\mu V}/0{,}8\,\mathrm{m\Omega} = 25\,\mathrm{mA}$
+2. $25\,\mathrm{mA} \cdot 24\,\mathrm{h} = 0{,}6\,\mathrm{Ah}$ → **6 % pro Tag**, obwohl nichts entnommen wurde (oder, bei umgekehrtem Vorzeichen, geschenkt).
+3. 2,5 A Scheinstrom – nach vier Stunden wäre der volle Akku laut Anzeige leer. Unbrauchbar.
+4. Den Offset messen, wenn der Motortreiber sicher aus ist, und abziehen · den Zähler bei voll geladenem Akku auf 100 % setzen · Ströme unter einer kleinen Schwelle im Stillstand nicht mitzählen und stattdessen den bekannten Ruhestrom einrechnen.
 
 </Loesung>

@@ -1,6 +1,6 @@
 ---
 title: Theorie – A/D- und D/A-Umsetzer
-description: D/A-Umsetzer mit gewichteten Widerständen und R-2R-Netzwerk, PWM als D/A-Umsetzer, Einschwingzeit; A/D-Verfahren Flash, SAR, Dual-Slope und Sigma-Delta im Vergleich; Offset, Verstärkungsfehler, DNL, INL und fehlende Codes; SNR, SINAD und ENOB; Überabtastung, Abtast-Halte-Glied, Ansteuerung des Eingangs und Taktjitter.
+description: D/A-Umsetzer mit gewichteten Widerständen und R-2R-Netzwerk, Widerstandskette, PWM als D/A-Umsetzer, Einschwingzeit; A/D-Verfahren Flash, SAR, Dual-Slope und Sigma-Delta im Vergleich; Offset, Verstärkungsfehler, DNL, INL und fehlende Codes; SNR, SINAD und ENOB; Überabtastung, Abtast-Halte-Glied, Ansteuerung des Eingangs und Taktjitter.
 ---
 
 import Abbildung from '../../../components/Abbildung.astro';
@@ -35,6 +35,10 @@ Bit auf den Summierpunkt des OPV oder nach Masse geschaltet werden. Weil die Sch
 0 V Potential umschalten (virtuelle Masse und Masse), ändert sich der Strom in den Widerständen nicht – das macht den
 Umsetzer schnell und genau.
 
+### Widerstandskette
+
+Die einfachste Bauart: $2^n$ gleiche Widerstände in Reihe, für jeden Code greift ein Schalter die passende Spannung ab. Sie ist **immer monoton**, weil die nächste Anzapfung nie tiefer liegen kann. Für 12 Bit bräuchte man aber 4096 Widerstände – üblich ist sie bis etwa 10 Bit.
+
 ### PWM als D/A-Umsetzer
 
 Mikrocontroller haben oft keinen DAC, aber PWM-Ausgänge. Ein PWM-Signal mit Tastgrad $D$ hat den **Mittelwert**
@@ -53,6 +57,14 @@ $U = D \cdot U_\mathrm{H}$. Ein Tiefpass glättet es zu einer Gleichspannung.
   gleichzeitig – kurz erscheint ein falscher Wert.
 - **Monotonie:** Ein größerer Code muss immer eine größere Spannung liefern – wichtig, wenn der DAC in einer Regelschleife
   sitzt.
+
+<Kasten typ="merke" titel="Auflösung ist nicht Genauigkeit">
+
+Viele einfache D/A-Umsetzer verwenden ihre **Versorgung als Referenz**. Ist sie 2 % zu klein, sind alle Ausgangswerte 2 % zu klein – bei 12 Bit bis zu 80 Schritte, egal wie fein die Auflösung ist. Für genaue Spannungen braucht es eine eigene Referenz.
+
+</Kasten>
+
+Zum Einschwingen eines RC-Filters auf ½ LSB bei 12 Bit braucht man übrigens rund **9 Zeitkonstanten**, nicht nur fünf.
 
 ## 2 · A/D-Verfahren im Vergleich
 
@@ -80,6 +92,15 @@ Wie beim Zahlenraten mit „höher/tiefer“: Der Umsetzer setzt zuerst das höc
 
 Nach genau $n$ Schritten steht das Ergebnis fest. Während der Wandlung darf sich $U_\mathrm{e}$ nicht ändern – davor sitzt eine **Abtast-Halte-Schaltung**
 (*Sample & Hold*), die den Wert in einem Kondensator „einfriert“.
+
+**Wie lange dauert eine Umsetzung?** Zuerst wird abgetastet, dann verglichen. Beides wird in Takten des Umsetzers angegeben:
+
+$$
+t_\mathrm{U} = \frac{n_\mathrm{Abtasten} + n_\mathrm{Vergleichen}}{f_\mathrm{ADC}}
+$$
+
+Misst **ein** Umsetzer mehrere Kanäle nacheinander (Multiplexer), teilt sich die Rate auf die Kanäle auf, und zwischen dem ersten und dem letzten Kanal vergeht Zeit. Für die [Leistungsmessung](/leistungsmessung/theorie/) ist das ein Phasenfehler. Mikrocontroller für Motorregelungen haben
+deshalb zwei oder mehr Umsetzer, die gleichzeitig starten.
 
 ### Dual-Slope-Umsetzer (Zweirampenverfahren)
 
@@ -111,6 +132,16 @@ und senkt dabei die Datenrate (Dezimation).
 - Nachteil: Das Digitalfilter braucht Zeit (**Latenz**) – nach einem Kanalwechsel dauert es mehrere Ausgabewerte, bis der
   Messwert stimmt. Für schnelle Regelungen mit vielen Kanälen ist ein SAR-Umsetzer oft besser.
 
+**Genau oder schnell?** Die **Überabtastrate** (OSR) sagt, wie viele Bits zu einem Ergebnis werden. Beispiel für einen Modulator 2. Ordnung mit 10 MHz und einem üblichen Filter 3. Ordnung (Sinc³):
+
+| | OSR 32 | OSR 128 |
+| --- | --- | --- |
+| Ergebnisse pro Sekunde | 312 500 | 78 125 |
+| Einschwingzeit (3 Ergebnisse) | 9,6 µs | 38,4 µs |
+| Signal-Rausch-Abstand, theoretisch | 70 dB ≙ 11 Bit | 100 dB ≙ 16 Bit |
+
+In Umrichtern wertet man denselben Bitstrom gleich **zweimal** aus: mit großer OSR genau für die Regelung, mit kleiner OSR schnell für den Kurzschlussschutz.
+
 ## 3 · Statische Fehler
 
 Ein realer Umsetzer weicht von der idealen Treppenkennlinie ab:
@@ -131,6 +162,15 @@ also nur etwa so genau wie ein idealer 10-Bit-Umsetzer.
 Oft unterschätzt wird die **Referenzspannung**: Eine Referenz mit 0,5 % Toleranz oder die ungenaue Versorgungsspannung als
 Referenz verursacht Verstärkungsfehler von vielen LSB. Ihre Temperaturdrift (ppm/K) begrenzt die Genauigkeit über den
 Temperaturbereich.
+
+### Kennlinie auswerten
+
+1. **Offset:** Spannung beim Code 0.
+2. **Mittlere Stufe:** (letzter Wert − erster Wert) durch Zahl der Stufen. Ihre Abweichung vom Sollwert ist der **Verstärkungsfehler**.
+3. **DNL** je Stufe: $\dfrac{\text{Stufe}}{\text{mittlere Stufe}} - 1$, in LSB. Bleibt sie über −1, ist der Umsetzer **monoton**.
+4. **INL** je Code: Abweichung von der Geraden durch die Endpunkte, geteilt durch die mittlere Stufe.
+
+Statt der Endpunktgeraden wird oft die **bestpassende** Gerade verwendet; dann kommen kleinere INL-Werte heraus. Die Methode gehört deshalb immer dazugeschrieben.
 
 ## 4 · Dynamische Kennwerte
 

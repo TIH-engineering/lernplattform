@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Grundlagen der Messtechnik
-description: "Rechenbeispiele: Empfindlichkeit eines Temperatursensors · Linearer Drucksensor · Nichtlineare Empfindlichkeit · NTC-Kennlinie linearisieren · Systematischen Fehler berichtigen · Kraftsensor linearisieren · Messbereich und Anzeigebereich."
+description: "Rechenbeispiele: Empfindlichkeit eines Temperatursensors · Linearer Drucksensor · Nichtlineare Empfindlichkeit · NTC-Kennlinie linearisieren · Systematischen Fehler berichtigen · Kraftsensor linearisieren · Messbereich und Anzeigebereich · Sensor mit lebendem Nullpunkt · Welcher Temperatursensor ist genauer?."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -156,5 +156,45 @@ bei 18 … 28 °C.
    Temperaturbereich.
 2. In einen **kleineren Bereich** umschalten (z. B. 2 V). Dort ist die Anzeige genauer, weil mehr Stellen nach dem Komma angezeigt werden
    und der Messwert im spezifizierten Bereich liegt.
+
+</Loesung>
+
+## Sensor mit lebendem Nullpunkt
+
+<Stufe wert="standard" />
+
+Ein Drucksensor misst 0 bis 6 bar und gibt dabei 0,5 bis 4,5 V aus. Genauigkeit: ±1 % vom Endwert.
+
+1. Wie groß sind Messspanne, Ausgangsspanne und Empfindlichkeit?
+2. Am Ausgang liegen 2,9 V. Wie groß ist der Druck?
+3. Wie viele Prozent **vom Messwert** kann die Anzeige bei diesem Druck und bei 0,5 bar falsch sein?
+4. Der Umsetzer misst 0,08 V. Was soll das Programm anzeigen?
+
+<Loesung>
+
+1. Messspanne 6 bar, Ausgangsspanne $4{,}5 - 0{,}5 = 4{,}0\,\mathrm{V}$, Empfindlichkeit $4{,}0\,\mathrm{V}/6\,\mathrm{bar} = 0{,}667\,\mathrm{V/bar}$
+2. $p = \dfrac{2{,}9\,\mathrm{V} - 0{,}5\,\mathrm{V}}{0{,}667\,\mathrm{V/bar}} = 3{,}6\,\mathrm{bar}$
+3. Fehlergrenze überall $0{,}01 \cdot 6\,\mathrm{bar} = 0{,}06\,\mathrm{bar}$. Bei 3,6 bar sind das **1,7 %**, bei 0,5 bar schon **12 %**.
+4. Eine **Störungsmeldung**, zum Beispiel „Leitung prüfen“. Weniger als 0,5 V kann der gesunde Sensor (bis auf seine Toleranz) nicht liefern. Rechnet man stur weiter, erscheint ein unsinniger Druck von −0,63 bar.
+
+</Loesung>
+
+## Welcher Temperatursensor ist genauer?
+
+<Stufe wert="standard" />
+
+Sensor A: Messbereich 0 bis 200 °C, ±0,5 % vom Endwert. Sensor B: ±(1 % vom Messwert + 0,2 °C).
+
+1. Vergleiche die Fehlergrenzen bei 40 °C und bei 150 °C.
+2. Bei welcher Temperatur sind beide gleich gut?
+
+<Loesung>
+
+1. A: überall $0{,}005 \cdot 200\,\mathrm{°C} = \pm 1{,}0\,\mathrm{°C}$
+
+   B: bei 40 °C $0{,}4 + 0{,}2 = \pm 0{,}6\,\mathrm{°C}$ → **B ist besser** · bei 150 °C $1{,}5 + 0{,}2 = \pm 1{,}7\,\mathrm{°C}$ → **A ist besser**
+2. $0{,}01 \cdot \vartheta + 0{,}2\,\mathrm{°C} = 1{,}0\,\mathrm{°C}$ → $\vartheta = 80\,\mathrm{°C}$
+
+Die kleinere Prozentzahl allein sagt nichts. Entscheidend ist, wovon sie gerechnet wird und wo man misst.
 
 </Loesung>

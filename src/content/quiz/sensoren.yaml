@@ -178,3 +178,22 @@ fragen:
       - text: 'Sie schützen vor Verpolung.'
       - text: 'Sie versorgen den Mikrocontroller.'
     erklaerung: 'Die Ausgänge sind Open-Drain: Low wird aktiv gezogen, High stellt nur der Pull-up her.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Eine Fotodiode liefert 60 nA/lx. Der Messwiderstand hat 47 kΩ. Welche Spannung entsteht bei 500 lx?'
+    loesung: 1.41
+    einheit: 'V'
+    toleranz: 2
+    erklaerung: '$I_\mathrm{P} = 60\,\mathrm{nA/lx} \cdot 500\,\mathrm{lx} = 30\,\mathrm{\mu A}$, $U_\mathrm{M} = 30\,\mathrm{\mu A} \cdot 47\,\mathrm{k\Omega} = 1{,}41\,\mathrm{V}$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Wie wertet man ein Thermoelement genau aus, wenn die Klemmen nicht 0 °C haben?'
+    optionen:
+      - text: 'Die Spannung zur Klemmentemperatur aus der Tabelle zur Messspannung addieren, dann die Temperatur ablesen.'
+        richtig: true
+      - text: 'Die Temperatur zur Messspannung ablesen und die Klemmentemperatur addieren.'
+      - text: 'Die Klemmentemperatur von der abgelesenen Temperatur abziehen.'
+      - text: 'Die Messspannung direkt ablesen, die Klemmentemperatur spielt keine Rolle.'
+    erklaerung: 'Die Kennlinie ist gekrümmt, deshalb darf man nur Spannungen addieren. Das Addieren von Temperaturen ist nur eine Näherung.'

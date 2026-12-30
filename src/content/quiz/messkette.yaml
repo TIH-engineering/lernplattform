@@ -100,3 +100,14 @@ fragen:
       - text: 'nur bei 100 °C'
       - text: 'gar nicht, es ist ja kalibriert'
     erklaerung: 'An den Kalibrierpunkten stimmt die Anzeige immer. Linearitätsfehler zeigen sich nur dazwischen.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Eine Pt100-Messkette wurde bei 0 °C und 80 °C kalibriert und rechnet linear. Bei 160 °C zeigt sie fast 2 K zu wenig. Was hilft?'
+    optionen:
+      - text: 'die gekrümmte Kennlinie im Programm berücksichtigen'
+        richtig: true
+      - text: 'ein Umsetzer mit mehr Bit'
+      - text: 'ein stärkerer Tiefpass'
+      - text: 'ein größerer Messstrom'
+    erklaerung: 'Der Fehler kommt von der Kennlinie, nicht von der Auflösung oder vom Rauschen. Ein größerer Messstrom würde den Sensor nur zusätzlich erwärmen.'

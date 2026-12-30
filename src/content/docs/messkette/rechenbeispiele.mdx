@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Messkette
-description: "Rechenbeispiele: Skalierung einer Strommessung · Fehlerbudget aufstellen · Welches Filter passt? · Schutzschwelle mit Toleranzen."
+description: "Rechenbeispiele: Skalierung einer Strommessung · Fehlerbudget aufstellen · Welches Filter passt? · Schutzschwelle mit Toleranzen · Kalibriert und trotzdem falsch."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -75,5 +75,35 @@ Eine Strommessung liefert 0,1 V/A (±1,5 %). Der Schutzkomparator hat eine Schwe
 1. $U_\mathrm{min} = 2{,}40\,\mathrm{V} \cdot 0{,}98 \cdot 0{,}99 - 5\,\mathrm{mV} = 2{,}32\,\mathrm{V}$ · $U_\mathrm{max} = 2{,}40\,\mathrm{V} \cdot 1{,}02 \cdot 1{,}01 + 5\,\mathrm{mV} = 2{,}48\,\mathrm{V}$
 2. $I_\mathrm{min} = 2{,}32\,\mathrm{V}/(0{,}1015\,\mathrm{V/A}) = 22{,}9\,\mathrm{A}$ · $I_\mathrm{max} = 2{,}48\,\mathrm{V}/(0{,}0985\,\mathrm{V/A}) = 25{,}2\,\mathrm{A}$
 3. Ja: immer über 20 A (keine Fehlauslösung) und die Schwelle immer unter 2,9 V (der Verstärker kommt sicher so weit).
+
+</Loesung>
+
+## Kalibriert und trotzdem falsch
+
+<Stufe wert="vertiefung" />
+
+Eine Messkette mit Pt100 wird bei 0 °C und 80 °C kalibriert und rechnet dazwischen linear. Verwendet wird sie bis 160 °C. Für $\vartheta \geq 0\,\mathrm{°C}$ gilt $R = 100\,\Omega \cdot (1 + 3{,}9083 \cdot 10^{-3} \cdot \vartheta - 5{,}775 \cdot 10^{-7} \cdot \vartheta^2)$ mit $\vartheta$ in °C.
+
+1. Welchen Widerstand hat der Sensor bei 40, 80, 120 und 160 °C?
+2. Was zeigt das Gerät jeweils an?
+3. Die Forderung ist ±1 °C. Hilft ein genauerer Umsetzer?
+4. Bei einer Messung ergeben sich 150,0 Ω. Rechne die Temperatur exakt aus.
+
+<Loesung>
+
+1. und 2. Steigung aus der Kalibrierung: $(130{,}90 - 100)\,\Omega/80\,\mathrm{K} = 0{,}3862\,\Omega/\mathrm{K}$
+
+| wahre Temperatur | 0 °C | 40 °C | 80 °C | 120 °C | 160 °C |
+| --- | --- | --- | --- | --- | --- |
+| Widerstand in Ω | 100,00 | 115,54 | 130,90 | 146,07 | 161,05 |
+| Anzeige in °C | 0,0 | 40,2 | 80,0 | 119,3 | 158,1 |
+| Fehler | 0 | +0,2 K | 0 | −0,7 K | **−1,9 K** |
+
+3. Nein. Der Fehler kommt von der **gekrümmten Kennlinie**. Man rechnet im Programm mit der quadratischen Formel oder kalibriert bis zum Ende des Bereichs.
+4. Die quadratische Gleichung $-5{,}775 \cdot 10^{-7} \cdot \vartheta^2 + 3{,}9083 \cdot 10^{-3} \cdot \vartheta - 0{,}5 = 0$ hat die passende Lösung
+
+   $$
+   \vartheta = \frac{-3{,}9083 \cdot 10^{-3} + \sqrt{(3{,}9083 \cdot 10^{-3})^2 - 4 \cdot 5{,}775 \cdot 10^{-7} \cdot 0{,}5}}{-2 \cdot 5{,}775 \cdot 10^{-7}} = 130{,}4\,\mathrm{°C}
+   $$
 
 </Loesung>

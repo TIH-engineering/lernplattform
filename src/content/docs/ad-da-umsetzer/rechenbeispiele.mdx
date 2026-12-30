@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – A/D- und D/A-Umsetzer
-description: "Rechenbeispiele: Ausgangsspannung eines D/A-Umsetzers · Flash-Umsetzer · PWM als D/A-Umsetzer · Dual-Slope-Wandlung · SNR und effektive Bitzahl · Auflösung durch Überabtastung · Jitter begrenzt die Auflösung · Zweipunkt-Kalibrierung · Sukzessive Approximation Schritt für Schritt · Reicht die Abtastzeit?."
+description: "Rechenbeispiele: Ausgangsspannung eines D/A-Umsetzers · Flash-Umsetzer · PWM als D/A-Umsetzer · Dual-Slope-Wandlung · SNR und effektive Bitzahl · Auflösung durch Überabtastung · Jitter begrenzt die Auflösung · Zweipunkt-Kalibrierung · Sukzessive Approximation Schritt für Schritt · Reicht die Abtastzeit? · Sechs Kanäle, ein Umsetzer · Kennlinie eines D/A-Umsetzers auswerten · Ein Bitstrom, zwei Aufgaben."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -183,5 +183,69 @@ Ein 12-Bit-Umsetzer (Abtastkondensator 12 pF, Schalterwiderstand 1,2 kΩ) misst 
 1. $R_\mathrm{Q} = 22\,\mathrm{k\Omega} \parallel 10\,\mathrm{k\Omega} = 6{,}88\,\mathrm{k\Omega}$
 2. $t_\mathrm{S} \geq 13 \cdot 0{,}693 \cdot 8{,}08\,\mathrm{k\Omega} \cdot 12\,\mathrm{pF} = 0{,}87\,\mathrm{\mu s}$ → **1,13 µs**
 3. $C_\mathrm{F} \geq 8191 \cdot 12\,\mathrm{pF} = 98\,\mathrm{nF}$ → 100 nF; $f_\mathrm{g} = 1/(2\pi \cdot 6{,}88\,\mathrm{k\Omega} \cdot 100\,\mathrm{nF}) \approx 230\,\mathrm{Hz}$ – nur für langsame Signale.
+
+</Loesung>
+
+## Sechs Kanäle, ein Umsetzer
+
+<Stufe wert="standard" />
+
+Ein SAR-Umsetzer mit 20 MHz Takt braucht 28 Takte zum Abtasten und 12 zum Vergleichen. Er misst sechs Kanäle nacheinander.
+
+1. Wie lange dauert eine Umsetzung, wie oft pro Sekunde kommt jeder Kanal dran?
+2. Wie groß ist der Zeitversatz zwischen dem ersten und dem letzten Kanal?
+3. Welchem Phasenfehler entspricht er bei 50 Hz und bei 5 kHz?
+
+<Loesung>
+
+1. $t_\mathrm{U} = 40/20\,\mathrm{MHz} = 2\,\mathrm{\mu s}$ → ein Durchlauf dauert 12 µs → **83 300** Werte pro Sekunde und Kanal
+2. $5 \cdot 2\,\mathrm{\mu s} = 10\,\mathrm{\mu s}$
+3. $\Delta\varphi = 360° \cdot f \cdot \Delta t$ → 0,18° bei 50 Hz (egal), **18°** bei 5 kHz (für eine Leistungsmessung unbrauchbar)
+
+Abhilfe: zusammengehörige Signale auf benachbarte Kanäle legen oder zwei Umsetzer gleichzeitig starten.
+
+</Loesung>
+
+## Kennlinie eines D/A-Umsetzers auswerten
+
+<Stufe wert="vertiefung" />
+
+Ein 3-Bit-D/A-Umsetzer soll Stufen von 100 mV liefern. Gemessen wurde:
+
+| Code | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spannung in mV | 20 | 110 | 230 | 300 | 440 | 520 | 610 | 740 |
+
+Bestimme Offset, Verstärkungsfehler, größte DNL und größte INL (Endpunktgerade). Ist der Umsetzer monoton?
+
+<Loesung>
+
+- **Offset:** 20 mV (0,2 LSB)
+- **Mittlere Stufe:** $(740 - 20)/7 = 102{,}9\,\mathrm{mV}$ → Verstärkungsfehler **+2,9 %**
+- **Stufen** in mV: 90, 120, 70, 140, 80, 90, 130. DNL = Stufe/102,9 − 1:
+
+  kleinste Stufe 70 mV → **−0,32 LSB** · größte Stufe 140 mV → **+0,36 LSB**
+- **INL:** Gerade $20 + 102{,}9 \cdot \text{Code}$. Größte Abweichung bei Code 3: Die Gerade verlangt 328,6 mV, gemessen sind 300 mV → $-28{,}6/102{,}9 =$ **−0,28 LSB**
+- Alle Stufen sind positiv (DNL über −1 LSB) → **monoton**.
+
+Offset und Verstärkungsfehler kann das Programm herausrechnen, DNL und INL nicht.
+
+</Loesung>
+
+## Ein Bitstrom, zwei Aufgaben
+
+<Stufe wert="vertiefung" />
+
+Ein isolierter Sigma-Delta-Modulator liefert 10 Mbit/s. Ein Sinc³-Filter braucht drei Ergebnisse zum Einschwingen. Die Regelung will möglichst genaue Werte, mindestens 50 000 pro Sekunde. Der Kurzschlussschutz muss einen Stromsprung innerhalb von 15 µs erkennen.
+
+1. Welche Überabtastrate (Zweierpotenz) ist für die Regelung höchstens erlaubt?
+2. Welche für den Schutz?
+3. Warum ist es besser, zwei Filter zu verwenden als einen Kompromiss?
+
+<Loesung>
+
+1. $\mathrm{OSR} \leq 10\,\mathrm{MHz}/50\,\mathrm{kHz} = 200$ → **128**: 78 125 Werte pro Sekunde
+2. $3 \cdot \mathrm{OSR}/10\,\mathrm{MHz} \leq 15\,\mathrm{\mu s}$ → $\mathrm{OSR} \leq 50$ → **32**: eingeschwungen nach 9,6 µs. Für Komparator und Treiber bleiben 5,4 µs.
+3. Mit OSR 128 wäre der Schutz zu langsam (38 µs), mit OSR 32 die Regelung zu ungenau. Der Bitstrom lässt sich beliebig oft auswerten – ein zweites Filter kostet nur Rechenleistung.
 
 </Loesung>

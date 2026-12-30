@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Sensoren
-description: "Praxisbeispiele: Den passenden Temperatursensor wählen · Warum knallt es beim Einschalten nicht? · Varistor im Netzfilter · Messkette einer Küchenwaage · Fahrradtacho mit Hall-Sensor · Pt100 mit langen Zuleitungen · Vom NTC zum Messwert im Mikrocontroller · Vier Aufgaben, vier Sensormodule · Fehlersuche: 85 °C im Kühlraum · Fehlersuche: Der Abstandssensor sieht Gespenster."
+description: "Praxisbeispiele: Den passenden Temperatursensor wählen · Warum knallt es beim Einschalten nicht? · Varistor im Netzfilter · Messkette einer Küchenwaage · Fahrradtacho mit Hall-Sensor · Pt100 mit langen Zuleitungen · Vom NTC zum Messwert im Mikrocontroller · Vier Aufgaben, vier Sensormodule · Fehlersuche: 85 °C im Kühlraum · Fehlersuche: Der Abstandssensor sieht Gespenster · Fehlersuche: Der Ofen zeigt 30 Grad zu wenig."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -226,5 +226,24 @@ Finde jeweils die Ursache und eine Abhilfe.
    60 ms warten und den Median aus fünf Messungen verwenden.
 2. Weiche Stoffe **verschlucken** den Schall. Abhilfe: zusätzlich ein optischer Sensor oder ein Tastschalter an der Stoßstange.
 3. Das Echo-Signal hat **5 V**. Der Eingang verträgt nur 3,3 V. Abhilfe: Spannungsteiler (2,2 kΩ/3,3 kΩ → 3,0 V) oder Pegelwandler.
+
+</Loesung>
+
+## Fehlersuche: Der Ofen zeigt 30 Grad zu wenig
+
+<Stufe wert="vertiefung" />
+
+Ein Keramikofen wird mit einem Thermoelement Typ K geregelt. Nach einem Umbau wurde das Kabel mit gewöhnlichem **Kupferkabel** verlängert. Ein Referenzgerät misst 500 °C, die Anzeige zeigt nur 471 °C. Am Anschlusskopf des Fühlers ist es
+55 °C warm, am Messgerät 25 °C.
+
+1. Welche Spannung kommt am Messgerät an, und was macht das Gerät daraus? (Typ K: 55 °C ≙ 2,230 mV)
+2. Erkläre den Fehler in einem Satz.
+3. Wie repariert man das? Warum ist der Fehler am Morgen beim kalten Ofen nicht aufgefallen?
+
+<Loesung>
+
+1. Die Vergleichsstelle sitzt jetzt dort, wo das Kupfer beginnt: $20{,}644 - 2{,}230 = 18{,}414\,\mathrm{mV}$. Das Gerät addiert die Spannung für seine eigenen 25 °C: $18{,}414 + 1{,}000 = 19{,}414\,\mathrm{mV}$ → **471 °C**.
+2. Der Temperaturunterschied zwischen Anschlusskopf und Messgerät ($55 - 25 = 30\,\mathrm{K}$) geht verloren, weil Kupfer auf Kupfer keine Thermospannung erzeugt.
+3. Mit der passenden **Ausgleichsleitung für Typ K** verlängern (auf die Polung achten). Am Morgen waren Kopf und Messgerät gleich warm – dann ist der Fehler null.
 
 </Loesung>

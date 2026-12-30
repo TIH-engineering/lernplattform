@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Operationsverstärker
-description: "Praxisbeispiele: Mikrofonverstärker an 5 V · Lichtsensor mit Fotodiode · Taster entprellen mit Schmitt-Trigger · Datenblatt lesen: LM358 · Fehlersuche: Das Signal ist oben abgeschnitten · Fehlersuche: Der Ausgang bleibt auf null · Fehlersuche: Der Ausgang klingelt."
+description: "Praxisbeispiele: Mikrofonverstärker an 5 V · Lichtsensor mit Fotodiode · Taster entprellen mit Schmitt-Trigger · Datenblatt lesen: LM358 · Fehlersuche: Das Signal ist oben abgeschnitten · Fehlersuche: Der Ausgang bleibt auf null · Fehlersuche: Der Ausgang klingelt · Die pH-Sonde braucht einen besonderen Verstärker."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -138,5 +138,23 @@ Ein Spannungsfolger treibt ein 10 m langes geschirmtes Kabel (rund 1 nF) zu eine
 1. Das Kabel ist eine **kapazitive Last**. Sie dreht zusammen mit dem Ausgangswiderstand des OPV die Phase in der Gegenkopplung weiter – die Schaltung kommt nahe an die Schwinggrenze. Der Spannungsfolger ist besonders empfindlich,
    weil hier die gesamte Ausgangsspannung zurückgeführt wird.
 2. Ein Widerstand von 47 … 100 Ω **in Reihe zum Ausgang**, nach dem Abgriff der Gegenkopplung. Er trennt den Kondensator vom OPV.
+
+</Loesung>
+
+## Die pH-Sonde braucht einen besonderen Verstärker
+
+<Stufe wert="standard" />
+
+Eine pH-Sonde für ein Aquarium liefert 59 mV pro pH-Stufe und hat einen Innenwiderstand von 150 MΩ. Zur Wahl stehen ein bipolarer OPV mit 10 nA und ein CMOS-OPV mit 2 pA Eingangsruhestrom.
+
+1. Wie groß ist der Fehler durch den Ruhestrom bei beiden?
+2. Wie viele pH-Stufen sind das?
+3. Kann man statt des OPV direkt ein Multimeter mit 10 MΩ Eingangswiderstand verwenden?
+
+<Loesung>
+
+1. Bipolar: $10\,\mathrm{nA} \cdot 150\,\mathrm{M\Omega} = 1{,}5\,\mathrm{V}$ · CMOS: $2\,\mathrm{pA} \cdot 150\,\mathrm{M\Omega} = 0{,}3\,\mathrm{mV}$
+2. Bipolar: über 25 Stufen – die Messung ist sinnlos, die Skala hat nur 14. CMOS: 0,005 Stufen, bedeutungslos.
+3. Nein. Sonde und Multimeter bilden einen Spannungsteiler: Angezeigt werden nur $10/(150 + 10) = 6\,\%$ der Spannung. Es braucht einen Spannungsfolger mit CMOS- oder JFET-Eingang und sehr sauberer, trockener Leiterplatte.
 
 </Loesung>

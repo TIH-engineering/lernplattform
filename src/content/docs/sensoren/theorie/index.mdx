@@ -1,6 +1,6 @@
 ---
 title: Theorie – Sensoren
-description: "Sensorbegriff, aktive und passive Sensoren, Wirkprinzipien, temperaturabhängige Metallwiderstände, Kaltleiter PTC, Heißleiter NTC mit B-Gleichung, Varistor VDR, Fotowiderstand LDR, magnetfeldabhängige Widerstände, Widerstandsthermometer Pt100 mit Zwei-, Drei- und Vierleiterschaltung, Thermoelement mit Seebeck- und Peltier-Effekt, Piezo-Aufnehmer, Dehnungsmessstreifen mit k-Faktor, Hall-Effekt und Hall-Sensoren, Sensorauswahl."
+description: "Sensorbegriff, aktive und passive Sensoren, Wirkprinzipien, temperaturabhängige Metallwiderstände, Kaltleiter PTC, Heißleiter NTC mit B-Gleichung, Varistor VDR, Fotowiderstand LDR, magnetfeldabhängige Widerstände, Widerstandsthermometer Pt100 mit Zwei-, Drei- und Vierleiterschaltung, Thermoelement mit Seebeck- und Peltier-Effekt, Piezo-Aufnehmer, Dehnungsmessstreifen mit k-Faktor, Hall-Effekt und Hall-Sensoren, Fotodiode mit Messwiderstand, Sensorauswahl."
 sidebar:
   label: 1 · Sensoren
   order: 1
@@ -12,6 +12,7 @@ import Teiler from '../../../../assets/mtrs/ntc-spannungsteiler.svg';
 import Thermo from '../../../../assets/mtrs/thermoelement.svg';
 import Hall from '../../../../assets/mtrs/hall-effekt.svg';
 import DMS from '../../../../assets/mtrs/dms.svg';
+import BFotodiodeMesswiderstand from '../../../../assets/mtrs/fotodiode-messwiderstand.svg';
 
 ## 1 · Was ist ein Sensor?
 
@@ -66,6 +67,9 @@ dagegen sehr **stark** und nichtlinear auf die Temperatur.
 - **Einsatz:** selbstrückstellende Sicherungen (Überstromschutz), **Motorschutz** (Fühler in der Wicklung), selbstregelnde Heizelemente
   (Spiegelheizung, Heißklebepistole), Übertemperatur-Schalter.
 
+**Selbstrückstellende Sicherung (Polyfuse):** Im Datenblatt stehen zwei Ströme. Bis zum **Haltestrom** löst sie sicher nicht aus, ab dem **Auslösestrom** (etwa doppelt so groß) sicher schon – dazwischen ist beides möglich. Ausgelöst sperrt sie nicht
+ganz: Ein kleiner **Reststrom** hält sie heiß. Erst nach dem Abschalten kühlt sie ab und leitet wieder. Bei warmer Umgebung löst sie früher aus.
+
 ### Heißleiter (NTC)
 
 **NTC** = *Negative Temperature Coefficient*: Der Widerstand **sinkt** mit steigender Temperatur – „heiß leitet er gut“.
@@ -102,6 +106,8 @@ $$
 
 Wählt man $R_1 = R_\mathrm{NTC}$ in der Mitte des Messbereichs, ist der Teiler dort am empfindlichsten und zugleich recht linear.
 **Eigenerwärmung** vermeiden: Der Messstrom heizt den NTC auf und verfälscht die Messung – deshalb hochohmige Typen und kleine Spannungen.
+
+**Wie empfindlich ist ein NTC?** Pro Kelvin ändert er sich um den Bruchteil $-B/T^2$. Mit $B = 3950\,\mathrm{K}$ sind das −4,4 % pro Kelvin bei 25 °C, aber nur noch −3,2 % bei 80 °C. Zum Vergleich: Ein Pt100 ändert sich um 0,39 % pro Kelvin.
 
 ### Varistor (VDR)
 
@@ -173,6 +179,20 @@ $$
 **kalt** und die andere **warm** – **elektrothermische Kälteerzeugung**. Anwendungen: Kühlbox fürs Auto, Kühlung von Laserdioden und Kamerasensoren,
 Thermocycler. Der Wirkungsgrad ist schlecht, dafür gibt es keine bewegten Teile.
 
+### Spannungen addieren, nicht Temperaturen
+
+Die Formel mit festem $k$ ist nur eine Näherung, denn die Kennlinie ist leicht gekrümmt. Genau rechnet man mit der **Normtabelle** (IEC 60584). Sie gilt für eine Vergleichsstelle bei 0 °C. Auszug für Typ K:
+
+| Temperatur | 0 °C | 20 °C | 25 °C | 30 °C | 350 °C | 370 °C | 400 °C | 500 °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spannung | 0 mV | 0,798 mV | 1,000 mV | 1,203 mV | 14,293 mV | 15,133 mV | 16,397 mV | 20,644 mV |
+
+1. Temperatur der Klemmen messen und die zugehörige Spannung aus der Tabelle ablesen.
+2. Diese **Spannung** zur gemessenen Spannung addieren.
+3. Aus der Summe die Temperatur ablesen.
+
+Wer stattdessen am Schluss die Klemmentemperatur zur abgelesenen Temperatur addiert, macht einen kleinen Fehler – je krummer die Kennlinie, desto größer.
+
 ## 5 · Piezo-Aufnehmer
 
 Bestimmte Kristalle (Quarz) und Keramiken (Blei-Zirkonat-Titanat, PZT) erzeugen bei mechanischer **Verformung** an ihren Oberflächen eine elektrische
@@ -234,7 +254,24 @@ Die Hallspannung ist proportional zu **Strom** und **Flussdichte**. In Metallen 
 - **Einsatz:** berührungslose Positions- und Endlagenerkennung, Drehzahlmessung (Raddrehzahl für ABS, Fahrradtacho), Kommutierung bürstenloser Motoren,
   **potentialfreie Strommessung** (Magnetfeld um einen Leiter), Kompass im Smartphone.
 
-## 8 · Den richtigen Sensor wählen
+## 8 · Fotodiode als Lichtsensor
+
+<Abbildung bild={BFotodiodeMesswiderstand} unterschrift="Fotodiode in Sperrrichtung: Der Fotostrom erzeugt am Messwiderstand eine Spannung" />
+
+Eine Fotodiode wird in **Sperrrichtung** betrieben. Im Dunkeln fließt fast nichts (**Dunkelstrom**, einige nA), bei Licht ein **Fotostrom**, der über viele Zehnerpotenzen **proportional** zur Beleuchtungsstärke $E$ ist:
+
+$$
+I_\mathrm{P} = S \cdot E \qquad U_\mathrm{M} = I_\mathrm{P} \cdot R_\mathrm{M}
+$$
+
+Typisch ist $S \approx 75\,\mathrm{nA/lx}$ bei einer größeren Silizium-Fotodiode, also 75 µA im hellen Büro bei 1000 lx.
+
+- **Messwiderstand wählen:** groß für viel Signal, aber $U_\mathrm{M}$ muss kleiner bleiben als die Versorgung. Sonst liegt an der Diode keine Sperrspannung mehr, und die Anzeige bleibt stehen (**Sättigung**).
+- **Schnelligkeit:** $R_\mathrm{M}$ bildet mit der Sperrschichtkapazität einen Tiefpass. Schneller und genauer ist der [Transimpedanzverstärker](/operationsverstaerker/theorie/#transimpedanzverstärker-strom-spannungs-wandler).
+- **Infrarot:** Silizium reagiert am stärksten auf nahes Infrarot (etwa 850 bis 950 nm). Glühlampe und Sonne erzeugen deshalb bei gleicher Helligkeit mehr Strom als eine weiße LED. Zum Messen der Helligkeit gibt es Typen mit Filter, die dem Auge
+  angepasst sind.
+
+## 9 · Den richtigen Sensor wählen
 
 | Anwendung | gut geeignet | Begründung |
 | --- | --- | --- |
@@ -246,3 +283,11 @@ Die Hallspannung ist proportional zu **Strom** und **Flussdichte**. In Metallen 
 | Vibration einer Maschine | **Piezo**-Beschleunigungssensor | dynamisch, hohe Frequenz |
 | Raddrehzahl, Endlage | **Hall**-Sensor | berührungslos, verschleißfrei, schmutzunempfindlich |
 | Netzeingang schützen | **VDR** | begrenzt Überspannungsspitzen |
+
+### Checkliste vor dem Bestellen
+
+1. Welche Größe, welcher **Bereich**, welche **Genauigkeit** (in der Einheit der Messgröße)?
+2. Wie **schnell** ändert sie sich, und wie schnell folgt der eingebaute Sensor (Gehäuse, Schutzrohr)?
+3. Welche **Umgebung**: Temperatur, Feuchte, Staub, Magnetfelder, Störungen durch Umrichter?
+4. Welches **Signal** kommt heraus: Widerstand, Millivolt, 4–20 mA, digital? Wie lang ist die Leitung?
+5. Wie merkt die Anlage, dass der Sensor **defekt** ist?

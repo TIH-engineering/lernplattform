@@ -116,3 +116,33 @@ fragen:
       - text: 'Dort ist der Shunt am kältesten.'
       - text: 'Dort liegt keine Gleichtaktspannung an.'
     erklaerung: 'Direkt nach den Flanken stören Spitzen, und der Strom ist gerade am kleinsten oder größten.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein isolierter Verstärker hat eine CMTI von 50 kV/µs. Was sagt diese Angabe?'
+    optionen:
+      - text: 'Bis zu dieser Steilheit der Potentialsprünge bleibt das Messsignal richtig.'
+        richtig: true
+      - text: 'So hoch darf die Dauerspannung an der Barriere sein.'
+      - text: 'So schnell folgt der Ausgang dem Messsignal.'
+      - text: 'So viel Spannung hält die Barriere eine Minute lang aus.'
+    erklaerung: 'CMTI beschreibt die Störfestigkeit bei schnellen Gleichtaktflanken. Arbeits- und Prüfspannung stehen in eigenen Zeilen.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein Umrichter schaltet 400 V in 20 ns um. Wie steil ist die Flanke im Mittel?'
+    loesung: 20
+    einheit: 'kV/µs'
+    toleranz: 2
+    erklaerung: '$400\,\mathrm{V}/20\,\mathrm{ns} = 20\,\mathrm{V/ns} = 20\,\mathrm{kV/\mu s}$'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Warum ist beim Zählen der Ladung (Coulomb Counting) ein kleiner Offset so wichtig?'
+    optionen:
+      - text: 'Er wird ständig mitsummiert, der Fehler wächst mit der Zeit.'
+        richtig: true
+      - text: 'Er verkleinert die Bandbreite des Verstärkers.'
+      - text: 'Er erwärmt den Shunt.'
+      - text: 'Er wirkt nur bei großen Strömen.'
+    erklaerung: 'Auch im Stillstand zählt der Offset als Scheinstrom weiter. Deshalb Auto-Zero-Verstärker verwenden und den Zähler bei Volladung neu setzen.'

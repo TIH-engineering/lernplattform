@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Komparator und Frequenzmessung
-description: "Rechenbeispiele: Frequenzzähler mit Torzeit · Welche Torzeit ist nötig? · Netzfrequenz über die Periodendauer · Grenzfrequenz der beiden Verfahren · Gesamtfehler mit Quarztoleranz · Hysterese bemessen · Durchflusssensor · Fensterkomparator für 5 V · Tastgrad aus Dreieck und Sollwert · Eingangsstufe auslegen."
+description: "Rechenbeispiele: Frequenzzähler mit Torzeit · Welche Torzeit ist nötig? · Netzfrequenz über die Periodendauer · Grenzfrequenz der beiden Verfahren · Gesamtfehler mit Quarztoleranz · Hysterese bemessen · Durchflusssensor · Fensterkomparator für 5 V · Tastgrad aus Dreieck und Sollwert · Eingangsstufe auslegen · Reziprokzähler · Welcher Vorteiler passt?."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -183,5 +183,41 @@ Ein Signal wird mit 220 nF an einen Teiler aus zweimal 47 kΩ (an 3,3 V) gekoppe
 1. $R = 47\,\mathrm{k\Omega}/2 = 23{,}5\,\mathrm{k\Omega}$ → $f_\mathrm{g} = 30{,}8\,\mathrm{Hz}$ → ab etwa 310 Hz
 2. $R_\mathrm{V} \geq (60\,\mathrm{V} - 3{,}6\,\mathrm{V})/1\,\mathrm{mA} = 56{,}4\,\mathrm{k\Omega}$ → gewählt **68 kΩ**
 3. $P = (56{,}4\,\mathrm{V})^2/68\,\mathrm{k\Omega} \approx 47\,\mathrm{mW}$
+
+</Loesung>
+
+## Reziprokzähler
+
+<Stufe wert="standard" />
+
+Ein Zähler misst mindestens 0,2 s lang und schließt das Tor mit der nächsten Flanke. Sein Referenztakt hat 50 MHz, das Messsignal rund 60 Hz. Er zählt 12 ganze Perioden und 9 996 668 Referenztakte.
+
+1. Wie groß ist die Frequenz?
+2. Vergleiche den ±1-Zählfehler mit dem des einfachen Torzeitverfahrens bei 0,2 s.
+3. Der Quarz hat ±20 ppm. Wie viele Stellen der Anzeige sind sinnvoll?
+
+<Loesung>
+
+1. $f_\mathrm{x} = 12 \cdot \dfrac{50\,\mathrm{MHz}}{9\,996\,668} = 60{,}0200\,\mathrm{Hz}$
+2. Reziprok: $1/9\,996\,668 \approx 10^{-7}$ · Torzeit: $1/12 = 8{,}3\,\%$ – fast eine Million Mal schlechter.
+3. $20 \cdot 10^{-6} \cdot 60\,\mathrm{Hz} = 1{,}2\,\mathrm{mHz}$ → sinnvoll sind 60,020 Hz. Hier begrenzt der **Quarz**, nicht das Zählen.
+
+</Loesung>
+
+## Welcher Vorteiler passt?
+
+<Stufe wert="standard" />
+
+Ein 16-Bit-Timer misst Periodendauern. Sein Takt kann 2 MHz oder 500 kHz betragen.
+
+1. Welche Frequenz ist jeweils die kleinste, die ohne Überlaufzähler messbar ist?
+2. Wie groß ist der ±1-Zählfehler bei 400 Hz?
+3. Ein Drehzahlsensor liefert 10 bis 400 Hz. Welchen Takt wählst du?
+
+<Loesung>
+
+1. Höchstens 65 535 Takte: bei 2 MHz $2\,\mathrm{MHz}/65\,535 = 30{,}5\,\mathrm{Hz}$, bei 500 kHz $7{,}6\,\mathrm{Hz}$
+2. 2 MHz: $N = 5000$ → 0,02 % · 500 kHz: $N = 1250$ → 0,08 %
+3. **500 kHz** – mit 2 MHz wären die langsamen Drehzahlen falsch, ohne dass das Programm es merkt. 0,08 % genügen für eine Drehzahl leicht. Dazu eine Zeitüberwachung für den Stillstand.
 
 </Loesung>

@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Sensoren
-description: "Rechenbeispiele: NTC-Widerstand bei verschiedenen Temperaturen · B-Wert aus zwei Messpunkten · Temperaturmessung im Spannungsteiler · Temperaturkoeffizient eines Kaltleiters · Pt100 und Linearisierungsfehler · Temperatur aus dem Pt100-Widerstand · Thermoelement · Widerstand eines Folien-DMS · Widerstandsänderung eines DMS · Piezo-Kraftaufnehmer · Linearer Hall-Sensor · Rohwerte des DS18B20 · Wie fein kann ein HX711 wiegen? · Eine Waage mit zwei Gewichten kalibrieren · Ultraschall bei Kälte · Hall-Stromsensor auswerten."
+description: "Rechenbeispiele: NTC-Widerstand bei verschiedenen Temperaturen · B-Wert aus zwei Messpunkten · Temperaturmessung im Spannungsteiler · Temperaturkoeffizient eines Kaltleiters · Pt100 und Linearisierungsfehler · Temperatur aus dem Pt100-Widerstand · Thermoelement · Widerstand eines Folien-DMS · Widerstandsänderung eines DMS · Piezo-Kraftaufnehmer · Linearer Hall-Sensor · Rohwerte des DS18B20 · Wie fein kann ein HX711 wiegen? · Eine Waage mit zwei Gewichten kalibrieren · Ultraschall bei Kälte · Hall-Stromsensor auswerten · Fotodiode mit Messwiderstand · Thermoelement mit der Normtabelle auswerten."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -295,5 +295,43 @@ Ein Hall-Stromsensor hat 185 mV/A und bei 0 A eine Ruhespannung von 2,50 V. Der 
 1. $I = \dfrac{3{,}02\,\mathrm{V} - 2{,}50\,\mathrm{V}}{0{,}185\,\mathrm{V/A}} = 2{,}81\,\mathrm{A}$
 2. $\Delta I = \pm 0{,}015 \cdot 5\,\mathrm{A} = \pm 75\,\mathrm{mA}$ → $75\,\mathrm{mA}/2{,}81\,\mathrm{A} \approx \pm 2{,}7\,\%$
 3. $\pm 75\,\mathrm{mA}/100\,\mathrm{mA} = \pm 75\,\%$ – für so kleine Ströme ist der Sensor unbrauchbar, dafür nimmt man einen Shunt.
+
+</Loesung>
+
+## Fotodiode mit Messwiderstand
+
+<Stufe wert="standard" />
+
+Eine Fotodiode liefert 75 nA/lx und liegt in Sperrrichtung an 5 V. Bei höchstens 600 lx sollen am Messwiderstand nicht mehr als 3,0 V liegen. Ausgewertet wird mit 12 Bit und 3,3 V Referenz.
+
+1. Wie groß darf der Messwiderstand sein? Wähle einen Normwert (E12).
+2. Welche Spannung ergibt sich bei 600 lx und bei 5 lx?
+3. Wie viel Lux entspricht einem Schritt des Umsetzers?
+4. Was passiert in der prallen Sonne (60 000 lx)?
+
+<Loesung>
+
+1. $I_\mathrm{P} = 75\,\mathrm{nA/lx} \cdot 600\,\mathrm{lx} = 45\,\mathrm{\mu A}$ → $R_\mathrm{M} \leq 3{,}0\,\mathrm{V}/45\,\mathrm{\mu A} = 66{,}7\,\mathrm{k\Omega}$ → **56 kΩ**
+2. Empfindlichkeit $75\,\mathrm{nA/lx} \cdot 56\,\mathrm{k\Omega} = 4{,}2\,\mathrm{mV/lx}$ → **2,52 V** bei 600 lx, **21 mV** bei 5 lx
+3. $\dfrac{3{,}3\,\mathrm{V}/4096}{4{,}2\,\mathrm{mV/lx}} = 0{,}19\,\mathrm{lx}$
+4. Rechnerisch wären es 252 V. Möglich sind aber nur knapp 5 V: Ab etwa 1200 lx bleibt die Spannung stehen (**Sättigung**). Das zerstört die Diode nicht, wohl aber vielleicht den 3,3-V-Eingang des Umsetzers – die Fotodiode besser gleich an 3,3 V anschließen.
+
+</Loesung>
+
+## Thermoelement mit der Normtabelle auswerten
+
+<Stufe wert="standard" />
+
+An einem Thermoelement Typ K werden 15,194 mV gemessen, die Klemmen haben 30 °C. Verwende die Tabelle aus der [Theorie](/sensoren/theorie/#spannungen-addieren-nicht-temperaturen).
+
+1. Wie heiß ist die Messstelle?
+2. Ein Mitschüler liest zu 15,194 mV rund 371 °C ab und addiert 30 °C. Wie groß ist sein Fehler?
+3. Was zeigt ein Messgerät **ohne** Vergleichsstellenkompensation?
+
+<Loesung>
+
+1. Klemmen bei 30 °C: 1,203 mV. Summe: $15{,}194 + 1{,}203 = 16{,}397\,\mathrm{mV}$ → **400 °C**
+2. $371 + 30 = 401\,\mathrm{°C}$, also gut 1 K zu viel. Pro Kelvin entstehen bei 30 °C etwa 40 µV, bei 400 °C aber 42 µV – deshalb darf man nur Spannungen addieren.
+3. Rund 371 °C, also fast 30 K zu wenig.
 
 </Loesung>

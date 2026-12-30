@@ -128,3 +128,25 @@ fragen:
       - text: '(0,5 ± 0,0) V'
       - text: '(0,5 ± 0,1) V'
     erklaerung: 'Bei Differenzen addieren sich die absoluten Fehlergrenzen. Kleine Differenzen daher direkt messen.'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Fünf Messungen einer Spannung von genau 5,000 V ergeben 5,121 V, 5,120 V, 5,122 V, 5,121 V und 5,121 V. Wie ist das zu beurteilen?'
+    optionen:
+      - text: 'präzise, aber nicht richtig'
+        richtig: true
+      - text: 'richtig, aber nicht präzise'
+      - text: 'richtig und präzise'
+      - text: 'weder richtig noch präzise'
+    erklaerung: 'Die Werte streuen kaum (präzise), liegen aber alle rund 0,12 V zu hoch (systematischer Fehler). Mittelwertbildung hilft hier nicht, wohl aber eine Korrektur.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Eine Rechnung ergibt $I = 2{,}3472\,\mathrm{A}$ und $\Delta I = 0{,}0417\,\mathrm{A}$. Welche Angabe ist richtig gerundet?'
+    optionen:
+      - text: '$I = (2{,}347 \pm 0{,}042)\,\mathrm{A}$'
+        richtig: true
+      - text: '$I = (2{,}3472 \pm 0{,}0417)\,\mathrm{A}$'
+      - text: '$I = (2{,}35 \pm 0{,}0417)\,\mathrm{A}$'
+      - text: '$I = (2{,}347 \pm 0{,}04)\,\mathrm{A}$'
+    erklaerung: 'Die Unsicherheit bekommt ein bis zwei Stellen und wird aufgerundet (0,042), das Ergebnis endet an derselben Dezimalstelle (2,347).'

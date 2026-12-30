@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Digitale Messtechnik und Laborgeräte
-description: "Rechenbeispiele: Quantisierungsfehler eines 8-Bit-Umsetzers · Vom Digitalwert zur Temperatur · Wie viele Bits sind nötig? · Abtasttheorem · Genauigkeit eines Digitalmultimeters · Oszilloskopbild auswerten · Bandbreite eines Oszilloskops · Funktionsgenerator an verschiedenen Lasten · Kleine Spannungen mit der richtigen Referenz."
+description: "Rechenbeispiele: Quantisierungsfehler eines 8-Bit-Umsetzers · Vom Digitalwert zur Temperatur · Wie viele Bits sind nötig? · Abtasttheorem · Genauigkeit eines Digitalmultimeters · Oszilloskopbild auswerten · Bandbreite eines Oszilloskops · Funktionsgenerator an verschiedenen Lasten · Kleine Spannungen mit der richtigen Referenz · Der Tastkopf verändert das Signal."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -157,5 +157,27 @@ Ein Temperatursensor liefert 10 mV pro °C und 0 V bei 0 °C. Er wird mit einem 
 3. $1{,}1\,\mathrm{V}/10\,\mathrm{mV/°C} \approx 110\,\mathrm{°C}$
 
 Merke: Eine Referenz, die knapp über dem größten Messwert liegt, bringt mehr als zusätzliche Bits.
+
+</Loesung>
+
+## Der Tastkopf verändert das Signal
+
+<Stufe wert="standard" />
+
+Eine Signalquelle hat 47 kΩ Innenwiderstand und liefert einen Sinus mit 100 kHz. Gemessen wird einmal mit 1:1 (Oszilloskop und Kabel zusammen 110 pF), einmal mit 10:1 (14 pF).
+
+1. Welche Grenzfrequenz bildet die Messanordnung jeweils mit der Quelle?
+2. Wie viel Prozent der Amplitude werden angezeigt?
+
+<Loesung>
+
+$f_\mathrm{g} = \dfrac{1}{2\pi R C}$, Anteil $= \dfrac{1}{\sqrt{1 + (f/f_\mathrm{g})^2}}$ (die Eingangswiderstände 1 MΩ und 10 MΩ sind dagegen unwichtig)
+
+| | Grenzfrequenz | Anzeige bei 100 kHz |
+| --- | --- | --- |
+| 1:1, 110 pF | 30,8 kHz | **29 %** |
+| 10:1, 14 pF | 242 kHz | **92 %** |
+
+Selbst mit 10:1 fehlen noch 8 %. Bei hochohmigen Quellen schaltet man einen Spannungsfolger dazwischen oder verwendet einen aktiven Tastkopf.
 
 </Loesung>

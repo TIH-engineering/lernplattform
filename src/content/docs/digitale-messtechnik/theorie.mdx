@@ -1,6 +1,6 @@
 ---
 title: Theorie – Digitale Messtechnik und Laborgeräte
-description: "Analoge und digitale Signale, Abtastung und Quantisierung, A/D-Umsetzer mit Auflösung, LSB, Kennlinie und Quantisierungsfehler, Abtasttheorem und Aliasing, Digitalmultimeter mit Counts und Genauigkeitsangabe, Oszilloskop mit Trigger, Kopplung, Bandbreite und Tastkopf, Funktionsgenerator mit 50-Ω-Ausgang."
+description: "Analoge und digitale Signale, Abtastung und Quantisierung, A/D-Umsetzer mit Auflösung, LSB, Kennlinie und Quantisierungsfehler, Abtasttheorem und Aliasing, Digitalmultimeter mit Counts und Genauigkeitsangabe, Oszilloskop mit Trigger, Kopplung, Bandbreite und Tastkopf, differenzielle und getrennte Eingänge, Funktionsgenerator mit 50-Ω-Ausgang."
 ---
 
 import Abbildung from '../../../components/Abbildung.astro';
@@ -56,6 +56,12 @@ Mehr Bits verkleinern den Quantisierungsfehler. Sinnvoll sind sie aber nur, wenn
 
 Wie ein Umsetzer die Zahl findet – Flash, SAR, Dual-Slope oder Sigma-Delta –, steht bei den
 [A/D- und D/A-Umsetzern](/ad-da-umsetzer/theorie/). Dort geht es auch um den umgekehrten Weg, vom Zahlenwert zur Spannung.
+
+### Vom Code zurück zur Spannung
+
+Viele Umsetzer runden nicht, sondern **schneiden ab**: Code $N$ steht für alle Spannungen von $N \cdot U_\mathrm{LSB}$ bis $(N + 1) \cdot U_\mathrm{LSB}$. Der beste Schätzwert ist dann die Mitte, $\left(N + \tfrac12\right) \cdot U_\mathrm{LSB}$. Bei 12 Bit ist das meist egal, bei 8 Bit nicht.
+
+Zeigt der Umsetzer **0** oder den **höchsten Code**, kann die Spannung auch weit außerhalb des Bereichs liegen – er meldet das nicht. Solche Randwerte behandelt ein gutes Programm als „ungültig“.
 
 ## 3 · Abtasttheorem
 
@@ -121,6 +127,26 @@ Die Masseklemme des Tastkopfs ist über das Netzkabel mit dem **Schutzleiter** v
 Netzteil auf der Primärseite), entsteht ein **Kurzschluss**. Netzspannungen und „schwebende“ Potenziale nur mit **Differenztastkopf** oder einem isolierten Gerät
 messen – nie den Schutzleiter abklemmen!
 :::
+
+**Wie stark belastet er die Schaltung?** In Stellung 1:1 hängt das ganze Kabel mit rund 100 pF an der Schaltung, bei 10:1 sind es nur 10 bis 15 pF. Zusammen mit dem Innenwiderstand der Signalquelle entsteht ein Tiefpass – bei hohen Frequenzen misst man
+mit 1:1 oft viel zu wenig. Deshalb bleibt der Schalter fast immer auf 10:1.
+
+### Zwei Stolperfallen bei den Einstellungen
+
+- **AC-Kopplung** ist ein Hochpass mit wenigen Hertz Grenzfrequenz. Ein langsames Rechteck (10 Hz) bekommt dadurch schräge Dächer. Zum Beurteilen der Form immer **DC** einstellen.
+- Die **Abtastrate** im Datenblatt gilt oft nur, wenn ein einziger Kanal läuft. Mit zwei oder vier Kanälen wird sie geteilt.
+
+### Differenziell ist nicht getrennt
+
+| | differenzieller Eingang | galvanisch getrennter Eingang |
+| --- | --- | --- |
+| misst | die Spannung **zwischen** zwei Leitungen | ebenso |
+| Verbindung zur Gerätemasse | über Widerstände vorhanden | keine leitende Verbindung |
+| Grenze | jede Leitung nur bis zur erlaubten Spannung gegen Masse | Isolationsspannung und Messkategorie laut Datenblatt |
+| Beispiel | USB-Messgerät mit ±25 V | Handoszilloskop mit isolierten Kanälen |
+
+Vor dem Anklemmen drei Spannungen prüfen: die **Differenz** zwischen den Leitungen, jede Leitung **gegen Masse** (Gleichtakt) und die höchste Spannung **gegen Erde** samt Spitzen. Ein Laptop im Akkubetrieb unterbricht zwar Masseschleifen, ist aber
+**kein** Schutz gegen einen elektrischen Schlag.
 
 ## 6 · Funktionsgenerator
 

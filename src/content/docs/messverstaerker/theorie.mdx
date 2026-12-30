@@ -1,12 +1,13 @@
 ---
 title: Theorie – Messverstärker und Schnittstellen
-description: Differenz- und Gleichtaktspannung, Gleichtaktunterdrückung (CMRR), Instrumentenverstärker mit drei Operationsverstärkern, Strommessung mit Shunt in Low-Side- und High-Side-Anordnung, Strommessverstärker, Offset und Drift, Auto-Zero- und Chopper-Verstärker, Trennverstärker, 4–20-mA-Stromschleife und Spannungsschnittstelle 0–10 V.
+description: Differenz- und Gleichtaktspannung, Gleichtaktunterdrückung (CMRR), Instrumentenverstärker mit drei Operationsverstärkern, Strommessung mit Shunt in Low-Side- und High-Side-Anordnung, Strommessverstärker, Offset und Drift, Auto-Zero- und Chopper-Verstärker, Trennverstärker, Isolierungsarten und CMTI, 4–20-mA-Stromschleife und Spannungsschnittstelle 0–10 V.
 ---
 
 import Abbildung from '../../../components/Abbildung.astro';
 import Inst from '../../../assets/mtrs/instrumentenverstaerker.svg';
 import Shunt from '../../../assets/mtrs/shunt-low-high.svg';
 import Schleife from '../../../assets/mtrs/stromschleife.svg';
+import BIsolierterMesspfad from '../../../assets/mtrs/isolierter-messpfad.svg';
 
 ## 1 · Differenz- und Gleichtaktspannung
 
@@ -93,6 +94,14 @@ von z. B. −4 … +80 V, obwohl sie selbst nur mit 3,3 V oder 5 V versorgt werd
 Bei PWM-gesteuerten Lasten springt die Gleichtaktspannung im Takt der Schaltflanken. Dann zählt die Gleichtaktunterdrückung
 bei **hohen Frequenzen** (AC-CMRR) und eine Unterdrückung von Spannungssprüngen – im Datenblatt nachsehen.
 
+### Wo sitzt der Shunt in einer Halbbrücke?
+
+| Ort | misst | Besonderheit |
+| --- | --- | --- |
+| **unter dem unteren Schalter** | den Strom nur, solange dieser Schalter leitet | billig, der Messzeitpunkt muss stimmen |
+| **im Zwischenkreis** | die Summe aller Zweige | ein einziger Shunt genügt als Überlastschutz |
+| **in der Motorleitung** | immer den Laststrom | die Gleichtaktspannung springt mit jeder PWM-Flanke |
+
 ### Zwei Fallen beim Shunt
 
 **Mitgemessenes Kupfer:** 10 mm Leiterbahn mit 1 mm Breite haben rund 5 mΩ – so viel wie mancher Shunt. Die Messleitungen müssen direkt an den Anschlüssen des Shunts beginnen.
@@ -114,6 +123,17 @@ $1/f$-Rauschen verschwindet. Nachteile: Störanteile bei der Umschaltfrequenz, t
 begrenzte Bandbreite. Sie sind ideal für langsame, sehr kleine Signale: Waagen, Thermoelemente, Shunts mit kleinem
 Widerstand.
 
+| Auto-Zero lohnt sich | besser ein normaler OPV |
+| --- | --- |
+| Signale im Mikro- und Millivoltbereich | Signale im Voltbereich, ein paar Millivolt stören nicht |
+| Gleichgrößen und langsame Signale | schnelle Signale, Audio (Störanteile bei der Umschaltfrequenz) |
+| große Temperaturschwankungen, kein Nullabgleich möglich | sehr hochohmige Quellen (Ladungsimpulse fließen in den Eingang) |
+
+### Ladung zählen
+
+Batterieanzeigen summieren den Strom über die Zeit: $Q = \int i\,\mathrm{d}t$ (*Coulomb Counting*). Ein Offset wird dabei **ständig mitgezählt**, auch wenn das Gerät nur herumliegt. Der Fehler wächst mit der Zeit, nicht mit dem Strom. Deshalb zählt hier jedes
+Mikrovolt, und das Gerät setzt den Zähler bei jeder Volladung neu.
+
 ## 5 · Trennverstärker
 
 Ein **Trennverstärker** (isolierender Messverstärker) überträgt ein Messsignal über eine **galvanische Trennung**: Eingang und
@@ -134,6 +154,44 @@ Weil sich analoge Spannungen schlecht über eine Barriere übertragen lassen, wi
 einem Sigma-Delta-Modulator, der direkt einen Bitstrom liefert, den ein Mikrocontroller auswertet. Wichtige Kennwerte:
 **Isolationsspannung** (z. B. 5 kV eff für 1 min), **Arbeitsspannung**, und die Festigkeit gegen schnelle Potentialsprünge
 (CMTI in kV/µs). Die Eingangsseite braucht eine eigene, ebenfalls **isolierte Versorgung** (kleiner isolierter DC/DC-Wandler).
+
+<Abbildung bild={BIsolierterMesspfad} unterschrift="Isolierte Strommessung: Signal und Versorgung müssen beide über die Barriere" />
+
+### Wie gut ist die Isolierung?
+
+| Art | Bedeutung |
+| --- | --- |
+| **Funktionsisolierung** | nur damit die Schaltung arbeitet – **kein** Schutz vor einem elektrischen Schlag |
+| **Basisisolierung** | eine Schutzschicht; allein nicht ausreichend, es braucht eine zweite Maßnahme (z. B. Schutzleiter) |
+| **verstärkte Isolierung** | gleichwertig zu doppelter Isolierung; nötig zu berührbaren Teilen (Bedienfeld, USB) |
+
+Im Datenblatt stehen vier verschiedene Angaben, die man nicht verwechseln darf: die **Prüfspannung** (nur eine Minute), die **Arbeitsspannung** (dauernd), die **Stoßspannungsfestigkeit** und die **Luft- und Kriechstrecken** – diese müssen auch auf der Leiterplatte eingehalten werden.
+Was gefordert ist, regelt die Gerätenorm.
+
+### Gleichtaktflanken: CMTI
+
+Springt das Potential auf der Hochvoltseite, fließt über die kleinen Koppelkapazitäten ein Störstrom. Die **CMTI** gibt die steilste Flanke an, bei der das Signal noch stimmt:
+
+$$
+\frac{\Delta U}{\Delta t} < \mathrm{CMTI} \qquad 1\,\mathrm{V/ns} = 1\,\mathrm{kV/\mu s}
+$$
+
+Das ist **keine** Angabe zur Isolationsfestigkeit. Moderne SiC- und GaN-Transistoren schalten mit 50 V/ns und mehr – dafür reichen ältere Bausteine nicht.
+
+### Drei Wege über die Barriere
+
+| | Trennverstärker | isolierter Modulator | Hall-Stromsensor |
+| --- | --- | --- | --- |
+| Ausgang | analoge Spannung | Bitstrom, braucht ein Digitalfilter | analoge Spannung |
+| Genauigkeit | etwa 0,5 … 1 % | je nach Filter besser | etwa 1 … 3 %, Offsetdrift |
+| Verlust | $I^2 \cdot R_\mathrm{S}$ | $I^2 \cdot R_\mathrm{S}$ | fast keiner |
+| Störungen | gering | gering | fremde Magnetfelder |
+| passt für | einfache Schaltungen | Umrichter mit Regelung | große Ströme, Nachrüstung |
+
+:::caution[Bootstrap ist keine Trennung]
+Eine [Bootstrap-Schaltung](/leistungselektronik/theorie/gate-treiber/) versorgt den oberen Gate-Treiber über eine Diode und einen Kondensator. Sie verschiebt nur ein Potential. Zwischen beiden Seiten besteht eine **leitende** Verbindung – sie schützt niemanden vor
+einem elektrischen Schlag.
+:::
 
 ## 6 · Die 4–20-mA-Stromschleife
 

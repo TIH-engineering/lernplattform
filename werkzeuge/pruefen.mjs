@@ -107,5 +107,15 @@ for (const [d, t] of inhalt) {
 console.log(`  ${'Summe'.padEnd(42)} ${gesamt.join(' / ')}   (mit mehreren richtigen: ${mehrfachGesamt})`);
 if (warnungen) console.log(`  ${warnungen} Warnung(en) zur Verteilung – bitte ansehen.`);
 
+// Passt das KaTeX-Stylesheet zu den erzeugten Formeln? Bei verschiedenen Versionen heißen die Klassen anders,
+// dann erscheinen Indizes und Hochzahlen so groß wie der Haupttext.
+{
+	const css = readdirSync(join(DIST, '_astro')).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(DIST, '_astro', f), 'utf8')).join('');
+	const klassen = new Set(dateien.flatMap((d) => [...readFileSync(d, 'utf8').matchAll(/class="([\w-]+) reset-size6 size3/g)].map((m) => m[1])));
+	for (const k of klassen) {
+		if (!css.includes(`.${k}.reset-size6.size3`)) { console.log(`FORMEL  Klasse „${k}“ fehlt im Stylesheet – KaTeX-Versionen prüfen: npm ls katex`); fehler++; }
+	}
+}
+
 console.log(`\n${dateien.length} Seiten geprüft, ${fehler} Problem(e) gefunden.`);
 process.exit(fehler ? 1 : 0);

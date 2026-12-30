@@ -2881,4 +2881,45 @@ speichere('mtrs/wheatstone.svg', 520, 280, 'Wheatstone-Messbrücke mit Diagonals
 		text(12, 58, '45 °C', 'start', klein) + pfeil(10, 70, 60, 70) + kasten(60, 42, 120, 56, ['PI-Regler', 'im µC, 1 s Takt'], `stroke="${AKZENT}" stroke-width="3"`) + pfeil(180, 70, 216, 70) + kasten(216, 42, 110, 56, ['MOSFET', 'PWM']) + pfeil(326, 70, 362, 70) + kasten(362, 42, 120, 56, ['Heizer', '12 V, 14,4 W']) + pfeil(482, 70, 518, 70) + kasten(518, 42, 120, 56, ['Alublock', '120 J/K']) + pfeil(638, 70, 724, 70) + text(690, 58, sym('ϑ'), 'middle', klein) +
 		punkt(690, 70) + draht([690, 70], [690, 196], [480, 196]) + kasten(320, 172, 160, 48, ['NTC, Filter, ADC', 'Mittelwert über 1 s']) + pfeil(500, 196, 480, 196) + draht([320, 196], [120, 196]) + pfeil(120, 196, 120, 98) + kasten(362, 116, 120, 40, ['Thermoschalter', '70 °C, in Reihe'], `stroke="${ORANGE}"`) + pfeil(422, 116, 422, 98) + pfeil(560, 10, 560, 42) + text(570, 22, 'Störung: Luftzug', 'start', klein));
 
+	// ---- Ergänzung aus den Skripten (30.12.2026) ----
+	{
+		const bild = (x0, t, f) => {
+			const X = lin(0, 10, x0, x0 + 160), Y = lin(0, 10, 200, 50);
+			return pfeil(x0, 200, x0, 30) + pfeil(x0, 200, x0 + 180, 200) + linie([[X(0), Y(0)], [X(10), Y(9)]], 'stroke-width="1.6" stroke-dasharray="6 4"') + linie(kurve(f, 0, 10, X, Y, 60), `stroke="${ORANGE}" stroke-width="2.8"`) + text(x0 + 80, 240, t, 'middle') + text(x0 + 178, 217, 'Messgröße', 'end', mini) + text(x0 + 8, 38, 'Ausgang', 'start', mini);
+		};
+		speichere('mtrs/kennlinienfehler.svg', 660, 285, 'Drei Kennlinienfehler: Nullpunktfehler verschiebt, Steigungsfehler dreht, Linearitätsfehler krümmt die Kennlinie',
+			bild(30, 'Nullpunktfehler', (x) => 0.9 * x + 1.1) + bild(250, 'Steigungsfehler', (x) => 0.7 * x) + bild(470, 'Linearitätsfehler', (x) => 0.9 * x + 1.5 * Math.sin((Math.PI * x) / 10)) +
+			strich(180, 268, 210, 268, 'stroke-width="1.6" stroke-dasharray="6 4"') + text(216, 272, 'ideal', 'start', klein) + strich(330, 268, 360, 268, `stroke="${ORANGE}" stroke-width="2.8"`) + text(366, 272, 'wirklich', 'start', klein));
+	}
+	{
+		const ziel = (x, t1, t2, dx, dy, s) => [60, 40, 20].map((r) => `<circle cx="${x}" cy="80" r="${r}" stroke-width="1.3"/>`).join('') + `<circle cx="${x}" cy="80" r="2.5" fill="currentColor" stroke="none"/>` +
+			[[-0.9, -0.5], [0.7, -0.9], [1, 0.4], [-0.3, 0.9], [-0.8, 0.5], [0.2, -0.1]].map(([a, b]) => `<circle cx="${(x + dx + a * s).toFixed(1)}" cy="${(80 + dy + b * s).toFixed(1)}" r="4.5" fill="${ORANGE}" stroke="none"/>`).join('') + text(x, 164, t1, 'middle', klein) + text(x, 182, t2, 'middle', klein);
+		speichere('mtrs/richtig-praezise.svg', 640, 195, 'Vier Zielscheiben: richtig und präzise, präzise aber nicht richtig, richtig aber nicht präzise, weder noch',
+			ziel(80, 'richtig', 'und präzise', 0, 0, 8) + ziel(240, 'präzise,', 'aber nicht richtig', 30, -26, 8) + ziel(400, 'im Mittel richtig,', 'aber nicht präzise', 0, 0, 42) + ziel(560, 'weder richtig', 'noch präzise', 22, 18, 34));
+	}
+	speichere('mtrs/fotodiode-messwiderstand.svg', 420, 280, 'Fotodiode in Sperrrichtung mit Messwiderstand nach Masse; die Spannung am Widerstand ist proportional zur Beleuchtungsstärke',
+		klemme(150, 34) + text(140, 39, sym('U', 'B'), 'end') + draht([150, 38], [150, 60]) + diode(150, 140, 150, 60) + draht([150, 140], [150, 160]) + punkt(150, 150) + widerstand(150, 160, 150, 240) + masse(150, 240) +
+		text(128, 206, sym('R', 'M'), 'end') + draht([150, 150], [276, 150]) + klemme(280, 150) + text(292, 155, sym('U', 'M') + ' = ' + sym('I', 'P') + ' · ' + sym('R', 'M'), 'start') +
+		pfeil(50, 70, 112, 90, ORANGE) + pfeil(50, 92, 112, 112, ORANGE) + text(44, 62, 'Licht', 'middle', klein) + pfeil(176, 74, 176, 126, BLAU) + text(186, 104, sym('I', 'P'), 'start'));
+	{
+		const dms = (x, y, quer, t) => { let g = ''; for (let i = 0; i < 4; i++) g += quer ? strich(x - 8 + i * 5, y - 14, x - 8 + i * 5, y + 14, `stroke="${ORANGE}" stroke-width="2"`) : strich(x - 16, y - 8 + i * 5, x + 16, y - 8 + i * 5, `stroke="${BLAU}" stroke-width="2"`); return g + text(x, y + 44, t, 'middle', mini); };
+		speichere('mtrs/zugstange.svg', 700, 260, 'Zugstange mit einem Dehnungsmessstreifen längs und einem quer auf jeder Seite; daneben die Vollbrücke, in der gleiche Streifen gegenüber liegen',
+			`<rect x="70" y="95" width="230" height="44" rx="3"/>` + dms(150, 117, false, 'längs: gedehnt') + dms(235, 117, true, 'quer: gestaucht') + pfeil(66, 117, 20, 117) + text(34, 105, sym('F')) + pfeil(304, 117, 350, 117) + text(336, 105, sym('F')) + text(185, 80, 'Rückseite gleich beklebt', 'middle', klein) +
+			draht([420, 30], [620, 30]) + draht([420, 230], [620, 230]) + klemme(400, 30) + draht([404, 30], [420, 30]) + klemme(400, 230) + draht([404, 230], [420, 230]) + text(388, 135, sym('U', '0'), 'end') + mass(400, 44, 400, 216) +
+			widerstand(460, 30, 460, 130) + widerstand(460, 130, 460, 230) + widerstand(620, 30, 620, 130) + widerstand(620, 130, 620, 230) + punkt(460, 130) + punkt(620, 130) + draht([460, 130], [500, 130]) + klemme(504, 130) + draht([620, 130], [580, 130]) + klemme(576, 130) + text(540, 135, sym('U', 'B')) +
+			text(476, 84, 'quer', 'start', `${klein} fill="${ORANGE}"`) + text(476, 184, 'längs', 'start', `${klein} fill="${BLAU}"`) + text(636, 84, 'längs', 'start', `${klein} fill="${BLAU}"`) + text(636, 184, 'quer', 'start', `${klein} fill="${ORANGE}"`));
+	}
+	{
+		const X = lg(1e5, 1e8, 80, 600), Y = lg(0.001, 10, 260, 30), Z = (C, R, L) => (f) => [R, 2 * Math.PI * f * L - 1 / (2 * Math.PI * f * C)];
+		const a = Z(22e-6, 0.003, 1.5e-9), b = Z(1e-7, 0.02, 0.8e-9), abs = ([r, x]) => Math.hypot(r, x), par = (p1, p2) => abs(p1) * abs(p2) / Math.hypot(p1[0] + p2[0], p1[1] + p2[1]);
+		const lk = (f) => Array.from({ length: 601 }, (_, i) => { const w = 1e5 * 1000 ** (i / 600); return [X(w), Y(f(w))]; });
+		speichere('mtrs/antiresonanz.svg', 650, 320, 'Impedanz zweier Keramikkondensatoren 22 µF und 100 nF einzeln und parallel: bei 10 MHz entsteht eine Spitze',
+			feld(80, 260, 600, 30, X, Y, [[1e5, '100 kHz'], [1e6, '1 MHz'], [1e7, '10 MHz'], [1e8, '100 MHz']], [[0.001, '1 mΩ'], [0.01, '10 mΩ'], [0.1, '100 mΩ'], [1, '1 Ω'], [10, '10 Ω']], sym('f'), '|' + sym('Z') + '|') +
+			linie(lk((f) => abs(a(f))), 'stroke-width="1.6" stroke-dasharray="7 4"') + linie(lk((f) => abs(b(f))).filter((q) => q[1] > 30), `stroke="${BLAU}" stroke-width="1.6" stroke-dasharray="2 4"`) + linie(lk((f) => par(a(f), b(f))), `stroke="${ORANGE}" stroke-width="3"`) +
+			text(X(1.05e7), Y(0.43) - 12, 'Antiresonanz', 'middle', klein) + strich(110, 306, 140, 306, 'stroke-width="1.6" stroke-dasharray="7 4"') + text(146, 310, '22 µF', 'start', klein) + strich(260, 306, 290, 306, `stroke="${BLAU}" stroke-width="2" stroke-dasharray="2 4"`) + text(296, 310, '100 nF', 'start', klein) + strich(410, 306, 440, 306, `stroke="${ORANGE}" stroke-width="3"`) + text(446, 310, 'beide parallel', 'start', klein));
+	}
+	speichere('mtrs/isolierter-messpfad.svg', 720, 230, 'Isolierte Strommessung: Shunt und Modulator auf der Hochvoltseite, Auswertung und Mikrocontroller auf der Niedervoltseite, dazwischen die Isolationsbarriere, auch für die Versorgung',
+		kasten(20, 50, 120, 56, ['Shunt', 'springt um 560 V']) + pfeil(140, 78, 180, 78) + kasten(180, 50, 130, 56, ['Modulator', 'Hochvoltseite']) + pfeil(310, 78, 410, 78) + kasten(410, 50, 130, 56, ['Auswertung', 'Niedervoltseite']) + pfeil(540, 78, 580, 78) + kasten(580, 50, 120, 56, ['µC', '3,3 V']) +
+		kasten(410, 150, 130, 56, ['isolierter', 'DC/DC-Wandler']) + pfeil(410, 178, 245, 178) + pfeil(245, 178, 245, 106) + text(292, 170, 'Versorgung', 'middle', mini) + pfeil(640, 178, 540, 178) + text(646, 183, '3,3 V', 'start', klein) +
+		`<rect x="352" y="34" width="16" height="182" fill="${ORANGE}" fill-opacity="0.25" stroke="${ORANGE}" stroke-dasharray="5 3"/>` + text(360, 24, 'Isolationsbarriere', 'middle', klein));
 }

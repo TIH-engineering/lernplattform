@@ -1,10 +1,11 @@
 ---
 title: Theorie – Messfehler und Messunsicherheit
-description: "Ursachen von Messfehlern, absoluter und relativer Messfehler, Bezugsgrößen, systematische und zufällige Fehler, Berichtigung, arithmetischer Mittelwert, Varianz und Standardabweichung mit Bessel-Korrektur, Normalverteilung, Vertrauensbereich mit Student-t-Faktor, Messunsicherheit, Genauigkeitsklassen und Fehlergrenzen, dynamischer Messfehler, Fehlerfortpflanzung."
+description: "Ursachen von Messfehlern, absoluter und relativer Messfehler, Bezugsgrößen, systematische und zufällige Fehler, Berichtigung, arithmetischer Mittelwert, Varianz und Standardabweichung mit Bessel-Korrektur, Normalverteilung, Vertrauensbereich mit Student-t-Faktor, Messunsicherheit, Genauigkeitsklassen und Fehlergrenzen, dynamischer Messfehler, Fehlerfortpflanzung, richtig und präzise, Ergebnisse runden."
 ---
 
 import Abbildung from '../../../components/Abbildung.astro';
 import Normal from '../../../assets/mtrs/normalverteilung.svg';
+import BRichtigPraezise from '../../../assets/mtrs/richtig-praezise.svg';
 
 ## 1 · Woher kommen Messfehler?
 
@@ -44,6 +45,15 @@ auf den **Messbereichsendwert** $x_\mathrm{e}$. Der relative Fehler hat keine Ei
 
 Systematische Fehler lassen sich durch Mitteln **nicht** verkleinern – zehn Messungen mit einem falsch kalibrierten Gerät sind zehnmal
 gleich falsch.
+
+### Richtig oder präzise?
+
+<Abbildung bild={BRichtigPraezise} unterschrift="Jeder Punkt ist eine Messung, die Mitte ist der richtige Wert" />
+
+- **Richtig** heißt: Der Mittelwert liegt nahe am richtigen Wert – der systematische Fehler ist klein.
+- **Präzise** heißt: Die Messwerte liegen eng beisammen – die zufälligen Fehler sind klein.
+
+Präzise, aber falsch ist tückisch: Die Werte wiederholen sich schön und sehen vertrauenswürdig aus. Erst der Vergleich mit einer Referenz deckt den Fehler auf. Dafür lässt er sich dann leicht korrigieren.
 
 ## 4 · Statistik einer Messreihe
 
@@ -216,3 +226,14 @@ Bei der Differenz zweier fast gleich großer Messwerte bleiben die **absoluten**
 **relative** Fehler explodiert. Beispiel: $(5{,}0 \pm 0{,}05)\,\mathrm{A} - (4{,}6 \pm 0{,}05)\,\mathrm{A} = (0{,}4 \pm 0{,}1)\,\mathrm{A}$ – das sind ±25 %!
 Kleine Unterschiede misst man deshalb besser **direkt** (z. B. mit einer Messbrücke).
 :::
+
+## 10 · Ergebnis angeben und runden
+
+Ein Taschenrechner liefert zehn Stellen, die meisten davon sind Unsinn. Diese Regeln genügen im Labor:
+
+1. **Zwischenergebnisse nicht runden** – erst am Schluss.
+2. Die **Unsicherheit** auf eine oder zwei gültige Stellen angeben und dabei **aufrunden**. Eine Fehlergrenze darf durch das Runden nicht kleiner werden.
+3. Das **Ergebnis** auf dieselbe Dezimalstelle runden wie die Unsicherheit.
+4. Beide in **derselben Einheit** und mit derselben Zehnerpotenz schreiben.
+
+Beispiel: Die Rechnung ergibt $R = 4{,}8372\,\mathrm{k\Omega}$ und $\Delta R = 0{,}0263\,\mathrm{k\Omega}$. Angegeben wird $R = (4{,}837 \pm 0{,}027)\,\mathrm{k\Omega}$.

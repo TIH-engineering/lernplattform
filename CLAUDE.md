@@ -8,6 +8,7 @@ Anfänger in Webentwicklung: Schritte immer in einfachen Worten erklären.
 
 - Framework: Astro + Starlight, Inhalte als `.md`/`.mdx` in `src/content/docs/`.
 - Formeln: KaTeX (über `remark-math` + `rehype-katex`). Inline `$U = R \cdot I$`, abgesetzt `$$ … $$`.
+  `katex` muss dieselbe Version haben wie in `rehype-katex` (derzeit 0.16.x, Kontrolle `npm ls katex`), sonst sind Indizes zu groß.
 - Oberfläche: Deutsch (`defaultLocale: 'root'`, `lang: 'de'`).
 - Suche: Starlight-Standardsuche (Pagefind, läuft lokal ohne externe Dienste).
 - **Keine Logins, kein Tracking, keine Cookies, keine externen Schriften/CDNs.**
@@ -221,6 +222,9 @@ in einem aufklappbaren `<details>`-Block („Lösung anzeigen“). Schwierigkeit
 - Startseite: Anker `#mess-und-regelungstechnik` und `#energietechnik` bleiben, obwohl die Bereiche jetzt „Messtechnik“ und
   „Leistungselektronik und Antriebe“ heißen.
 - Projektwerte wurden in Python simuliert, C-Beispiele mit `cl` übersetzt und am PC getestet; **nicht aufgebaut**.
+
+- Alle Skripte der MRT-Unterlagen sind vollständig gelesen und eingearbeitet (30.12.2026). Messversuche, Simulationsdateien und PDF-Skripte
+  wurden auf Wunsch des Lehrers nicht übernommen.
 
 ## Interaktive Labore (29.12.2026)
 

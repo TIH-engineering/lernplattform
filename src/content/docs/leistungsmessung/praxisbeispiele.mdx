@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Leistungs- und Impedanzmessung
-description: "Praxisbeispiele: Das Steckdosen-Messgerät · Stromzange richtig verwenden · ESR eines Elkos prüfen · Wo ist die Kapazität geblieben? · Fehlersuche: Ein Netzteil mit 103 % Wirkungsgrad · Der Funksensor läuft nur ohne Messgerät."
+description: "Praxisbeispiele: Das Steckdosen-Messgerät · Stromzange richtig verwenden · ESR eines Elkos prüfen · Wo ist die Kapazität geblieben? · Fehlersuche: Ein Netzteil mit 103 % Wirkungsgrad · Der Funksensor läuft nur ohne Messgerät · Was braucht der Kühlschrank im Jahr? · Gleiche Aufschrift, andere Wirkung."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -130,5 +130,44 @@ Ein batteriebetriebener Türsensor (3,0 V, Mindestspannung 2,2 V) braucht im Sch
 1. Schlaf: $3{,}0\,\mathrm{V} - 15\,\mathrm{\mu A} \cdot 100\,\Omega \approx 3{,}0\,\mathrm{V}$ · Senden: $3{,}0\,\mathrm{V} - 1{,}8\,\mathrm{V} = 1{,}2\,\mathrm{V}$
 2. 1,2 V liegen unter der Mindestspannung – der Mikrocontroller fällt aus. Schuld ist die **Bürdenspannung** des Messgeräts.
 3. Den Sendestrom im mA-Bereich messen (kleiner Innenwiderstand); für den Schlafstrom einen großen Kondensator (z. B. 1000 µF) direkt am Sensor anschließen, der die Sendeimpulse liefert – oder einen kleinen Shunt mit Strommessverstärker verwenden.
+
+</Loesung>
+
+## Was braucht der Kühlschrank im Jahr?
+
+<Stufe wert="grundlagen" />
+
+Ein Steckdosen-Messgerät wird fünf Minuten an einen Kühlschrank gesteckt und zeigt 80 W. Bei einer zweiten Messung zeigt es 1,5 W. Der Kompressor läuft jeweils 12 Minuten und steht dann 28 Minuten.
+
+1. Welche mittlere Leistung hat der Kühlschrank?
+2. Wie viel Energie braucht er im Jahr? Was hätte man aus den beiden kurzen Messungen geschlossen?
+3. Wie misst man richtig?
+
+<Loesung>
+
+1. $P = \dfrac{80\,\mathrm{W} \cdot 12 + 1{,}5\,\mathrm{W} \cdot 28}{40} = 25\,\mathrm{W}$
+2. $25\,\mathrm{W} \cdot 8760\,\mathrm{h} \approx 220\,\mathrm{kWh}$. Aus den kurzen Messungen hätte man 701 kWh oder 13 kWh hochgerechnet – beides falsch.
+3. Auch hier gilt „über ganze Perioden mitteln“, nur dauert eine Periode 40 Minuten statt 20 ms. Am besten über mindestens einen Tag messen und die **Energie** in kWh ablesen.
+
+</Loesung>
+
+## Gleiche Aufschrift, andere Wirkung
+
+<Stufe wert="standard" />
+
+Der Schaltregler in einem Musikverstärker arbeitet mit 200 kHz und erzeugt 60 mV Störspannung. Ein LC-Filter mit 4,7 µH und 22 µF soll sie auf höchstens 1 mV drücken. Zur Wahl stehen ein Elko (ESR 0,5 Ω) und ein Keramikkondensator (ESR 4 mΩ), beide mit 22 µF.
+
+1. Berechne die Blindwiderstände bei 200 kHz.
+2. Wie groß ist die Reststörung mit jedem der beiden? Rechne mit $\lvert \underline{Z}_C \rvert / \lvert \underline{Z}_L + \underline{Z}_C \rvert$.
+3. Warum baut man oft trotzdem beide ein?
+
+<Loesung>
+
+1. $X_L = 2\pi \cdot 200\,\mathrm{kHz} \cdot 4{,}7\,\mathrm{\mu H} = 5{,}91\,\Omega$ · $X_C = 1/(2\pi \cdot 200\,\mathrm{kHz} \cdot 22\,\mathrm{\mu F}) = 0{,}036\,\Omega$
+2. Elko: $\lvert \underline{Z}_C \rvert = \sqrt{0{,}5^2 + 0{,}036^2}\,\Omega = 0{,}50\,\Omega$ → $60\,\mathrm{mV} \cdot 0{,}50/5{,}89 = 5{,}1\,\mathrm{mV}$, **zu viel**
+
+   Keramik: $0{,}036\,\Omega$ → $60\,\mathrm{mV} \cdot 0{,}036/5{,}87 = 0{,}37\,\mathrm{mV}$, **passt**
+3. Beim Elko bestimmt bei 200 kHz der ESR die Impedanz, nicht mehr die Kapazität. Dafür **dämpft** er die Resonanz des Filters bei rund 16 kHz, die mit Keramik allein bei Lastsprüngen zum Schwingen neigt. (Die Kapazität eines Keramikkondensators sinkt außerdem unter
+   Gleichspannung – Datenblatt!)
 
 </Loesung>

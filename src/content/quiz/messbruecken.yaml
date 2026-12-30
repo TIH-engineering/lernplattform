@@ -112,3 +112,22 @@ fragen:
       - text: 'Die Verstärkung wird automatisch angepasst.'
       - text: 'Der Messwert wird in Prozent angezeigt.'
     erklaerung: 'Sinkt die Speisespannung, werden Signal und Stufenbreite im gleichen Verhältnis kleiner – der Digitalwert bleibt gleich.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Zwei DMS werden beide gedehnt. Wie ordnet man sie in der Brücke an, damit sich ihre Wirkungen verstärken?'
+    optionen:
+      - text: 'gegenüberliegend'
+        richtig: true
+      - text: 'nebeneinander im selben Spannungsteiler'
+      - text: 'beide in Reihe zur Versorgung der Brücke'
+      - text: 'Die Lage ist gleichgültig.'
+    erklaerung: 'Gleiches Vorzeichen gehört gegenüber. Im selben Spannungsteiler bliebe das Verhältnis gleich, die Wirkungen würden sich aufheben.'
+
+  - typ: zahl
+    stufe: vertiefung
+    frage: 'In einer Viertelbrücke steigt ein Widerstand um 10 %, $U_0 = 5\,\mathrm{V}$. Wie groß ist die Diagonalspannung **exakt**?'
+    loesung: 119
+    einheit: 'mV'
+    toleranz: 1
+    erklaerung: '$U_\mathrm{B} = 5\,\mathrm{V} \cdot \dfrac{0{,}1}{2 \cdot 2{,}1} = 119\,\mathrm{mV}$. Die Näherung $U_0 \cdot \delta/4$ ergäbe 125 mV, also 5 % zu viel.'

@@ -130,3 +130,33 @@ fragen:
       - text: 'Der Umsetzer hat zu viele Bits.'
       - text: 'Kanal 1 hat einen DNL-Fehler.'
     erklaerung: 'Bei hochohmigen Quellen bleibt ein Rest der Spannung des vorigen Kanals. Längere Abtastzeit, Kondensator oder Spannungsfolger helfen.'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Ein 12-Bit-D/A-Umsetzer verwendet seine Versorgung als Referenz. Die Versorgung ist 2 % zu klein. Was gilt?'
+    optionen:
+      - text: 'Alle Ausgangsspannungen sind 2 % zu klein.'
+        richtig: true
+      - text: 'Nur der höchste Code ist betroffen.'
+      - text: 'Der Fehler ist kleiner als 1 LSB, weil die Auflösung hoch ist.'
+      - text: 'Die Auflösung sinkt auf 6 Bit.'
+    erklaerung: 'Auflösung ist nicht Genauigkeit: Der Ausgang ist immer ein Bruchteil der Referenz und übernimmt deren Fehler.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein SAR-Umsetzer mit 16 MHz Takt braucht 20 Takte zum Abtasten und 12 zum Vergleichen. Wie lange dauert eine Umsetzung?'
+    loesung: 2
+    einheit: 'µs'
+    toleranz: 2
+    erklaerung: '$(20 + 12)/16\,\mathrm{MHz} = 2\,\mathrm{\mu s}$'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Ein Sigma-Delta-Bitstrom wird mit kleiner statt großer Überabtastrate ausgewertet. Was ändert sich?'
+    optionen:
+      - text: 'Das Ergebnis kommt schneller, ist aber ungenauer.'
+        richtig: true
+      - text: 'Das Ergebnis kommt langsamer und ist genauer.'
+      - text: 'Nur die Genauigkeit sinkt, die Geschwindigkeit bleibt gleich.'
+      - text: 'Der Modulator muss dafür langsamer getaktet werden.'
+    erklaerung: 'Kleine OSR für den schnellen Überstromschutz, große OSR für die genaue Regelung – beides aus demselben Bitstrom.'

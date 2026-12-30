@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Messbrücken
-description: "Praxisbeispiele: Wägezelle auswerten · Pt100: Zwei- oder Dreileiterschaltung? · Eine Brücke im Labor abgleichen · Widerstand eines Kabels in Vierleitertechnik · Fehlersuche: Die Kofferwaage und die leere Batterie."
+description: "Praxisbeispiele: Wägezelle auswerten · Pt100: Zwei- oder Dreileiterschaltung? · Eine Brücke im Labor abgleichen · Widerstand eines Kabels in Vierleitertechnik · Fehlersuche: Die Kofferwaage und die leere Batterie · Zugkraft in einer Aufhängung · Fehlersuche: Die Waage merkt kein Gewicht."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -101,5 +101,43 @@ später (3,9 V) zeigt sie für denselben 20-kg-Koffer nur noch 17,3 kg. Der A/D-
    Programm rechnet noch mit 4,5 V: $20\,\mathrm{kg} \cdot 3{,}9/4{,}5 = 17{,}3\,\mathrm{kg}$ ✓
 2. **Ratiometrisch messen:** Der Umsetzer bekommt als Referenz dieselbe Spannung, mit der die Brücke gespeist wird. Sinkt sie um 13 %, werden Signal und
    Stufenbreite im gleichen Verhältnis kleiner – der Digitalwert bleibt gleich. (Genau so arbeitet der HX711.)
+
+</Loesung>
+
+## Zugkraft in einer Aufhängung
+
+<Stufe wert="vertiefung" />
+
+Eine Lampe im Theater hängt an einer Stahlstange mit 8 mm Durchmesser. Die Last soll mit vier DMS überwacht werden: zwei längs, zwei quer ($k = 2{,}05$, $E = 210\,000\,\mathrm{N/mm^2}$, $\nu = 0{,}3$, $U_0 = 3{,}3\,\mathrm{V}$). Die größte Zugkraft ist 3 kN.
+
+1. Wie groß sind mechanische Spannung und Dehnung?
+2. Welche Diagonalspannung entsteht bei 3 kN, und wie viel ist das pro Newton?
+3. Warum klebt man nicht alle vier DMS längs?
+4. Welcher Verstärker passt?
+
+<Loesung>
+
+1. $A = \dfrac{\pi}{4} \cdot (8\,\mathrm{mm})^2 = 50{,}3\,\mathrm{mm^2}$ → $\sigma = 3000\,\mathrm{N}/50{,}3\,\mathrm{mm^2} = 59{,}7\,\mathrm{N/mm^2}$ → $\varepsilon = \sigma/E = 284\,\mathrm{\mu m/m}$, quer $-85\,\mathrm{\mu m/m}$
+2. $U_\mathrm{B} = 3{,}3\,\mathrm{V} \cdot \dfrac{2{,}05 \cdot 284 \cdot 10^{-6} \cdot 1{,}3}{2} = 1{,}25\,\mathrm{mV}$, das sind nur **0,42 µV pro Newton**.
+3. Alle vier würden gleich gedehnt. In der Brücke heben sich gleiche Änderungen auf – die Anzeige bliebe bei null.
+4. Ein Instrumentenverstärker mit sehr kleinem Offset und Drift (Auto-Zero) oder ein Brücken-Umsetzer mit 24 Bit. 10 µV Offset entsprechen bereits 24 N.
+
+</Loesung>
+
+## Fehlersuche: Die Waage merkt kein Gewicht
+
+<Stufe wert="standard" />
+
+Eine Schülergruppe klebt vier DMS auf einen Biegebalken: zwei oben, zwei unten. Alle vier messen einzeln rund 350 Ω. Trotzdem ändert sich die Diagonalspannung beim Belasten kaum.
+
+1. Was ist die wahrscheinlichste Ursache?
+2. Nach dem Umbau stimmt der Betrag, aber die Anzeige wird beim Belasten **negativ**. Was nun?
+3. Scheint die Sonne auf die Waage, wandert die Anzeige langsam. Einer der unteren DMS klebt auf der Grundplatte statt auf dem Balken. Warum ist das schlecht?
+
+<Loesung>
+
+1. Zwei DMS mit **gleichem** Vorzeichen liegen im selben Spannungsteiler nebeneinander. Das Verhältnis bleibt gleich, die Wirkungen heben sich auf. Zwei DMS tauschen, sodass in jedem Teiler einer von oben und einer von unten sitzt.
+2. Die beiden Signaldrähte sind vertauscht: umstecken oder im Programm das Vorzeichen drehen.
+3. Der DMS auf der Grundplatte wird anders warm als die übrigen, seine Temperaturänderung wird nicht mehr ausgeglichen. Außerdem misst er die Biegung nicht – es fehlt ein Viertel des Signals. Alle vier gehören auf dasselbe Teil.
 
 </Loesung>

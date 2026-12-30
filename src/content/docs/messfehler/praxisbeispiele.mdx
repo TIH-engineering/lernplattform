@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Messfehler und Messunsicherheit
-description: "Praxisbeispiele: Die Körpergröße der Klasse · Ablesefehler am Zeigerinstrument · Hat sich die Position verschoben? · Welches Messgerät für die Prüfung? · Messkategorien · Fehlersuche: Ein Wert tanzt aus der Reihe · Fehlersuche: Kleine Differenz, großer Fehler."
+description: "Praxisbeispiele: Die Körpergröße der Klasse · Ablesefehler am Zeigerinstrument · Hat sich die Position verschoben? · Welches Messgerät für die Prüfung? · Messkategorien · Fehlersuche: Ein Wert tanzt aus der Reihe · Fehlersuche: Kleine Differenz, großer Fehler · Gut oder Ausschuss?."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -137,5 +137,25 @@ $(23{,}5 \pm 0{,}2)\,\mathrm{V}$.
 2. $\pm 80\,\%$ – das Ergebnis ist praktisch wertlos: Es könnte ein 0,1-V- oder ein 0,9-V-Abfall sein.
 3. **Direkt messen:** Voltmeter parallel zur Diode, im 2-V-Bereich. Dann ist der Fehler wenige Millivolt. Faustregel: Kleine Differenzen nie aus zwei großen
    Messwerten berechnen.
+
+</Loesung>
+
+## Gut oder Ausschuss?
+
+<Stufe wert="standard" />
+
+Im Wareneingang werden Widerstände 470 Ω ± 1 % geprüft. Das Messgerät hat eine Fehlergrenze von ±0,6 % vom Messwert. Bei einem Widerstand zeigt es 473,2 Ω.
+
+1. In welchem Bereich darf der Widerstand liegen, in welchem kann der wahre Wert liegen?
+2. Ist das Bauteil in Ordnung?
+3. Zwischen welchen Anzeigewerten darf man sicher „gut“ sagen?
+
+<Loesung>
+
+1. Erlaubt: $465{,}3$ bis $474{,}7\,\Omega$ · möglich: $473{,}2\,\Omega \pm 2{,}8\,\Omega$, also $470{,}4$ bis $476{,}0\,\Omega$
+2. Das lässt sich **nicht entscheiden**: Der wahre Wert kann innerhalb oder außerhalb der Toleranz liegen, obwohl die Anzeige unter 474,7 Ω bleibt.
+3. Die Prüfgrenzen müssen enger sein als die Toleranz: oben $474{,}7/1{,}006 = 471{,}9\,\Omega$, unten $465{,}3/0{,}994 = 468{,}1\,\Omega$.
+
+Dadurch fallen auch viele gute Bauteile durch. Ein genaueres Messgerät (etwa zehnmal genauer als die Toleranz, hier 0,1 %) ist auf Dauer billiger.
 
 </Loesung>
