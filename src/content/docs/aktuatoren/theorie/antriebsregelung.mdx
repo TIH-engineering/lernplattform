@@ -1,0 +1,97 @@
+---
+title: "Antriebsregelung"
+description: "Der Gleichstrommotor als Regelstrecke mit Übertragungsfunktion, Kaskade aus Strom- und Drehzahlregler, feldorientierte Regelung mit d- und q-Strom, Feldschwächung, Überwachung des Antriebs."
+sidebar:
+  label: 7 · Antriebsregelung
+  order: 7
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BFocAufbau from '../../../../assets/elektronik/foc-aufbau.svg';
+
+Ein Motor an einer festen Spannung wird langsamer, sobald man ihn belastet. Ein guter Akkuschrauber, ein E-Bike oder ein Roboterarm hält die Drehzahl trotzdem. Hier siehst du, was dafür nötig ist.
+
+## Der Motor als Regelstrecke
+
+Aus den [Motorgleichungen](/aktuatoren/theorie/gleichstrommotor/) wird mit der Induktivität $L_\mathrm{A}$ und dem Trägheitsmoment $J$ ein dynamisches Modell:
+
+$$
+u = R_\mathrm{A} i + L_\mathrm{A}\frac{\mathrm{d}i}{\mathrm{d}t} + k\omega
+\qquad
+J\frac{\mathrm{d}\omega}{\mathrm{d}t} = k\,i - M_\mathrm{Last}
+$$
+
+Ohne Last ergibt sich die Übertragungsfunktion von der Spannung zur Drehzahl:
+
+<Kasten typ="formel" titel="Gleichstrommotor als Strecke">
+
+$$
+G(s) = \frac{\Omega(s)}{U(s)} = \frac{1/k}{1 + s\,\tau_\mathrm{m} + s^2\,\tau_\mathrm{m}\tau_\mathrm{el}}
+\;\approx\; \frac{1/k}{1 + s\,\tau_\mathrm{m}}
+$$
+
+<span slot="gilt">$\tau_\mathrm{m} = R_\mathrm{A}J/k^2$, $\tau_\mathrm{el} = L_\mathrm{A}/R_\mathrm{A}$; die Näherung rechts gilt für $\tau_\mathrm{el} \ll \tau_\mathrm{m}$. $J$ enthält Rotor **und** Last.</span>
+
+</Kasten>
+
+Die Last ist eine **Störgröße**. Ohne Regelung fällt die Drehzahl um $\Delta\omega = \dfrac{R_\mathrm{A}}{k^2} \cdot M$. Ein PI-Regler erhöht die Spannung, bis die Abweichung verschwunden ist – solange noch **Stellreserve** da ist. Läuft der Motor schon mit voller Versorgungsspannung, kann kein Regler mehr helfen.
+
+## Kaskade: erst der Strom, dann die Drehzahl
+
+Verlangt ein Drehzahlregler beim Einschalten sofort die volle Spannung, fließt der volle Anlaufstrom. Darum schaltet man zwei Regler hintereinander:
+
+1. **Innen der Stromregler:** Er stellt das Tastverhältnis. Weil $M = k \cdot I$ gilt, regelt er direkt das Drehmoment.
+2. **Außen der Drehzahlregler:** Er gibt dem Stromregler den Sollwert vor – und dieser Sollwert ist **begrenzt**.
+3. Bei Positionierantrieben kommt noch ein **Lageregler** dazu.
+
+Der innere Kreis soll mindestens fünfmal, besser zehnmal so schnell sein wie der äußere. Dann sieht der Drehzahlregler eine einfache Strecke. Üblich ist, den Stromregler so zu bemessen, dass seine Nullstelle den Pol der Wicklung aufhebt:
+
+<Kasten typ="formel" titel="Startwerte für die Kaskade">
+
+$$
+K_\mathrm{P,I} = L_\mathrm{A}\,\omega_\mathrm{I} \qquad K_\mathrm{I,I} = R_\mathrm{A}\,\omega_\mathrm{I}
+\qquad\qquad
+K_\mathrm{P,n} = \frac{J}{k}\,\omega_\mathrm{n} \qquad K_\mathrm{I,n} = K_\mathrm{P,n} \cdot \frac{\omega_\mathrm{n}}{5}
+$$
+
+<span slot="gilt">$\omega_\mathrm{I}$, $\omega_\mathrm{n}$: gewünschte Bandbreiten in rad/s ($\omega = 2\pi f$!); alle Größen in SI-Einheiten, Drehzahl in rad/s. Danach am echten Antrieb nachstellen.</span>
+
+</Kasten>
+
+Die Umrechnung am Ende ist die häufigste Fehlerquelle: Hz statt rad/s macht den Regler 6,3-mal zu langsam.
+
+## Feldorientierte Regelung (FOC)
+
+Beim Synchronmotor sind die drei Strangströme sinusförmig. Ein PI-Regler müsste ständig einem Sinus nachlaufen. Der Trick der **feldorientierten Regelung**: Man rechnet die Ströme in ein Koordinatensystem um, das sich **mit dem Rotor mitdreht**. Dort sind sie Gleichgrößen.
+
+<Abbildung bild={BFocAufbau} unterschrift="Feldorientierte Regelung: Im mitdrehenden System genügen zwei einfache PI-Regler" />
+
+- $i_\mathrm{q}$ steht quer zum Magnetfeld und erzeugt das **Drehmoment** – er entspricht dem Ankerstrom des Gleichstrommotors.
+- $i_\mathrm{d}$ liegt in Richtung des Magnetfelds. Bei einfachen Motoren regelt man ihn auf **null**: Er bringt kein Moment, macht aber Wärme.
+
+Nötig sind dafür zwei oder drei Strommessungen, der Rotorwinkel (Encoder oder Rechenmodell) und eine [Raumzeigermodulation](/umrichter/theorie/modulation/).
+
+| | Blockkommutierung | FOC |
+| --- | --- | --- |
+| Sensor | 3 Hall-Sensoren | Encoder, Resolver oder sensorlos |
+| Lauf | Drehmoment schwankt bei jedem Umschalten | sehr ruhig und leise |
+| Rechenaufwand | gering | hoch |
+| Einsatz | Lüfter, einfache Pumpen | Servos, E-Autos, hochwertige Werkzeuge |
+
+**Feldschwächung:** Mit der Drehzahl wächst die Gegenspannung, bis der Umrichter an seine Spannungsgrenze stößt. Ein **negativer** $i_\mathrm{d}$ schwächt das Feld der Magnete – der Motor dreht weiter hoch, hat aber weniger Moment. Dasselbe passiert beim Asynchronmotor über 50 Hz: Die Spannung bleibt, die Frequenz steigt. Das Dauermoment sinkt mit $1/f$, das Kippmoment sogar mit $1/f^2$.
+
+## Der Antrieb muss sich selbst überwachen
+
+| Zustand | Reaktion |
+| --- | --- |
+| Strom lange an der Grenze | Motor blockiert: abschalten und melden |
+| Drehzahl null **trotz** Strom | Sensor defekt oder Welle blockiert: abschalten |
+| Zwischenkreis über der Grenze | Bremsmoment verringern |
+| Temperatur zu hoch | Strom reduzieren, dann abschalten |
+
+Ein ausgefallener Drehgeber ist besonders gefährlich: Der Regler sieht Drehzahl null und gibt **volle Leistung**.
+
+:::tip[Zum Ausprobieren und Anwenden]
+Der Reglerentwurf im Detail: [Regler entwerfen](/reglerentwurf/). Der ganze Weg vom Datenblatt zum geregelten Antrieb: [Projekt Drehzahlregelung](/projekte/drehzahlregelung/).
+:::

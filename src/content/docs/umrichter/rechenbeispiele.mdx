@@ -1,0 +1,148 @@
+---
+title: Rechenbeispiele – Umrichter und Energiefluss
+description: "Rechenbeispiele: PWM an der Halbbrücke · H-Brücke: bipolar und unipolar · Wie viel Spannung bekommt der Motor? · Bremschopper bemessen · Laden und Entladen über einen Wandler · Akkupaket 10S4P · Wie viele Module in einen String?."
+---
+
+import Stufe from '../../../components/Stufe.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+## PWM an der Halbbrücke
+
+<Stufe wert="grundlagen" />
+
+Ein Gleichstrommotor hängt an einer Halbbrücke mit $U_\mathrm{B} = 12\,\mathrm{V}$. Er soll im Mittel mit **9 V** betrieben werden.
+Die PWM-Frequenz beträgt $20\,\mathrm{kHz}$.
+
+**Gesucht:** Tastverhältnis $D$, Einschaltzeit $t_\mathrm{ein}$ des oberen MOSFETs pro Periode
+
+<Loesung>
+
+$$
+D = \frac{U_\mathrm{M}}{U_\mathrm{B}} = \frac{9\,\mathrm{V}}{12\,\mathrm{V}} = 0{,}75
+\qquad
+T = \frac{1}{20\,\mathrm{kHz}} = 50\,\mu\mathrm{s}
+\qquad
+t_\mathrm{ein} = D \cdot T = 37{,}5\,\mu\mathrm{s}
+$$
+
+Warum 20 kHz? Diese Frequenz liegt oberhalb des Hörbereichs – der Motor „pfeift“ nicht.
+
+</Loesung>
+
+## H-Brücke: bipolar und unipolar
+
+<Stufe wert="standard" />
+
+Eine H-Brücke an 48 V soll an einem Motor im Mittel −15 V erzeugen.
+
+1. Welches Tastverhältnis ist bei bipolarer Ansteuerung nötig?
+2. Nenne eine passende unipolare Ansteuerung.
+3. Welches Tastverhältnis ergibt bipolar genau 0 V, und was ist dabei der Nachteil?
+
+<Loesung>
+
+1. $\bar{U} = (2D - 1) \cdot U_\mathrm{B}$ → $D = \tfrac{1}{2}\left(1 + \dfrac{-15}{48}\right) = 0{,}344$
+2. $D_1 - D_2 = -15/48 = -0{,}3125$, zum Beispiel $D_1 = 0$ und $D_2 = 0{,}3125$. Der linke Zweig liegt fest auf 0 V.
+3. $D = 0{,}5$. Die Last sieht ständig Sprünge zwischen +48 V und −48 V, der Stromrippel ist am größten – obwohl der Motor stehen soll. Unipolar ist er in diesem Punkt null.
+
+</Loesung>
+
+## Wie viel Spannung bekommt der Motor?
+
+<Stufe wert="standard" />
+
+Ein kleiner Frequenzumrichter wird einphasig mit 230 V versorgt.
+
+1. Wie hoch ist die Zwischenkreisspannung im Leerlauf?
+2. Welche Leiterspannung liefert er mit Sinus-PWM höchstens, welche mit Raumzeigermodulation?
+3. Ein Asynchronmotor hat das Typenschild „230/400 V Δ/Y“. Wie muss er angeschlossen werden?
+4. Wie groß ist $m$, wenn bei 25 Hz die halbe Nennspannung anliegen soll (Sinus-PWM)?
+
+<Loesung>
+
+1. $U_\mathrm{ZK} = \sqrt{2} \cdot 230\,\mathrm{V} = 325\,\mathrm{V}$
+2. $0{,}612 \cdot 325\,\mathrm{V} = 199\,\mathrm{V}$ · $325\,\mathrm{V}/\sqrt{2} = 230\,\mathrm{V}$
+3. Im **Dreieck**: Dann braucht jede Wicklung 230 V – genau das, was der Umrichter liefern kann. Im Stern wären 400 V nötig.
+4. $m = \dfrac{115\,\mathrm{V}}{0{,}612 \cdot 325\,\mathrm{V}} = 0{,}58$
+
+</Loesung>
+
+## Bremschopper bemessen
+
+<Stufe wert="vertiefung" />
+
+Ein Umrichter hat einen Zwischenkreis mit 680 µF bei 560 V. Beim Bremsen kommen 800 J an.
+
+1. Wie hoch würde die Spannung ohne Schutz steigen?
+2. Ein Bremschopper schaltet bei 720 V einen Widerstand von 60 Ω zu. Wie viel Energie nimmt der Kondensator bis dahin auf, wie viel der Widerstand?
+3. Wie groß sind Leistung und Strom im Widerstand?
+4. Wie lange muss er insgesamt mindestens eingeschaltet sein?
+
+<Loesung>
+
+1. $U_2 = \sqrt{(560\,\mathrm{V})^2 + \dfrac{2 \cdot 800\,\mathrm{J}}{680\,\mathrm{\mu F}}} = 1633\,\mathrm{V}$ – die Kondensatoren und Transistoren wären längst zerstört.
+2. Kondensator: $\tfrac{1}{2} \cdot 680\,\mathrm{\mu F} \cdot (720^2 - 560^2)\,\mathrm{V^2} = 70\,\mathrm{J}$ · Widerstand: rund 730 J
+3. $P = \dfrac{(720\,\mathrm{V})^2}{60\,\Omega} = 8{,}6\,\mathrm{kW}$ · $I = 12\,\mathrm{A}$
+4. $t = 730\,\mathrm{J}/8{,}64\,\mathrm{kW} = 85\,\mathrm{ms}$
+
+Der Widerstand muss 8,6 kW nur kurz aushalten. Wie oft pro Minute gebremst wird, bestimmt seine **Dauerleistung**: bei einer Bremsung alle 10 s sind es 73 W.
+
+</Loesung>
+
+## Laden und Entladen über einen Wandler
+
+<Stufe wert="standard" />
+
+Ein bidirektionaler Wandler verbindet einen 48-V-Bus mit einem Akku (36 V). Drossel: 33 µH, Gesamtwiderstand im Strompfad: 80 mΩ, Wirkungsgrad 94 %.
+
+1. Wie groß sind Tastverhältnis und Busstrom, wenn der Akku mit 8 A geladen wird?
+2. Welcher Busstrom fließt beim Entladen mit 8 A?
+3. Das Tastverhältnis ist um 0,01 zu groß. Wie schnell steigt der Strom, und auf welchen Zusatzstrom läuft er zu?
+
+<Loesung>
+
+1. $D \approx 36/48 = 0{,}75$ · $P_\mathrm{Akku} = 288\,\mathrm{W}$ → $P_\mathrm{Bus} = 288\,\mathrm{W}/0{,}94 = 306\,\mathrm{W}$ → $I_\mathrm{Bus} = 6{,}4\,\mathrm{A}$
+2. Jetzt liefert der Akku 288 W, am Bus kommen $0{,}94 \cdot 288\,\mathrm{W} = 271\,\mathrm{W}$ an: $5{,}6\,\mathrm{A}$ in den Bus.
+3. $\Delta U = 0{,}01 \cdot 48\,\mathrm{V} = 0{,}48\,\mathrm{V}$ → $\dfrac{0{,}48\,\mathrm{V}}{33\,\mathrm{\mu H}} = 14{,}5\,\mathrm{A/ms}$, Endwert $\dfrac{0{,}48\,\mathrm{V}}{80\,\mathrm{m\Omega}} = 6\,\mathrm{A}$
+
+Ein Prozent Fehler verdoppelt fast den Strom – darum braucht der Wandler einen Stromregler.
+
+</Loesung>
+
+## Akkupaket 10S4P
+
+<Stufe wert="grundlagen" />
+
+Eine Lithium-Ionen-Zelle hat 3,0 Ah, 3,6 V Nennspannung, 4,2 V Ladeschluss, 2,5 V Entladeschluss und erlaubt 0,5 C Ladestrom.
+
+1. Wie groß sind Nennspannung, Kapazität und Energie eines Pakets 10S4P?
+2. In welchem Bereich liegt die Paketspannung?
+3. Wie groß ist der größte Ladestrom, und welche Leistung muss das Ladegerät höchstens liefern?
+
+<Loesung>
+
+1. $10 \cdot 3{,}6\,\mathrm{V} = 36\,\mathrm{V}$ · $4 \cdot 3{,}0\,\mathrm{Ah} = 12\,\mathrm{Ah}$ · $36\,\mathrm{V} \cdot 12\,\mathrm{Ah} = 432\,\mathrm{Wh}$
+2. 25 V (leer) bis 42 V (voll). Die angeschlossene Elektronik muss den ganzen Bereich vertragen.
+3. $0{,}5 \cdot 12\,\mathrm{A} = 6\,\mathrm{A}$ · $42\,\mathrm{V} \cdot 6\,\mathrm{A} = 252\,\mathrm{W}$ – nur in dem Moment, in dem die 42 V gerade erreicht sind.
+
+</Loesung>
+
+## Wie viele Module in einen String?
+
+<Stufe wert="vertiefung" />
+
+Ein Solarmodul hat laut Datenblatt $U_\mathrm{MPP} = 37{,}5\,\mathrm{V}$, $I_\mathrm{MPP} = 10{,}8\,\mathrm{A}$, $U_\mathrm{OC} = 45{,}2\,\mathrm{V}$, $\alpha_U = -0{,}27\,\mathrm{\%/K}$ und $\alpha_P = -0{,}34\,\mathrm{\%/K}$ (25 °C Zelltemperatur). Der Wechselrichter verträgt höchstens 600 V. Rechne mit −15 °C an einem Wintermorgen.
+
+1. Wie viele Module dürften es sein, wenn man nur die Leerlaufspannung bei 25 °C betrachtet?
+2. Wie viele sind es wirklich?
+3. Welche Leistung liefert der String bei 1000 W/m² und 25 °C, welche bei 65 °C Zelltemperatur?
+
+<Loesung>
+
+1. $600/45{,}2 = 13{,}3$ → 13 Module
+2. $U_\mathrm{OC}(-15\,\mathrm{°C}) = 45{,}2\,\mathrm{V} \cdot (1 + 0{,}0027 \cdot 40) = 50{,}1\,\mathrm{V}$ → $600/50{,}1 = 11{,}98$ → **11 Module**. Zwölf lägen mit 601 V knapp darüber.
+3. $11 \cdot 37{,}5\,\mathrm{V} \cdot 10{,}8\,\mathrm{A} = 4{,}46\,\mathrm{kW}$ · bei 65 °C: $4{,}46\,\mathrm{kW} \cdot (1 - 0{,}0034 \cdot 40) = 3{,}85\,\mathrm{kW}$, also rund 14 % weniger
+
+Mit 13 Modulen hätte der Wechselrichter vermutlich den ersten kalten, sonnigen Wintertag nicht überlebt.
+
+</Loesung>

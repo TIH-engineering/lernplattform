@@ -20,7 +20,7 @@ const strich = (x1, y1, x2, y2, extra = '') => `<line x1="${x1}" y1="${y1}" x2="
 /** Formelzeichen mit Index, z. B. sym('U','e') → U_e (Zeichen kursiv, Index aufrecht) */
 const sym = (haupt, index = '', kursiv = true) =>
 	`<tspan${kursiv ? ' font-style="italic"' : ''}>${haupt}</tspan>` +
-	(index ? `<tspan font-size="0.72em" dy="0.35em">${index}</tspan><tspan dy="-0.35em"></tspan>` : '');
+	(index ? `<tspan font-size="0.72em" dy="0.35em">${index}</tspan><tspan dy="-0.252em">&#8203;</tspan>` : '');
 
 /** Beschriftung */
 const text = (x, y, inhalt, anker = 'middle', extra = '') =>
@@ -2574,4 +2574,311 @@ speichere('mtrs/wheatstone.svg', 520, 280, 'Wheatstone-Messbrücke mit Diagonals
 		draht([650, yd + 25], [650, yd + 95], [400, yd + 95]) + punkt(650, yd + 25) + block(300, yd + 75, 100, 40, 'Sensor') +
 		draht([300, yd + 95], [80, yd + 95]) + pfeil(80, yd + 95, 80, yd + 39),
 	);
+}
+
+// ======================================================================
+// MRT-Erweiterung (30.12.2026): Sensormodule, Bode/PT2, Komparator, Messkette, Antriebe, Umrichter, Regelungstechnik
+// ======================================================================
+{
+	const BLAU = 'var(--ds-signal-1, #0b72c4)';
+	const ORANGE = 'var(--ds-signal-2, #b45a00)';
+	const klein = 'font-size="12"', mini = 'font-size="11"';
+	const linie = (pts, extra = '') => `<polyline points="${p(pts.map(([x, y]) => [+x.toFixed(2), +y.toFixed(2)]))}" ${extra}/>`;
+	const kurve = (f, t0, t1, X, Y, n = 300) => Array.from({ length: n + 1 }, (_, i) => { const t = t0 + ((t1 - t0) * i) / n; return [X(t), Y(f(t))]; });
+	const gestrichelt = (x1, y1, x2, y2, farbe = 'currentColor') => strich(x1, y1, x2, y2, `stroke-dasharray="6 4" stroke-width="1.5" stroke="${farbe}"`);
+	const zahl = (v) => String(v).replace('.', ',').replace('-', '−');
+	/** Blöcke nebeneinander mit Pfeilen: [[Zeile1, Zeile2], …] */
+	const kette = (x, y, b, h, abstand, bloecke, akzent = -1) =>
+		bloecke.map((z, i) => kasten(x + i * (b + abstand), y, b, h, z, i === akzent ? `stroke="${AKZENT}" stroke-width="3"` : '') +
+			(i < bloecke.length - 1 ? pfeil(x + i * (b + abstand) + b, y + h / 2, x + (i + 1) * (b + abstand), y + h / 2) : '')).join('');
+	/** Achsenkreuz mit Teilstrichen; X/Y bilden Werte auf Pixel ab */
+	const feld = (x0, y0, x1, y1, X, Y, xt, yt, xl, yl, raster = true) =>
+		xt.map(([v, s]) => (raster ? strich(X(v), y0, X(v), y1, 'stroke-width="0.7" opacity="0.25"') : '') + strich(X(v), y0 - 4, X(v), y0 + 4, 'stroke-width="1.2"') + text(X(v), y0 + 18, s ?? zahl(v), 'middle', mini)).join('') +
+		yt.map(([v, s]) => (raster ? strich(x0, Y(v), x1, Y(v), 'stroke-width="0.7" opacity="0.25"') : '') + strich(x0 - 4, Y(v), x0 + 4, Y(v), 'stroke-width="1.2"') + text(x0 - 8, Y(v) + 4, s ?? zahl(v), 'end', mini)).join('') +
+		pfeil(x0, y0, x0, y1 - 14) + pfeil(x0, y0, x1 + 14, y0) + text(x1 + 12, y0 - 8, xl, 'end', klein) + text(x0 + 8, y1 - 6, yl, 'start', klein);
+	const legende = (x, y, e) => e.map(([t, f, dash], i) => strich(x, y + i * 18, x + 24, y + i * 18, `stroke="${f}" stroke-width="2.5"${dash ? ' stroke-dasharray="6 4"' : ''}`) + text(x + 30, y + i * 18 + 4, t, 'start', klein)).join('');
+	const lin = (a, b, pa, pb) => (v) => pa + ((v - a) / (b - a)) * (pb - pa);
+	const lg = (a, b, pa, pb) => (v) => pa + (Math.log10(v / a) / Math.log10(b / a)) * (pb - pa);
+
+	// ---- Etappe 2: Sensormodule ----
+	speichere('mtrs/hx711-kette.svg', 700, 150, 'Messkette einer Waage: Wägezelle, HX711 mit Verstärker und Umsetzer, Mikrocontroller',
+		kasten(10, 45, 130, 60, ['Wägezelle', '4 DMS, 2 mV/V']) + pfeil(140, 75, 200, 75) + text(170, 65, 'mV', 'middle', klein) +
+		`<rect x="190" y="18" width="290" height="104" rx="8" stroke="${AKZENT}" stroke-dasharray="6 4"/>` + text(335, 36, 'HX711', 'middle', `font-weight="600" fill="${AKZENT}"`) +
+		kasten(202, 48, 120, 54, ['Verstärker', 'V = 128']) + pfeil(322, 75, 350, 75) + kasten(350, 48, 120, 54, ['Sigma-Delta-', 'ADC, 24 Bit']) +
+		pfeil(470, 75, 550, 75) + text(516, 65, 'Daten, Takt', 'middle', mini) + kasten(550, 45, 140, 60, ['Mikrocontroller', 'Tara, Kalibrierung']));
+	{
+		const x0 = 90, z = (y, pts, f) => linie(pts.map(([x, v]) => [x0 + x, y - v * 26]), `stroke="${f}" stroke-width="2.5"`);
+		let schall = ''; for (let i = 0; i < 8; i++) schall += strich(x0 + 62 + i * 6, 88, x0 + 62 + i * 6, 112, `stroke="${ORANGE}"`);
+		speichere('mtrs/hcsr04-zeit.svg', 640, 230, 'Zeitverlauf HC-SR04: kurzer Startimpuls, acht Ultraschallschwingungen, Echo-Impuls mit der Laufzeit t',
+			text(x0 - 12, 45, 'Trig', 'end') + z(50, [[0, 0], [30, 0], [30, 1], [50, 1], [50, 0], [520, 0]], 'currentColor') + text(x0 + 62, 38, 'mindestens 10 µs', 'start', klein) +
+			text(x0 - 12, 105, 'Schall', 'end') + strich(x0, 100, x0 + 520, 100, 'stroke-width="1.2"') + schall + text(x0 + 116, 94, '40-kHz-Paket', 'start', klein) +
+			text(x0 - 12, 170, 'Echo', 'end') + z(175, [[0, 0], [110, 0], [110, 1], [400, 1], [400, 0], [520, 0]], BLAU) +
+			mass(x0 + 110, 192, x0 + 400, 192) + text(x0 + 255, 212, 'Laufzeit ' + sym('t') + ' (hin und zurück)', 'middle', klein));
+	}
+	{
+		const x0 = 40, k = 46, y0 = 290; let g = '';
+		for (let i = 0; i <= 10; i++) g += strich(x0 + i * k, y0 - 6 * k, x0 + i * k, y0, 'stroke-width="0.8" opacity="0.35"');
+		for (let i = 0; i <= 6; i++) g += strich(x0, y0 - i * k, x0 + 10 * k, y0 - i * k, 'stroke-width="0.8" opacity="0.35"');
+		const pts = [[0, 4.9]]; for (const t of [1, 3, 5, 7, 9]) pts.push([t, 4.9], [t + 0.06, 3.4], [t + 0.25, 4.2], [t + 0.5, 4.7], [t + 0.8, 4.9]); pts.push([10, 4.9]);
+		speichere('mtrs/spannungseinbruch.svg', 540, 310, 'Oszilloskopbild der 5-V-Versorgung mit kurzen Einbrüchen alle zwei Kästchen',
+			g + `<rect x="${x0}" y="${y0 - 6 * k}" width="${10 * k}" height="${6 * k}"/>` + linie(pts.map(([x, y]) => [x0 + x * k, y0 - y * k]), `stroke="${ORANGE}" stroke-width="2.5"`) +
+			text(x0 - 6, y0 + 4, '0 V', 'end', klein) + gestrichelt(x0, y0 - 4.3 * k, x0 + 10 * k, y0 - 4.3 * k, BLAU) + text(x0 + 10 * k - 8, y0 - 2.4 * k, 'gestrichelt: Mindestspannung 4,3 V', 'end', `${mini} fill="${BLAU}"`));
+	}
+
+	// ---- Etappe 3: Bode, PT2, Komparator, Pegel, ADC-Eingang, Messkette ----
+	{
+		const X = lg(2, 20000, 70, 590), Y = lin(-40, 20, 250, 30);
+		const G = (w) => 20 * Math.log10((5 * Math.hypot(1, w / 200)) / (Math.hypot(1, w / 20) * Math.hypot(1, w / 2000)));
+		const lk = (f, a, b) => Array.from({ length: 201 }, (_, i) => { const w = a * (b / a) ** (i / 200); return [X(w), Y(f(w))]; });
+		speichere('mtrs/bode-pol-nullstelle.svg', 640, 290, 'Bode-Diagramm mit Polstellen bei 20 und 2000 1/s und einer Nullstelle bei 200 1/s',
+			feld(70, 250, 590, 30, X, Y, [[2, '2'], [20, '20'], [200, '200'], [2000, '2000'], [20000, '20 000']], [[-40], [-20], [0], [20]], sym('ω') + ' in 1/s', '|' + sym('G') + '| in dB') +
+			linie([[X(2), Y(14)], [X(20), Y(14)], [X(200), Y(-6)], [X(2000), Y(-6)], [X(20000), Y(-26)]], `stroke="${ORANGE}" stroke-width="2" stroke-dasharray="7 4"`) +
+			linie(lk(G, 2, 20000), `stroke="${BLAU}" stroke-width="2.5"`) +
+			text(X(20), Y(14) - 10, 'Pol', 'middle', klein) + text(X(200), Y(-6) + 26, 'Nullstelle', 'middle', klein) + text(X(2000), Y(-6) - 12, 'Pol', 'middle', klein) +
+			legende(440, 46, [['exakt', BLAU], ['Geraden', ORANGE, true]]));
+		const X2 = lg(0.1, 10, 70, 330), Y2 = lin(-40, 20, 250, 30), Xt = lin(0, 20, 400, 650), Yt = lin(0, 1.8, 250, 30);
+		const farben = [[0.1, ORANGE, ''], [0.4, 'currentColor', 'stroke-dasharray="6 4"'], [0.707, BLAU, '']];
+		const h = (D) => (x) => -20 * Math.log10(Math.hypot(1 - x * x, 2 * D * x));
+		const sp = (D) => (t) => { const wd = Math.sqrt(1 - D * D); return 1 - Math.exp(-D * t) * (Math.cos(wd * t) + (D / wd) * Math.sin(wd * t)); };
+		const lk2 = (f) => Array.from({ length: 401 }, (_, i) => { const w = 0.1 * 100 ** (i / 400); return [X2(w), Y2(f(w))]; });
+		speichere('mtrs/pt2-daempfung.svg', 690, 310, 'PT2-Glied bei Dämpfung 0,1, 0,4 und 0,707: links Betragsgang mit Resonanzspitze, rechts Sprungantwort mit Überschwingen',
+			feld(70, 250, 330, 30, X2, Y2, [[0.1], [1], [10]], [[-40], [-20], [0], [20]], sym('ω') + '/' + sym('ω', '0'), '|' + sym('G') + '| in dB') +
+			feld(400, 250, 650, 30, Xt, Yt, [[0], [5], [10], [15], [20]], [[0], [0.5], [1], [1.5]], sym('ω', '0') + sym('t'), 'Sprungantwort') +
+			farben.map(([D, f, d]) => linie(lk2(h(D)), `stroke="${f}" stroke-width="2.2" ${d}`) + linie(kurve(sp(D), 0, 20, Xt, Yt), `stroke="${f}" stroke-width="2.2" ${d}`)).join('') +
+			[0.1, 0.4, 0.707].map((D, i) => strich(180 + i * 130, 294, 204 + i * 130, 294, `stroke="${farben[i][1]}" stroke-width="2.5" ${farben[i][2]}`) + text(210 + i * 130, 298, sym('D') + ' = ' + zahl(D), 'start', klein)).join(''));
+	}
+	{
+		const o1 = opv(300, 90, true), o2 = opv(300, 190, true);
+		speichere('mtrs/fensterkomparator.svg', 620, 260, 'Fensterkomparator aus zwei Komparatoren mit offenem Kollektor und gemeinsamem Pull-up',
+			opv(300, 80) + opv(300, 190) +
+			klemme(80, 135) + text(70, 140, sym('u', 'e'), 'end') + draht([84, 135], [150, 135]) + punkt(150, 135) + draht([150, 135], [150, 64], [270, 64]) + draht([150, 135], [150, 206], [270, 206]) +
+			draht([240, 96], [270, 96]) + klemme(236, 96) + text(226, 101, sym('U', 'max'), 'end') + draht([240, 174], [270, 174]) + klemme(236, 174) + text(226, 179, sym('U', 'min'), 'end') +
+			draht([342, 80], [420, 80], [420, 190], [342, 190]) + punkt(420, 135) + draht([420, 135], [500, 135]) + klemme(504, 135) + text(514, 140, 'OK', 'start', 'font-weight="600"') +
+			widerstand(460, 40, 460, 135) + punkt(460, 135) + text(476, 92, sym('R', 'P'), 'start') + strich(446, 40, 474, 40) + text(460, 30, '+3,3 V', 'middle', klein) +
+			text(300, 246, 'High nur, wenn ' + sym('U', 'min') + ' &lt; ' + sym('u', 'e') + ' &lt; ' + sym('U', 'max') + ' (Open Collector)', 'middle', klein));
+	}
+	{
+		const X = lin(0, 4, 90, 600), Y = lin(0, 3, 150, 20), tri = (t) => { const u = t % 1; return 0.5 + 2 * (u < 0.5 ? 2 * u : 2 - 2 * u); };
+		const Us = 1.7, D = (Us - 0.5) / 2, rect = [];
+		for (let k = 0; k < 4; k++) rect.push([k, 1], [k + D / 2, 1], [k + D / 2, 0], [k + 1 - D / 2, 0], [k + 1 - D / 2, 1], [k + 1, 1]);
+		speichere('mtrs/pwm-dreieck.svg', 640, 240, 'PWM-Erzeugung: Ein Komparator vergleicht den Sollwert mit einem Dreieck, der Ausgang ist High, solange der Sollwert größer ist',
+			pfeil(90, 150, 90, 10) + pfeil(90, 150, 620, 150) + [0.5, 1.7, 2.5].map((v) => strich(86, Y(v), 94, Y(v)) + text(80, Y(v) + 4, zahl(v) + ' V', 'end', mini)).join('') +
+			linie(kurve(tri, 0, 4, X, Y, 400), 'stroke-width="2"') + strich(90, Y(Us), 600, Y(Us), `stroke="${ORANGE}" stroke-width="2.5"`) + text(604, Y(Us) - 6, sym('U', 'soll'), 'end', `fill="${ORANGE}"`) +
+			linie(rect.map(([t, v]) => [X(t), 215 - v * 36]), `stroke="${BLAU}" stroke-width="2.5"`) + text(80, 200, 'Ausgang', 'end', klein) + text(80, 216, sym('D') + ' = 60 %', 'end', klein));
+	}
+	speichere('mtrs/pegelanpassung.svg', 640, 250, 'Pegelanpassung: drei Widerstände und ein Spannungsfolger bilden plus minus 10 Volt auf 0 bis 3 Volt ab',
+		klemme(40, 90) + text(40, 74, sym('u', 'e')) + text(40, 116, '±10 V', 'middle', klein) + draht([44, 90], [70, 90]) + widerstand(70, 90, 190, 90) + text(130, 72, sym('R', '1') + ' = 100 kΩ', 'middle', klein) +
+		draht([190, 90], [330, 90]) + punkt(210, 90) + punkt(280, 90) + widerstand(210, 90, 210, 20) + text(224, 52, sym('R', '2') + ' = 30 kΩ', 'start', klein) + strich(196, 20, 224, 20) + text(210, 12, '+3 V', 'middle', klein) +
+		widerstand(280, 90, 280, 190) + masse(280, 190) + text(266, 146, sym('R', '3') + ' = 43 kΩ', 'end', klein) +
+		draht([330, 90], [330, 156], [400, 156]) + opv(430, 140) + draht([400, 124], [380, 124], [380, 80], [500, 80], [500, 140]) + draht([472, 140], [540, 140]) + punkt(500, 140) + klemme(544, 140) + text(554, 138, sym('u', 'a'), 'start') + text(554, 156, '0 … 3 V', 'start', klein));
+	{
+		speichere('mtrs/adc-eingang.svg', 620, 210, 'Eingang eines SAR-Umsetzers: Quelle mit Innenwiderstand, Kondensator am Eingang, Abtastschalter und Abtastkondensator',
+			quelle(60, 170, 60, 60) + text(34, 120, sym('U', 'q'), 'end') + draht([60, 60], [60, 40], [90, 40]) + widerstand(90, 40, 180, 40) + text(135, 24, sym('R', 'Q')) + draht([180, 40], [300, 40]) +
+			punkt(230, 40) + kondensator(230, 40, 230, 170) + text(250, 110, sym('C', 'F'), 'start') + draht([60, 170], [470, 170]) + punkt(230, 170) + masse(140, 170) +
+			`<rect x="290" y="6" width="250" height="194" rx="8" stroke="${AKZENT}" stroke-dasharray="6 4"/>` + text(530, 26, 'im ADC', 'end', `${klein} fill="${AKZENT}"`) +
+			schalter(300, 40, 370, 40) + widerstand(370, 40, 450, 40) + text(410, 24, sym('R', 'SW')) + draht([450, 40], [470, 40]) + kondensator(470, 40, 470, 170) + text(490, 110, sym('C', 'S'), 'start'));
+	}
+	speichere('mtrs/messkette-zweige.svg', 720, 220, 'Messkette mit zwei Zweigen: oben messen über Filter, Umsetzer und Software, unten schützen über Komparator und Abschaltung',
+		kette(10, 30, 105, 56, 35, [['Sensor'], ['Verstärker'], ['Filter'], ['ADC'], ['Software', 'Kalibrierung']]) +
+		draht([262, 58], [262, 152]) + punkt(262, 58) + pfeil(262, 152, 290, 152) +
+		kasten(290, 124, 110, 56, ['Komparator', 'Schwelle'], `stroke="${ORANGE}"`) + pfeil(400, 152, 435, 152) + kasten(435, 124, 110, 56, ['Abschaltung', 'in Hardware'], `stroke="${ORANGE}"`) +
+		text(700, 20, 'messen: genau, langsam', 'end', klein) + text(558, 148, 'schützen: schnell,', 'start', klein) + text(558, 164, 'ohne Software', 'start', klein) + text(345, 206, 'Abgriff vor dem Filter!', 'middle', `${klein} fill="${ORANGE}"`));
+	// ---- Etappe 4: Transformator, Timer, Umrichter, Akku, Photovoltaik, Antriebsregelung ----
+	speichere('leistungselektronik/trafo-ersatzschaltbild.svg', 660, 230, 'Ersatzschaltbild des realen Transformators mit Wicklungswiderständen, Streuinduktivitäten, Hauptinduktivität und idealem Übertrager',
+		klemme(40, 50) + klemme(40, 190) + widerstand(44, 50, 130, 50) + text(87, 32, sym('R', '1')) + spule(130, 50, 230, 50) + text(180, 32, sym('L', 'S1')) +
+		punkt(250, 50) + draht([230, 50], [330, 50]) + spule(250, 50, 250, 190) + text(236, 124, sym('L', 'M'), 'end') + punkt(250, 190) + draht([44, 190], [330, 190]) +
+		spule(330, 50, 330, 190) + spule(372, 50, 372, 190) + strich(347, 78, 347, 162, 'stroke-width="2.5"') + strich(355, 78, 355, 162, 'stroke-width="2.5"') + text(351, 212, 'ideal ' + sym('N', '1') + ' : ' + sym('N', '2'), 'middle', klein) +
+		draht([372, 50], [410, 50]) + spule(410, 50, 510, 50) + text(460, 32, sym('L', 'S2')) + widerstand(510, 50, 600, 50) + text(555, 32, sym('R', '2')) + klemme(604, 50) + draht([372, 190], [600, 190]) + klemme(604, 190) +
+		pfeil(40, 66, 40, 174, BLAU) + text(26, 125, sym('u', '1'), 'end') + pfeil(604, 66, 604, 174, BLAU) + text(618, 125, sym('u', '2'), 'start'));
+	{
+		const X = lin(0, 2, 90, 600), u = (t) => 2 * Math.abs(((t % 1) + 1) % 1 - 0.5); // mittenzentriert: Spitze bei t = 0, 1
+		const dr = (t) => 1 - u(t), Y = lin(0, 1, 140, 30), c = 0.6, a = (1 - c) / 2, tt = 0.045;
+		const H = [], Lo = []; const o = 200, n = 262, h = 34;
+		const s = (pts, y) => linie(pts.map(([t, v]) => [X(t), y - v * h]), 'stroke-width="2.5"');
+		H.push([0, 1]); Lo.push([0, 0]);
+		for (let k = 0; k < 2; k++) {
+			const an = k + c / 2, ab = k + 1 - c / 2;
+			H.push([an, 1], [an, 0], [ab + tt, 0], [ab + tt, 1]); Lo.push([an + tt, 0], [an + tt, 1], [ab, 1], [ab, 0]);
+		}
+		H.push([2, 1]); Lo.push([2, 0]);
+		speichere('leistungselektronik/timer-pwm.svg', 640, 300, 'Mittenzentrierte PWM: Der Timer zählt auf und ab, der Vergleichswert legt den Tastgrad fest, zwischen den beiden Ausgängen liegt eine Totzeit',
+			pfeil(90, 140, 90, 16) + pfeil(90, 140, 620, 140) + text(84, 34, 'Endwert', 'end', mini) + text(84, 144, '0', 'end', mini) + text(100, 14, 'Zählerstand', 'start', mini) +
+			linie(kurve((t) => dr(t), 0, 2, X, Y, 200), 'stroke-width="2"') + strich(90, Y(c), 600, Y(c), `stroke="${ORANGE}" stroke-width="2.5"`) + text(84, Y(c) + 4, 'Vergleich', 'end', `${mini} fill="${ORANGE}"`) +
+			`<g stroke="${BLAU}">` + s(H, o) + '</g>' + s(Lo, n) + text(80, o - 12, 'oben', 'end', klein) + text(80, n - 12, 'unten', 'end', klein) +
+			[c / 2, 1 - c / 2].map((t) => `<rect x="${X(t)}" y="${o - h - 4}" width="${X(tt) - X(0)}" height="${n - o + h + 8}" fill="${ORANGE}" opacity="0.18" stroke="none"/>`).join('') +
+			text(X(0.5), 288, 'farbig hinterlegt: Totzeit, beide Schalter aus', 'middle', klein));
+	}
+	{
+		// Lastsprung am Tiefsetzsteller 24 V → 12 V, 33 µH, 150 µF, 1 A → 3 A: fester Tastgrad und Stromregelung
+		const L = 33e-6, C = 150e-6, esr = 0.012, rl = 0.03, dt = 5e-8;
+		const lauf = (reg) => {
+			let i = 1, v = 12, I = 0; const out = [];
+			for (let k = 0; k <= 16000; k++) {
+				const t = k * dt, last = t > 1e-4 ? 3 : 1, ua = v + (i - last) * esr;
+				let usw = 12 + rl * 1;
+				if (reg) { const e = 12 - ua; I += e * 30000 * dt; const is = 1 + 4 * e + I; usw = Math.max(0, Math.min(24, 12 + 1.2 * (is - i))); }
+				i += ((usw - rl * i - ua) / L) * dt; v += ((i - last) / C) * dt;
+				if (k % 40 === 0) out.push([t * 1e6, ua]);
+			}
+			return out;
+		};
+		const a = lauf(false), b = lauf(true), X = lin(0, 800, 80, 600), Y = lin(10.8, 12.8, 230, 30);
+		console.log('  Lastsprung: fest min', Math.min(...a.map((q) => q[1])).toFixed(2), ' geregelt min', Math.min(...b.map((q) => q[1])).toFixed(2), 'Ende', b.at(-1)[1].toFixed(3));
+		speichere('leistungselektronik/lastsprung.svg', 640, 280, 'Lastsprung an einem Tiefsetzsteller: Mit festem Tastgrad schwingt die Ausgangsspannung lange nach, mit Regelung bricht sie nur kurz ein',
+			feld(80, 230, 600, 30, X, Y, [[0], [200], [400], [600], [800]], [[11], [11.5], [12], [12.5]], sym('t') + ' in µs', sym('U', 'a') + ' in V') +
+			linie(a.map(([t, v]) => [X(t), Y(v)]), `stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6 4"`) + linie(b.map(([t, v]) => [X(t), Y(v)]), `stroke="${BLAU}" stroke-width="2.5"`) +
+			text(X(100), 264, 'Last: 1 A → 3 A', 'middle', klein) + legende(400, 200, [['fester Tastgrad', ORANGE, true], ['geregelt', BLAU]]));
+	}
+	{
+		let g = draht([60, 40], [430, 40]) + draht([60, 250], [430, 250]) + kondensator(60, 40, 60, 250) + text(40, 150, sym('U', 'ZK'), 'end');
+		['U', 'V', 'W'].forEach((n, i) => {
+			const x = 170 + i * 110, y = 115 + i * 30;
+			g += nmos(x, 80, { bodyDiode: true }) + nmos(x, 210, { bodyDiode: true }) + draht([x, 40], [x, 50]) + draht([x, 110], [x, 180]) + draht([x, 240], [x, 250]) + punkt(x, 40) + punkt(x, 250) +
+				punkt(x, y) + text(x - 36, 66, 'S' + (2 * i + 1), 'end', klein) + text(x - 36, 200, 'S' + (2 * i + 2), 'end', klein) + draht([x, y], [500, y]) + text(486, y - 6, n, 'end', klein);
+		});
+		g += `<circle cx="545" cy="145" r="42"/>` + text(545, 142, 'M', 'middle', 'font-weight="600"') + text(545, 162, '3 ~', 'middle', klein) + draht([500, 115], [515, 115]) + draht([500, 145], [503, 145]) + draht([500, 175], [515, 175]);
+		speichere('leistungselektronik/b6-bruecke.svg', 610, 275, 'Drehstrombrücke B6: drei Halbbrücken an einem gemeinsamen Zwischenkreis versorgen die drei Stränge eines Motors', g);
+	}
+	{
+		const X = lin(0, 1, 80, 600), Yo = lin(-1, 1, 160, 30), n = 15, m = 0.85, tri = (t) => { const u = (t * n + 0.25) % 1; return u < 0.5 ? -1 + 4 * u : 3 - 4 * u; }, ref = (t) => m * Math.sin(2 * Math.PI * t);
+		const pul = []; let alt = null; for (let i = 0; i <= 6000; i++) { const t = i / 6000, v = ref(t) > tri(t) ? 1 : 0; if (v !== alt) { if (alt !== null) pul.push([t, alt]); pul.push([t, v]); alt = v; } } pul.push([1, alt]);
+		const Yu = lin(0, 1, 280, 200);
+		speichere('leistungselektronik/sinus-pwm.svg', 640, 320, 'Sinus-PWM: Der sinusförmige Sollwert wird mit einem Dreieck verglichen; die Pulsbreite am Ausgang folgt dem Sinus',
+			strich(80, Yo(0), 600, Yo(0), 'stroke-width="0.8" opacity="0.4"') + linie(kurve(tri, 0, 1, X, Yo, 1200), 'stroke-width="1.2" opacity="0.7"') + linie(kurve(ref, 0, 1, X, Yo), `stroke="${ORANGE}" stroke-width="3"`) +
+			text(72, 60, 'Sollwert', 'end', `${mini} fill="${ORANGE}"`) + text(72, 76, 'Dreieck', 'end', mini) +
+			linie(pul.map(([t, v]) => [X(t), Yu(v)]), `stroke="${BLAU}" stroke-width="2"`) + linie(kurve((t) => 0.5 + 0.5 * ref(t), 0, 1, X, Yu), `stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6 4"`) +
+			text(72, 204, sym('U', 'ZK'), 'end', klein) + text(72, 284, '0', 'end', klein) + text(340, 308, 'gestrichelt: Mittelwert der Pulse', 'middle', klein));
+	}
+	{
+		const cx = 180, cy = 170, r = 120, pt = (g, l = r) => [cx + l * Math.cos((g * Math.PI) / 180), cy - l * Math.sin((g * Math.PI) / 180)];
+		const namen = ['100', '110', '010', '011', '001', '101']; let g = `<polygon points="${p([0, 60, 120, 180, 240, 300].map((w) => pt(w).map((v) => v.toFixed(1))))}" stroke-width="1.5"/>`;
+		namen.forEach((n, i) => { const [x, y] = pt(i * 60), [tx, ty] = pt(i * 60, r + 24); g += pfeil(cx, cy, x, y) + text(tx, ty + 5, n, 'middle', klein); });
+		g += `<circle cx="${cx}" cy="${cy}" r="${(r * Math.sqrt(3)) / 2}" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6 4"/>`;
+		const [zx, zy] = pt(22, 88); g += `<g stroke-width="3">` + pfeil(cx, cy, zx, zy, BLAU) + '</g>' + text(zx - 28, zy - 6, sym('U', 'soll'), 'middle', `fill="${BLAU}" font-weight="600"`) + punkt(cx, cy) + text(cx - 12, cy + 22, '000, 111', 'end', mini);
+		g += text(360, 70, 'Sechs aktive Zustände: Ecken', 'start', klein) + text(360, 92, 'Zwei Nullzustände: Mitte', 'start', klein) + text(360, 130, 'Der gewünschte Zeiger entsteht,', 'start', klein) + text(360, 150, 'indem man zwischen den beiden', 'start', klein) + text(360, 170, 'Nachbarzuständen und null', 'start', klein) + text(360, 190, 'schnell umschaltet.', 'start', klein) + text(360, 232, 'Gestrichelter Kreis: größte', 'start', `${klein} fill="${ORANGE}"`) + text(360, 250, 'sinusförmige Spannung', 'start', `${klein} fill="${ORANGE}"`);
+		speichere('leistungselektronik/raumzeiger.svg', 590, 340, 'Raumzeiger-Sechseck mit den acht Schaltzuständen der Drehstrombrücke', g);
+	}
+	speichere('leistungselektronik/umrichter-aufbau.svg', 720, 240, 'Aufbau eines Frequenzumrichters: Netzfilter, Gleichrichter, Zwischenkreis mit Bremschopper, Wechselrichter, Motor und Regelung',
+		kette(10, 40, 108, 56, 38, [['Netzfilter', 'EMV'], ['Gleichrichter', 'B6, Dioden'], ['Zwischenkreis', 'Kondensator'], ['Wechselrichter', 'B6, PWM'], ['Motor', '3 ~']], 2) +
+		kasten(302, 150, 108, 56, ['Bremschopper', 'mit Widerstand']) + pfeil(356, 96, 356, 150) + kasten(448, 150, 254, 56, ['Regelung', 'U/f oder feldorientiert, Schutz']) + pfeil(502, 150, 502, 96) + pfeil(648, 96, 648, 150));
+	{
+		const X = lin(0, 3, 80, 580), Yu = lin(3, 4.4, 230, 30), Yi = lin(0, 1.4, 230, 30);
+		const tc = 1.5, u = (t) => (t < tc ? 3.2 + 0.55 * (1 - Math.exp(-t / 0.18)) + 0.45 * (t / tc) ** 1.6 : 4.2), i = (t) => (t < tc ? 1 : Math.exp(-(t - tc) / 0.42));
+		speichere('leistungselektronik/laden-cccv.svg', 660, 290, 'Ladeverfahren CC/CV: zuerst konstanter Strom bei steigender Zellspannung, dann konstante Spannung bei fallendem Strom',
+			feld(80, 230, 580, 30, X, Yu, [[0], [1], [2], [3]], [[3], [3.6], [4.2]], sym('t') + ' in h', 'Zellspannung in V', false) + gestrichelt(X(tc), 40, X(tc), 230) + text(X(0.75), 262, 'Konstantstrom (CC)', 'middle', klein) + text(X(2.25), 262, 'Konstantspannung (CV)', 'middle', klein) +
+			linie(kurve(u, 0, 3, X, Yu), `stroke="${BLAU}" stroke-width="2.5"`) + linie(kurve(i, 0, 3, X, Yi), `stroke="${ORANGE}" stroke-width="2.5"`) + text(X(2.4), Yu(4.2) - 8, 'Spannung 4,2 V', 'middle', `${klein} fill="${BLAU}"`) + text(X(1.95), Yi(0.62), 'Strom (0,5 C → 0)', 'start', `${klein} fill="${ORANGE}"`));
+		const I = (G, U) => { const f = 45.2 + 1.9 * Math.log(G); return Math.max(0, 11.4 * G * (1 - Math.exp((U - f) / 2.55)) ); };
+		const Xm = lin(0, 50, 80, 580), Ya = lin(0, 12, 230, 30), Yp = lin(0, 480, 230, 30); let g = feld(80, 230, 580, 30, Xm, Ya, [[0], [10], [20], [30], [40], [50]], [[0], [4], [8], [12]], sym('U') + ' in V', sym('I') + ' in A');
+		for (const G of [1, 0.5]) {
+			let best = [0, 0]; for (let U = 0; U < 46; U += 0.05) if (U * I(G, U) > best[1]) best = [U, U * I(G, U)];
+			console.log('  PV', G, best, I(G, best[0]));
+			g += linie(kurve((U) => I(G, U), 0, 46, Xm, Ya, 400), `stroke="${BLAU}" stroke-width="2.5"`) + linie(kurve((U) => U * I(G, U), 0, 46, Xm, Yp, 400), `stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6 4"`) + `<circle cx="${Xm(best[0])}" cy="${Yp(best[1])}" r="5" fill="${ORANGE}" stroke="none"/>` + text(Xm(best[0]) + 6, Yp(best[1]) - 10, 'MPP', 'middle', `${klein} fill="${ORANGE}" font-weight="600"`);
+		}
+		g += text(Xm(4), Ya(11.4) - 6, '1000 W/m²', 'start', mini) + text(Xm(4), Ya(5.7) - 6, '500 W/m²', 'start', mini) + legende(130, 272, [['Strom', BLAU]]) + legende(290, 272, [['Leistung (höchstens rund 405 W)', ORANGE, true]]);
+		speichere('leistungselektronik/pv-kennlinie.svg', 660, 290, 'Kennlinie eines Solarmoduls bei 1000 und 500 Watt je Quadratmeter: Strom und Leistung über der Spannung mit dem Punkt größter Leistung (MPP)', g);
+	}
+	speichere('elektronik/foc-aufbau.svg', 740, 250, 'Feldorientierte Regelung: gemessene Strangströme werden mit dem Rotorwinkel in zwei Gleichgrößen umgerechnet, geregelt und zurücktransformiert',
+		kette(10, 40, 120, 56, 30, [['PI-Regler', 'iq und id'], ['zurückdrehen', 'dq → 3 Phasen'], ['PWM', 'Raumzeiger'], ['B6-Brücke', '6 Schalter'], ['Motor', '3 ~']]) +
+		kasten(160, 160, 270, 56, ['mitdrehen: 3 Phasen → dq', 'aus Wechselströmen werden Gleichgrößen'], `stroke="${AKZENT}" stroke-width="3"`) + kasten(610, 160, 120, 56, ['Winkelgeber', 'Rotorlage']) +
+		draht([520, 96], [520, 180], [430, 180]) + pfeil(436, 180, 430, 180) + text(526, 140, 'Ströme', 'start', mini) + pfeil(670, 96, 670, 160) + pfeil(610, 200, 430, 200) + text(570, 216, 'Winkel', 'middle', mini) + draht([160, 188], [70, 188], [70, 96]) + pfeil(70, 110, 70, 96) + text(76, 150, sym('i', 'd') + ', ' + sym('i', 'q'), 'start', klein));
+	// ---- Etappe 5: Regelungstechnik ----
+	speichere('mtrs/blockschaltbild-regeln.svg', 700, 270, 'Drei Regeln für Blockschaltbilder: Reihenschaltung multipliziert, Parallelschaltung addiert, Kreisschaltung ergibt G1 durch 1 plus G1 mal G2',
+		text(20, 30, 'Reihe', 'start', 'font-weight="600"') + pfeil(20, 70, 60, 70) + kasten(60, 48, 70, 44, ['G₁']) + pfeil(130, 70, 170, 70) + kasten(170, 48, 70, 44, ['G₂']) + pfeil(240, 70, 280, 70) + text(150, 120, 'G = G₁ · G₂', 'middle', `fill="${AKZENT}"`) +
+		text(360, 30, 'Parallel', 'start', 'font-weight="600"') + draht([360, 80], [400, 80]) + punkt(400, 80) + draht([400, 80], [400, 50]) + pfeil(400, 50, 440, 50) + kasten(440, 32, 70, 36, ['G₁']) + draht([400, 80], [400, 110]) + pfeil(400, 110, 440, 110) + kasten(440, 92, 70, 36, ['G₂']) +
+		draht([510, 50], [560, 50]) + pfeil(560, 50, 560, 70) + draht([510, 110], [560, 110]) + pfeil(560, 110, 560, 90) + `<circle cx="560" cy="80" r="10"/>` + text(576, 68, '+', 'start', klein) + text(576, 106, '+', 'start', klein) + pfeil(570, 80, 650, 80) + text(475, 152, 'G = G₁ + G₂', 'middle', `fill="${AKZENT}"`) +
+		text(20, 172, 'Kreis (Gegenkopplung)', 'start', 'font-weight="600"') + pfeil(180, 200, 220, 200) + `<circle cx="230" cy="200" r="10"/>` + text(214, 190, '+', 'end', klein) + text(222, 226, '−', 'end') + pfeil(240, 200, 280, 200) + kasten(280, 180, 70, 40, ['G₁']) + pfeil(350, 200, 440, 200) + punkt(400, 200) +
+		draht([400, 200], [400, 244]) + pfeil(400, 244, 350, 244) + kasten(280, 226, 70, 36, ['G₂']) + draht([280, 244], [230, 244]) + pfeil(230, 244, 230, 210) + text(560, 215, 'G = G₁ / (1 + G₁ · G₂)', 'middle', `fill="${AKZENT}"`));
+	{
+		// Ortskurve G0 = K/(s(1+0,4s)(1+0,1s)) für K = 4 (stabil) und K = 16 (instabil)
+		const G = (w, K) => { const r = 1 - 0, a = [0, w], b = [r, 0.4 * w], c = [r, 0.1 * w]; const m = (u, v) => [u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0]]; const n = m(m(a, b), c), q = n[0] ** 2 + n[1] ** 2; return [(K * n[0]) / q, (-K * n[1]) / q]; };
+		const X = lin(-2.2, 1.25, 40, 480), Y = lin(-1.75, 1.25, 390, 10);
+		const orts = (K, w0, w1) => Array.from({ length: 240 }, (_, i) => G(w0 * (w1 / w0) ** (i / 239), K)).filter(([r, j]) => r > -2.2 && j > -1.75).map(([r, j]) => [X(r), Y(j)]);
+		const kreis = Array.from({ length: 121 }, (_, i) => [X(Math.cos((i / 60) * Math.PI)), Y(Math.sin((i / 60) * Math.PI))]);
+		const wD = 2.652, P = G(wD, 4);
+		speichere('mtrs/nyquist.svg', 700, 410, 'Ortskurven des offenen Kreises: Bei K = 4 bleibt der kritische Punkt minus 1 links der Kurve, bei K = 16 wird er umschlossen',
+			pfeil(40, Y(0), 490, Y(0)) + pfeil(X(0), 392, X(0), 12) + text(490, Y(0) - 8, 'Re', 'end', klein) + text(X(0) + 8, 22, 'Im', 'start', klein) + linie(kreis, 'stroke-width="1.2" stroke-dasharray="5 4"') +
+			linie(orts(4, 1, 80), `stroke="${BLAU}" stroke-width="2.5"`) + linie(orts(16, 2.5, 120), `stroke="${ORANGE}" stroke-width="2.5" stroke-dasharray="7 4"`) +
+			strich(X(0), Y(0), X(P[0]), Y(P[1]), `stroke="${BLAU}" stroke-width="1.4"`) + punkt(X(P[0]), Y(P[1])) + text(X(P[0]) + 8, Y(P[1]) + 14, sym('ω', 'D'), 'start', klein) +
+			`<circle cx="${X(-1)}" cy="${Y(0)}" r="6" fill="${AKZENT}" stroke="none"/>` + text(X(-1) - 14, Y(0) + 22, '−1', 'middle', `font-weight="600" fill="${AKZENT}"`) + punkt(X(-0.32), Y(0)) + text(X(-0.32) + 6, Y(0) + 38, '−0,32', 'start', mini) + text(X(-0.72), Y(-0.17) + 4, sym('φ', 'R'), 'middle', klein) +
+			legende(510, 60, [['K = 4: stabil', BLAU], ['K = 16: instabil', ORANGE, true]]) + text(510, 120, 'gestrichelter Kreis: Betrag 1', 'start', klein) + text(510, 150, 'Laufrichtung: steigende', 'start', klein) + text(510, 166, 'Frequenz, zum Ursprung hin', 'start', klein));
+	}
+	{
+		// Einstellregeln an der PT3-Strecke 2/((1+10s)(1+3s)(1+s)), Stellbereich 0 … 2
+		const lauf = (KP, TN, TV) => { const T = [10, 3, 1], x = [0, 0, 0], dt = 2e-3; let I = 0, ef = 0; const o = [];
+			for (let k = 0; k <= 35000; k++) { const e = 1 - x[2], d = TV ? (KP * TV * (e - ef)) / (TV / 10) : 0; if (TV) ef += (dt * (e - ef)) / (TV / 10); const u = KP * e + I + d, us = Math.min(2, Math.max(0, u)); if (us === u || (u - us) * e < 0) I += (KP / TN) * e * dt; let ein = 2 * us; for (let i = 0; i < 3; i++) { const alt = x[i]; x[i] += (dt * (ein - alt)) / T[i]; ein = alt; } if (k % 100 === 0) o.push([k * dt, x[2]]); } return o; };
+		const a = lauf(3.34, 7.68, 0), b = lauf(1.3, 20.5, 0), c = lauf(2.23, 17.1, 1.15), X = lin(0, 70, 60, 620), Y = lin(0, 1.4, 240, 30);
+		console.log('  Einstellregeln max', [a, b, c].map((q) => Math.max(...q.map((v) => v[1])).toFixed(3)));
+		const z = (q, f, d = '') => linie(q.map(([t, v]) => [X(t), Y(v)]), `stroke="${f}" stroke-width="2.5" ${d}`);
+		speichere('mtrs/einstellregeln.svg', 660, 300, 'Sprungantworten mit Einstellregeln: Ziegler-Nichols schwingt stark über, Chien-Hrones-Reswick bleibt ruhig',
+			feld(60, 240, 620, 30, X, Y, [0, 10, 20, 30, 40, 50, 60, 70].map((v) => [v]), [[0], [0.5], [1]], 'Zeit in s', 'Regelgröße') + gestrichelt(60, Y(1), 620, Y(1)) + z(a, ORANGE) + z(b, BLAU) + z(c, 'currentColor', 'stroke-dasharray="6 4"') + legende(120, 280, [['PI nach Ziegler-Nichols', ORANGE]]) + legende(320, 280, [['PI nach CHR', BLAU]]) + legende(470, 280, [['PID nach CHR', 'currentColor', true]]));
+	}
+	speichere('mtrs/pi-opv.svg', 720, 300, 'Regelkreis mit Operationsverstärkern: Subtrahierer bildet x minus w, invertierender PI-Regler mit R1, R2 und C, dahinter die Strecke',
+		klemme(26, 104) + text(26, 88, sym('w')) + widerstand(30, 104, 110, 104) + text(70, 88, 'R', 'middle', klein) + klemme(26, 136) + text(10, 141, sym('x')) + widerstand(30, 136, 110, 136) + text(70, 162, 'R', 'middle', klein) + draht([110, 104], [170, 104]) + draht([110, 136], [170, 136]) + opv(200, 120) +
+		punkt(140, 104) + draht([140, 104], [140, 44], [160, 44]) + widerstand(160, 44, 240, 44) + text(200, 28, 'R', 'middle', klein) + draht([240, 44], [262, 44], [262, 120]) + punkt(262, 120) + punkt(130, 136) + widerstand(130, 136, 130, 216) + text(146, 184, 'R', 'start', klein) + masse(130, 216) + draht([242, 120], [280, 120]) + text(270, 144, sym('x') + ' − ' + sym('w'), 'middle', klein) +
+		widerstand(280, 120, 360, 120) + text(320, 104, sym('R', '1'), 'middle', klein) + draht([360, 120], [400, 120]) + opv(430, 136) + draht([400, 152], [384, 152], [384, 200]) + masse(384, 200) + punkt(380, 120) + draht([380, 120], [380, 44], [390, 44]) + widerstand(390, 44, 460, 44) + text(425, 28, sym('R', '2'), 'middle', klein) + kondensator(460, 44, 520, 44) + text(490, 24, sym('C'), 'middle', klein) + draht([520, 44], [530, 44], [530, 136]) + draht([472, 136], [530, 136]) + punkt(530, 136) +
+		pfeil(530, 136, 590, 136) + text(560, 126, sym('u'), 'middle', klein) + kasten(590, 112, 80, 48, ['Strecke']) + draht([670, 136], [700, 136], [700, 270], [26, 270], [26, 140]) + text(690, 126, sym('x'), 'middle', klein) + text(360, 262, 'Rückführung', 'middle', klein));
+	{
+		// Zweipunktregler: Trockenschrank 20 °C → 80 °C ± 1 K, T = 20 min, Endtemperatur 180 °C, Totzeit 0,5 min
+		let v = 20, an = true; const dt = 0.002, puf = Array(250).fill(1), o = [];
+		for (let k = 0; k <= 15000; k++) { if (v > 81) an = false; if (v < 79) an = true; puf.push(an ? 1 : 0); const h = puf.shift(); if (k % 10 === 0) o.push([k * dt, v, h]); v += (dt * ((h ? 180 : 20) - v)) / 20; }
+		const X = lin(8, 24, 70, 620), Y = lin(74, 86, 210, 30), q = o.filter((z) => z[0] >= 8 && z[0] <= 24 && z[1] >= 74), y0 = 270;
+		speichere('mtrs/zweipunkt.svg', 660, 310, 'Zweipunktregler: Die Temperatur pendelt wegen der Totzeit weiter als die Hysterese, darunter der Heizzustand',
+			feld(70, 210, 620, 30, X, Y, [8, 12, 16, 20, 24].map((w) => [w]), [[76], [78], [80], [82], [84]], 'Zeit in min', 'Temperatur in °C') + `<rect x="70" y="${Y(81)}" width="550" height="${Y(79) - Y(81)}" fill="${AKZENT}" opacity="0.15" stroke="none"/>` +
+			linie(q.map((z) => [X(z[0]), Y(z[1])]), `stroke="${BLAU}" stroke-width="2.5"`) + linie(o.filter((z) => z[0] >= 8 && z[0] <= 24).flatMap((z, i, a) => (i && a[i - 1][2] !== z[2] ? [[X(z[0]), y0 + 18 - 26 * a[i - 1][2]]] : []).concat([[X(z[0]), y0 + 18 - 26 * z[2]]])), `stroke="${ORANGE}" stroke-width="2"`) + text(62, y0 + 10, 'Heizung', 'end', mini) + text(628, y0 - 4, 'ein', 'start', mini) + text(628, y0 + 22, 'aus', 'start', mini) + text(76, Y(80) + 4, 'Hysterese', 'start', `${mini} fill="${AKZENT}"`));
+	}
+	{
+		// Windup: 2/((1+3s)(1+0,2s)), KP = 3, TN = 1,5 s, Stellbereich 0 … 1, Sollwert 1,5
+		const lauf = (aw) => { let a = 0, b = 0, I = 0; const dt = 1e-3, o = []; for (let k = 0; k <= 16000; k++) { const e = 1.5 - b, u = 3 * e + I, us = Math.min(1, Math.max(0, u)); if (!aw || us === u || (u - us) * e < 0) I += 2 * e * dt; const x = a; a += (dt * (2 * us - a)) / 3; b += (dt * (x - b)) / 0.2; if (k % 40 === 0) o.push([k * dt, b, us]); } return o; };
+		const a = lauf(false), b = lauf(true), X = lin(0, 16, 60, 620), Y = lin(0, 2, 200, 30), U = lin(0, 1, 290, 240);
+		speichere('mtrs/windup.svg', 660, 345, 'Windup: Ohne Gegenmaßnahme schießt die Regelgröße weit über den Sollwert, weil die Stellgröße zu lange an der Grenze bleibt',
+			feld(60, 200, 620, 30, X, Y, [0, 4, 8, 12, 16].map((v) => [v]), [[0], [1], [1.5], [2]], 'Zeit in s', 'Regelgröße') + gestrichelt(60, Y(1.5), 620, Y(1.5)) + linie(a.map((q) => [X(q[0]), Y(q[1])]), `stroke="${ORANGE}" stroke-width="2.5"`) + linie(b.map((q) => [X(q[0]), Y(q[1])]), `stroke="${BLAU}" stroke-width="2.5"`) +
+			strich(60, 290, 620, 290, 'stroke-width="1.2"') + text(52, 244, '1', 'end', mini) + text(52, 294, '0', 'end', mini) + text(66, 280, 'Stellgröße', 'start', klein) + linie(a.map((q) => [X(q[0]), U(q[2])]), `stroke="${ORANGE}" stroke-width="2"`) + linie(b.map((q) => [X(q[0]), U(q[2])]), `stroke="${BLAU}" stroke-width="2"`) + legende(160, 322, [['ohne Anti-Windup', ORANGE]]) + legende(360, 322, [['mit Anti-Windup', BLAU]]));
+	}
+	{
+		const f = (t) => 1 + 0.8 * Math.sin((2 * Math.PI * t) / 10), X = lin(0, 10, 60, 600), Y = lin(0, 2, 210, 30), tr = [], pk = [];
+		for (let k = 0; k < 10; k++) { tr.push([X(k), Y(f(k))], [X(k + 1), Y(f(k))]); pk.push(punkt(X(k), Y(f(k)))); }
+		speichere('mtrs/halteglied.svg', 640, 270, 'Halteglied: Die Treppe läuft dem Original im Mittel um eine halbe Abtastzeit nach',
+			feld(60, 210, 600, 30, X, Y, [[0, '0'], [1, 'Tₛ'], [2, '2Tₛ'], [4, '4Tₛ'], [6, '6Tₛ'], [8, '8Tₛ']], [[0], [1], [2]], 'Zeit', 'Signal') + linie(kurve(f, 0, 10, X, Y), `stroke="${BLAU}" stroke-width="2"`) + linie(tr, 'stroke-width="2.5"') + linie(kurve((t) => f(t - 0.5), 0.5, 10, X, Y), `stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6 4"`) + pk.join('') +
+			legende(80, 250, [['Original', BLAU]]) + legende(200, 250, [['gehaltene Werte', 'currentColor']]) + legende(360, 250, [['Mittel der Treppe: Tₛ/2 später', ORANGE, true]]));
+	}
+	{
+		const k = 95, cx = 170, cy = 150, kreis = `<circle cx="${cx}" cy="${cy}" r="${k}" stroke-width="2"/>`, pol = (r, j, n) => { const x = cx + r * k, y = cy - j * k; return strich(x - 6, y - 6, x + 6, y + 6, `stroke="${AKZENT}" stroke-width="2.5"`) + strich(x - 6, y + 6, x + 6, y - 6, `stroke="${AKZENT}" stroke-width="2.5"`) + text(x + 9, y - 8, n, 'start', 'font-weight="600"'); };
+		const mini1 = (x, y, f, n, t) => { let g = strich(x, y, x + 150, y, 'stroke-width="1"') + text(x - 8, y - 14, n, 'end', 'font-weight="600"') + text(x + 75, y + 40, t, 'middle', mini); for (let i = 0; i < 13; i++) { const v = f(i); g += strich(x + 6 + i * 11, y, x + 6 + i * 11, y - 26 * v, `stroke="${BLAU}" stroke-width="2"`) + `<circle cx="${x + 6 + i * 11}" cy="${y - 26 * v}" r="2.6" fill="${BLAU}" stroke="none"/>`; } return g; };
+		speichere('mtrs/z-ebene.svg', 740, 310, 'z-Ebene mit Einheitskreis: Pole innen klingen ab, je näher am Rand desto langsamer; Pole außen wachsen an',
+			pfeil(50, cy, 310, cy) + pfeil(cx, 275, cx, 24) + text(310, cy + 18, 'Re', 'end', klein) + text(cx + 8, 30, 'Im', 'start', klein) + kreis + `<circle cx="${cx}" cy="${cy}" r="${k}" fill="${BLAU}" opacity="0.08" stroke="none"/>` +
+			pol(0.7, 0, 'A') + pol(-0.6, 0, 'B') + pol(0.62, 0.62, 'C') + pol(0.62, -0.62, '') + pol(1.15, 0, 'D') + text(cx, 300, 'Einheitskreis: Betrag 1', 'middle', klein) +
+			mini1(370, 60, (i) => 0.7 ** i, 'A', 'klingt ab') + mini1(570, 60, (i) => (-0.6) ** i, 'B', 'wechselt das Vorzeichen, klingt ab') + mini1(370, 200, (i) => 0.877 ** i * Math.cos((i * Math.PI) / 4), 'C', 'Schwingung, 8 Schritte je Periode') + mini1(570, 200, (i) => 0.2 * 1.15 ** i, 'D', 'instabil, wächst an'));
+	}
+	{
+		// Dead-Beat an PT1: K = 2, T = 0,2 s, Ts = 50 ms
+		const a = Math.exp(-0.25), b = 2 * (1 - a);
+		const lauf = (warte, g) => { let x = 0, u = 0, e1 = 0, alt = 0; const o = []; for (let k = 0; k < 11; k++) { const e = 1 - x; u = Math.min(g, Math.max(-g, u + (e - a * e1) / b)); e1 = e; const ua = warte ? alt : u; alt = u; o.push([k, x, ua]); x = a * x + b * ua; } return o; };
+		const X = lin(0, 10, 0, 260), bild = (x0, d, t) => { const Y = lin(0, 2.4, 190, 40), s = [], v = []; d.forEach(([k, x, u], i) => { if (i < d.length - 1) { for (let n = 0; n <= 10; n++) { const z = Math.exp((-0.25 * n) / 10); s.push([x0 + X(k + n / 10), Y(2 * u * (1 - z) + x * z)]); } } });
+			d.forEach(([k, , u], i) => { if (i < d.length - 1) v.push([x0 + X(k), Y(Math.max(0, Math.min(2.4, u)))], [x0 + X(k + 1), Y(Math.max(0, Math.min(2.4, u)))]); });
+			return pfeil(x0, 190, x0, 26) + pfeil(x0, 190, x0 + 275, 190) + gestrichelt(x0, Y(1), x0 + 260, Y(1)) + [0, 2, 4, 6, 8, 10].map((k) => text(x0 + X(k), 208, String(k), 'middle', mini)).join('') + text(x0 - 6, Y(1) + 4, '1', 'end', mini) + text(x0 - 6, Y(2) + 4, '2', 'end', mini) + linie(v, `stroke="${ORANGE}" stroke-width="1.8" stroke-dasharray="5 3"`) + linie(s, `stroke="${BLAU}" stroke-width="2.5"`) + d.map(([k, x]) => `<circle cx="${x0 + X(k)}" cy="${Y(x)}" r="3.4" fill="${BLAU}" stroke="none"/>`).join('') + text(x0 + 130, 20, t, 'middle', 'font-weight="600"'); };
+		speichere('mtrs/dead-beat.svg', 680, 260, 'Dead-Beat-Regler: links genau nach einem Schritt am Ziel, rechts mit einem vergessenen Takt Rechenzeit eine Dauerschwingung',
+			bild(40, lauf(false, 99), 'Modell passt') + bild(380, lauf(true, 99), 'ein Takt Rechenzeit vergessen') + legende(180, 240, [['Regelgröße', BLAU]]) + legende(320, 240, [['Stellgröße (0 bis 2,4 gezeichnet)', ORANGE, true]]));
+	}
+	{
+		// Grenzzyklus: PT1 K = 1, T = 0,6 s, PI 0,5 / 0,4 s, Ts = 10 ms, Sollwert 0,35, Stellstufe 0,1, Messstufe 0,01
+		const lauf = (tot) => { let x = 0, I = 0; const o = [], A = Math.exp(-0.01 / 0.6); for (let k = 0; k < 2200; k++) { let e = 0.35 - Math.round(x / 0.01) * 0.01; if (Math.abs(e) < tot) e = 0; I += 0.0125 * e; const u = Math.round((0.5 * e + I) / 0.1) * 0.1; o.push([k * 0.01, x, u]); x = A * x + (1 - A) * u; } return o.filter((q) => q[0] >= 20).map((q) => [q[0] - 20, q[1], q[2]]); };
+		const X = lin(0, 2, 70, 600), Y = lin(0.29, 0.41, 230, 30), z = (q, f, n = 1) => linie(q.filter((v) => v[0] <= 2).map((v) => [X(v[0]), Y(v[n])]), `stroke="${f}" stroke-width="2.5"`), a = lauf(0), b = lauf(0.02), c = lauf(0.06);
+		speichere('mtrs/grenzzyklus.svg', 640, 290, 'Grenzzyklus: Die Regelgröße pendelt um den Sollwert 0,35, eine zu kleine Totzone macht es schlimmer, eine passende bringt Ruhe mit kleiner Abweichung',
+			feld(70, 230, 600, 30, X, Y, [[0], [0.5], [1], [1.5], [2]], [[0.3], [0.35], [0.4]], 'Zeit in s', 'Regelgröße') + z(a, BLAU) + z(b, ORANGE) + z(c, 'currentColor') + legende(90, 272, [['ohne Totzone', BLAU]]) + legende(240, 272, [['Totzone 0,02', ORANGE]]) + legende(390, 272, [['Totzone 0,06', 'currentColor']]));
+	}
+	// ---- Etappe 6: Projekte ----
+	speichere('projekte/lueftersteuerung.svg', 740, 230, 'Blockschaltbild der Lüftersteuerung: Fühler, Tiefpass, Mikrocontroller, Lüfter mit Tacho und unabhängiger Übertemperatur-Alarm',
+		kette(10, 40, 115, 56, 35, [['NTC-Teiler', '10 kΩ, B 3950'], ['Tiefpass', '330 nF'], ['µC', 'ADC, Kennlinie'], ['Lüfter 12 V', 'PWM 25 kHz'], ['Schaltschrank', 'Temperatur']], 2) + draht([667, 96], [667, 200], [67, 200]) + pfeil(67, 200, 67, 96) + text(200, 194, 'Wärme', 'middle', klein) +
+		draht([517, 96], [517, 126], [367, 126]) + pfeil(367, 126, 367, 96) + text(442, 142, 'Tacho', 'middle', klein) + punkt(292, 68) + draht([292, 68], [292, 156]) + pfeil(292, 156, 392, 156) + kasten(392, 146, 115, 40, ['Komparator', '65 °C'], `stroke="${ORANGE}"`) + pfeil(507, 166, 560, 166) + text(566, 170, 'Alarm', 'start', `fill="${ORANGE}"`));
+	speichere('projekte/motorstrom.svg', 766, 220, 'Blockschaltbild der Motorstrommessung: Shunt, Strommessverstärker, dann getrennte Wege zum Mikrocontroller und zum schnellen Überstromschutz',
+		kette(10, 40, 120, 56, 36, [['Motor 36 V', '± 12 A'], ['Shunt', '2 mΩ'], ['Verstärker', '50-fach, 1,65 V'], ['RC-Filter', '16 kHz'], ['µC', 'ADC, 12 Bit']], 2) + punkt(460, 68) + draht([460, 68], [460, 156]) + pfeil(460, 156, 478, 156) + kasten(478, 130, 120, 52, ['Komparator', '14 A'], `stroke="${ORANGE}"`) + pfeil(598, 156, 634, 156) + kasten(634, 130, 98, 52, ['PWM aus', 'in Hardware'], `stroke="${ORANGE}"`) + text(230, 160, 'oben: messen, genau', 'middle', klein) + text(230, 180, 'unten: schützen, schnell', 'middle', klein));
+	speichere('projekte/abwaertswandler.svg', 766, 250, 'Blockschaltbild des Abwärtswandlers von 24 V auf 5 V mit Halbbrücke, Drossel, Kondensatoren, Spannungsteiler und Regler',
+		kette(10, 40, 120, 56, 36, [['Eingang', '24 V, C ein'], ['Halbbrücke', '250 kHz'], ['Drossel', '15 µH'], ['C aus', '2 × 100 µF'], ['Last', '5 V, 4 A']], 2) + punkt(616, 68) + draht([616, 68], [616, 190]) + pfeil(616, 190, 598, 190) + kasten(478, 162, 120, 56, ['Teiler', '5 V → 0,8 V']) + pfeil(478, 190, 442, 190) + kasten(322, 162, 120, 56, ['Regler', '0,8 V Referenz']) + pfeil(322, 190, 286, 190) + kasten(166, 162, 120, 56, ['PWM, Totzeit,', 'Gate-Treiber']) + pfeil(226, 162, 226, 96));
+	speichere('projekte/drehzahlregelung.svg', 760, 230, 'Kaskade der Drehzahlregelung: Drehzahlregler gibt den Stromsollwert, der Stromregler das Tastverhältnis vor',
+		text(16, 62, sym('n', 'soll'), 'start', klein) + pfeil(10, 74, 46, 74) + kasten(46, 48, 110, 52, ['Drehzahlregler', 'PI, 10 Hz']) + pfeil(156, 74, 196, 74) + text(176, 62, '± 6 A', 'middle', mini) + kasten(196, 48, 110, 52, ['Stromregler', 'PI, 500 Hz'], `stroke="${AKZENT}" stroke-width="3"`) + pfeil(306, 74, 346, 74) + text(326, 62, 'PWM', 'middle', mini) + kasten(346, 48, 110, 52, ['H-Brücke', '24 V, 20 kHz']) + pfeil(456, 74, 496, 74) + kasten(496, 48, 100, 52, ['Motor', 'mit Last']) + pfeil(596, 74, 636, 74) + kasten(636, 48, 110, 52, ['Encoder', '2000/Umdr.']) +
+		punkt(476, 74) + draht([476, 74], [476, 146], [251, 146]) + pfeil(251, 146, 251, 100) + text(364, 164, 'gemessener Strom', 'middle', klein) + draht([691, 100], [691, 200], [101, 200]) + pfeil(101, 200, 101, 100) + text(400, 194, 'gemessene Drehzahl', 'middle', klein));
+	speichere('projekte/heizblock.svg', 740, 230, 'Regelkreis des Heizblocks mit PI-Regler, MOSFET, Heizer, Block und NTC; ein Thermoschalter trennt unabhängig von der Software',
+		text(12, 58, '45 °C', 'start', klein) + pfeil(10, 70, 60, 70) + kasten(60, 42, 120, 56, ['PI-Regler', 'im µC, 1 s Takt'], `stroke="${AKZENT}" stroke-width="3"`) + pfeil(180, 70, 216, 70) + kasten(216, 42, 110, 56, ['MOSFET', 'PWM']) + pfeil(326, 70, 362, 70) + kasten(362, 42, 120, 56, ['Heizer', '12 V, 14,4 W']) + pfeil(482, 70, 518, 70) + kasten(518, 42, 120, 56, ['Alublock', '120 J/K']) + pfeil(638, 70, 724, 70) + text(690, 58, sym('ϑ'), 'middle', klein) +
+		punkt(690, 70) + draht([690, 70], [690, 196], [480, 196]) + kasten(320, 172, 160, 48, ['NTC, Filter, ADC', 'Mittelwert über 1 s']) + pfeil(500, 196, 480, 196) + draht([320, 196], [120, 196]) + pfeil(120, 196, 120, 98) + kasten(362, 116, 120, 40, ['Thermoschalter', '70 °C, in Reihe'], `stroke="${ORANGE}"`) + pfeil(422, 116, 422, 98) + pfeil(560, 10, 560, 42) + text(570, 22, 'Störung: Luftzug', 'start', klein));
+
 }

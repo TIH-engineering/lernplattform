@@ -231,3 +231,44 @@ fragen:
       - text: Die DFT gilt nur für periodische, die FFT nur für nicht periodische Signale.
       - text: Die FFT braucht keine Abtastwerte.
     erklaerung: Beide berechnen aus N Abtastwerten dasselbe Spektrum. Die FFT braucht dafür statt etwa N² nur etwa N·log₂N Rechenschritte – bei 65 536 Werten ein Faktor von rund 4000.
+
+  - typ: mc
+    stufe: standard
+    frage: 'Was bewirkt eine Nullstelle im Bode-Diagramm?'
+    optionen:
+      - text: 'Die Kurve knickt um 20 dB/Dekade nach oben.'
+        richtig: true
+      - text: 'Die Kurve knickt um 20 dB/Dekade nach unten.'
+      - text: 'Der Betrag wird bei dieser Frequenz null.'
+      - text: 'Die Phase dreht um −90°.'
+    erklaerung: 'Nullstellen (Zähler) knicken nach oben, Polstellen (Nenner) nach unten.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein System fällt überall mit −20 dB/Dekade, die Phase ist überall −90°. Welches Glied ist das?'
+    optionen:
+      - text: 'I-Glied'
+        richtig: true
+      - text: 'P-Glied'
+      - text: 'PT1-Glied'
+      - text: 'D-Glied'
+    erklaerung: 'Beim PT1-Glied wäre der Betrag bei tiefen Frequenzen waagrecht und die Phase dort 0°.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein PT2-Glied hat $K = 1$ und bei φ = −90° den Betrag 5. Wie groß ist die Dämpfung $D$?'
+    loesung: 0.1
+    einheit: ''
+    toleranz: 2
+    erklaerung: '$\lvert G(\omega_0)\rvert = K/(2D)$ → $D = 1/(2 \cdot 5) = 0{,}1$'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Ein PT2-Glied zeigt im Bode-Diagramm keine Spitze. Kann seine Sprungantwort trotzdem überschwingen?'
+    optionen:
+      - text: 'Ja, für 0,707 ≤ D < 1 – aber höchstens 4,3 %.'
+        richtig: true
+      - text: 'Nein, ohne Spitze gibt es nie Überschwingen.'
+      - text: 'Ja, sogar mehr als 50 %.'
+      - text: 'Nur wenn eine Totzeit dabei ist.'
+    erklaerung: 'Die Grenzen sind verschieden: Die Resonanzspitze verschwindet bei D = 0,707, das Überschwingen erst bei D = 1.'

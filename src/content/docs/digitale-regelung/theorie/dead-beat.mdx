@@ -1,0 +1,80 @@
+---
+title: "Dead-Beat-Regler"
+description: "Reglerentwurf im z-Bereich, Dead-Beat-Regler für PT1-Strecken herleiten, Stellgröße und Abtastzeit, Modellfehler und Rechenverzögerung, abgeschwächte Varianten, Einsatzgrenzen."
+sidebar:
+  label: 4 · Dead-Beat
+  order: 4
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BDeadBeat from '../../../../assets/mtrs/dead-beat.svg';
+
+Ein analoger Regler nähert sich dem Sollwert immer nur an. Ein digitaler kann etwas, das analog unmöglich ist: nach einer **festen Zahl von Takten genau am Ziel** sein.
+
+## Vom Wunsch zum Regler
+
+Man gibt das Verhalten des geschlossenen Kreises $G_\mathrm{W}(z)$ vor und rechnet den Regler aus:
+
+$$
+G_\mathrm{R}(z) = \frac{1}{G_\mathrm{S}(z)} \cdot \frac{G_\mathrm{W}(z)}{1 - G_\mathrm{W}(z)}
+$$
+
+Für eine PT1-Strecke $G_\mathrm{S} = \dfrac{b}{z - a}$ und den Wunsch „ein Takt später am Ziel“, also $G_\mathrm{W} = z^{-1}$:
+
+<Kasten typ="formel" titel="Dead-Beat-Regler für PT1">
+
+$$
+G_\mathrm{R}(z) = \frac{z - a}{b\,(z - 1)}
+\qquad\Rightarrow\qquad
+u_k = u_{k-1} + \frac{e_k - a \cdot e_{k-1}}{b}
+$$
+
+<span slot="gilt">$a = e^{-T_\mathrm{s}/T}$, $b = K(1 - a)$, Ausgabe ohne zusätzlichen Takt, Stellgröße nicht begrenzt</span>
+
+</Kasten>
+
+Das ist ein PI-Regler in Geschwindigkeitsform – nur mit Koeffizienten, die genau zur Strecke passen.
+
+**Beispiel** ($K = 2$, $T = 0{,}2\,\mathrm{s}$, $T_\mathrm{s} = 50\,\mathrm{ms}$): $a = 0{,}779$, $b = 0{,}442$. Sollwertsprung auf 1:
+
+- $u_0 = 1/b = 2{,}26$ → nach einem Takt ist $y_1 = 0{,}442 \cdot 2{,}26 = 1$ ✓
+- danach genügt $u = 1/K = 0{,}5$.
+
+## Schnelligkeit kostet Stellgröße
+
+| $T_\mathrm{s}$ | 10 ms | 20 ms | 50 ms | 100 ms |
+| --- | --- | --- | --- | --- |
+| erste Stellgröße $1/b$ | 10,3 | 5,3 | 2,3 | 1,3 |
+
+Je kürzer der Takt, desto heftiger der erste Stoß. Liegt $u_0$ über der Grenze des Stellglieds, ist es kein Dead-Beat-Regler mehr. Die Abtastzeit ist hier also ein **Entwurfsparameter**. Für einen Sprung der Höhe 1 gilt:
+
+$$
+T_\mathrm{s} \geq -T \cdot \ln\left(1 - \frac{1}{K\,u_\mathrm{max}}\right)
+$$
+
+## Wenn die Wirklichkeit abweicht
+
+<Abbildung bild={BDeadBeat} unterschrift="Gleicher Regler, gleiche Strecke – rechts wird die Stellgröße einen Takt später ausgegeben" />
+
+| Abweichung | $y_1$ | Folge |
+| --- | --- | --- |
+| keine | 1,00 | fertig |
+| $K$ ist 20 % größer | 1,20 | nach 3 Takten ruhig |
+| $T$ ist 0,3 s statt 0,2 s | 0,69 | leichtes Überschwingen (6 %), langes Ausklingen |
+| Stellgröße auf 1 begrenzt | 0,44 | nach 10 Takten erst bei 94 % |
+| **ein Takt Rechenzeit vergessen** | 0 | **Dauerschwingung** zwischen 0 und 2 |
+
+Die letzte Zeile ist die wichtigste: Mit einem vergessenen Takt liegen die Pole genau **auf** dem Einheitskreis. Wer Dead-Beat verwendet, muss die Rechenzeit ins Modell aufnehmen.
+
+## Wann passt Dead-Beat?
+
+| geeignet | besser ein PI-Regler |
+| --- | --- |
+| Strecke genau bekannt (z. B. $L$ und $R$ eines Stromkreises) | Strecke ändert sich |
+| genug Stellreserve | Stellgröße knapp |
+| wenig Rauschen | verrauschter Messwert |
+
+Typischer Einsatz: Stromregler in [Wechselrichtern](/umrichter/theorie/photovoltaik/), die den Strom in zwei PWM-Perioden einstellen – eine zum Rechnen, eine zum Wirken.
+
+**Abgeschwächte Variante:** Man wünscht sich statt $z^{-1}$ ein PT1-Verhalten $G_\mathrm{W} = \dfrac{1 - c}{z - c}$. Mit $c = 0{,}5$ halbiert sich die erste Stellgröße, dafür dauert es 5 Takte bis 97 %.

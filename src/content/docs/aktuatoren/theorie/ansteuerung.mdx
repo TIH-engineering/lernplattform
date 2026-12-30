@@ -1,6 +1,6 @@
 ---
 title: Ansteuerung und Auswahl
-description: Aktuatoren elektronisch ansteuern – Low-Side-Schalter, PWM, Halbbrücke, H-Brücke und dreiphasige Brücke, Stromregelung, Bremsen und Rückspeisung, Schutzfunktionen von Motortreibern, pneumatische und hydraulische Aktorik, Vergleich und Auswahl von Aktuatoren.
+description: Aktuatoren elektronisch ansteuern – Low-Side-Schalter, PWM, Halbbrücke, H-Brücke und dreiphasige Brücke, Stromregelung, Schutzfunktionen von Motortreibern, pneumatische und hydraulische Aktorik, Vergleich und Auswahl von Aktuatoren.
 sidebar:
   label: 6 · Ansteuerung und Auswahl
   order: 6
@@ -37,16 +37,22 @@ den Strom. Wichtige Punkte:
   der Spulenerwärmung konstant (der Widerstand von Kupfer steigt um etwa 0,4 % pro Kelvin).
 - In der Regelungstechnik ist die Stromregelung die **innerste** Schleife einer Kaskade: Strom → Drehzahl → Position.
 
-## Bremsen und Rückspeisung
+Bremsen und Rückspeisung sind Sache der Brückenschaltung und des Zwischenkreises – siehe
+[Halbbrücke und H-Brücke](/umrichter/theorie/bruecken/) und [Frequenzumrichter und Zwischenkreis](/umrichter/theorie/zwischenkreis/).
 
-Ein drehender Motor ist ein Generator. Beim Bremsen fließt Energie zurück:
+## Einen Motortreiber-IC auswählen
 
-- **Kurzschlussbremsung:** Beide unteren Transistoren der H-Brücke ein – die Energie wird im Motorwiderstand verheizt.
-- **Rückspeisung:** Die Energie fließt über die Freilaufdioden in die Versorgung. Batterien nehmen sie auf; ein Netzteil
-  kann das meist nicht – die Zwischenkreisspannung steigt gefährlich. Abhilfe: **Bremschopper** mit Bremswiderstand, oder
-  bidirektionale Wandler, die die Energie in einen Akku laden.
-- **Vier-Quadranten-Betrieb:** Antreiben und Bremsen in beiden Drehrichtungen – möglich mit der H-Brücke (siehe
-  [Motorbrücken](/leistungselektronik/theorie/motorbruecken/)).
+Bis etwa 5 A und 50 V nimmt man fertige Treiber-ICs mit eingebauten MOSFETs. Darüber steuert ein **Gate-Treiber-IC** externe MOSFETs an. Worauf es im Datenblatt ankommt:
+
+| Kennwert | Achtung |
+| --- | --- |
+| Versorgungsspannung | muss auch die beim Bremsen zurückgespeiste Spannung aushalten |
+| **Spitzenstrom** (große Zahl auf Seite 1) | ist oft die Abschaltschwelle und **kein** Dauerstrom |
+| **Dauerstrom** | folgt aus $P = I^2 \cdot R_\mathrm{DS(on),ges}$ (oberer **und** unterer MOSFET, heiß) und $R_\mathrm{th,JA}$ |
+| einstellbare Stromgrenze | muss den Anlauf erlauben und den Blockierfall begrenzen; Toleranz beachten |
+| Wahrheitstabelle | IN1/IN2 oder PWM/DIR – von Typ zu Typ verschieden |
+
+Bei manchen Treibern bedeutet „beide Eingänge High“ **Bremsen**. Taktet man zum Vorwärtsfahren den zweiten Eingang, ist die Logik umgekehrt: Je länger er High ist, desto langsamer läuft der Motor. Und: Motoren niemals unter Spannung an- oder abstecken – die Induktivität der Wicklung erzeugt eine Spannungsspitze, die den Treiber zerstört.
 
 ## Schutzfunktionen
 

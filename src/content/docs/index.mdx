@@ -13,6 +13,12 @@ import Startseite from '../../components/Startseite.astro';
 
 Die Aufgaben gibt es in drei Stufen: <Badge text="Grundlagen" variant="success" /> <Badge text="Standard" variant="caution" /> <Badge text="Vertiefung" variant="danger" /> · [So benutzt du diese Seite](/hinweise/)
 
+<div class="ds-zusatz">
+	<span class="ds-symbol ds-symbol--klein"><Zeichen name="weg" /></span>
+	<p><strong>Du suchst einen roten Faden? <a href="/lernpfade/">Lernpfade</a></strong> – vier Fragen führen dich durch die Themen:
+	<a href="/lernpfade/richtig-messen/">Richtig messen</a> · <a href="/lernpfade/signal-zum-messwert/">Signal wird Messwert</a> · <a href="/lernpfade/energie-und-bewegung/">Energie und Bewegung</a> · <a href="/lernpfade/regeln/">Regeln</a></p>
+</div>
+
 <div class="ds-bereich">
 	<span class="ds-symbol"><Zeichen name="buch" /></span>
 	<div>
@@ -49,52 +55,80 @@ Die Aufgaben gibt es in drei Stufen: <Badge text="Grundlagen" variant="success" 
 </div>
 
 <div class="ds-bereich">
-	<span class="ds-symbol"><Zeichen name="blitz" /></span>
-	<div>
-		<h2 id="energietechnik">Energietechnik</h2>
-		<p class="ds-bereich__text">Drehstromnetz und das Umformen elektrischer Energie.</p>
-	</div>
-</div>
-
-<div class="ds-raster ds-raster--kompakt">
-	<Themenkarte titel="Drehstrom" symbol="drehstrom" href="/drehstrom/" text="Stern und Dreieck, Neutralleiter, Drehstromleistung, Drehfeld, B6-Gleichrichter" />
-	<Themenkarte titel="Leistungselektronik" symbol="blitz" href="/leistungselektronik/" text="Gleichrichter, Schaltregler, Wechselrichter, Drosseln auf Ferritkern" teile={[['Theorie', 'theorie/einfuehrung'], ['Rechnen', 'rechenbeispiele'], ['Quiz', 'quiz']]} />
-</div>
-
-<div class="ds-bereich">
 	<span class="ds-symbol"><Zeichen name="messgeraet" /></span>
 	<div>
-		<h2 id="mess-und-regelungstechnik">Mess- und Regelungstechnik</h2>
-		<p class="ds-bereich__text">Vom Messwert über Sensoren und Messverstärker bis zum geschlossenen Regelkreis.</p>
+		<h2 id="mess-und-regelungstechnik">Messtechnik</h2>
+		<p class="ds-bereich__text">Richtig messen: Messwerte, Fehler, Messgeräte und Sensoren.</p>
 	</div>
 </div>
 
 <div class="ds-raster ds-raster--kompakt">
 	<Themenkarte titel="Grundlagen der Messtechnik" symbol="lineal" href="/messtechnik/" text="SI-Einheiten, Messkette, Empfindlichkeit, Linearisierung, Kalibrieren" />
-	<Themenkarte titel="Messfehler und Messunsicherheit" symbol="streuung" href="/messfehler/" text="Fehlerarten, Statistik, Vertrauensbereich, Genauigkeitsklassen" />
+	<Themenkarte titel="Messfehler und Messunsicherheit" symbol="streuung" href="/messfehler/" text="Fehlerarten, Statistik, Vertrauensbereich, Fehlerfortpflanzung" />
 	<Themenkarte titel="Signalkennwerte" symbol="signal" href="/signalkennwerte/" text="Mittel-, Gleichricht- und Effektivwert, Form- und Scheitelfaktor, PWM" />
-	<Themenkarte titel="Sensoren" symbol="sensor" href="/sensoren/" text="NTC, PTC, VDR, LDR, Pt100, Thermoelement, Piezo, DMS, Hall" />
 	<Themenkarte titel="Messwerke und Messbereiche" symbol="messgeraet" href="/messwerke/" text="Drehspul, Dreheisen, Vorwiderstand, Shunt, Widerstandsmessung" />
 	<Themenkarte titel="Messbrücken" symbol="bruecke" href="/messbruecken/" text="Wheatstone, DMS-Brücken, belastete Brücke, Thomson" />
-	<Themenkarte titel="Digitale Messtechnik" symbol="digital" href="/digitale-messtechnik/" text="A/D-Umsetzer, Multimeter, Oszilloskop, Funktionsgenerator" />
+	<Themenkarte titel="Sensoren" symbol="sensor" href="/sensoren/" text="NTC, Pt100, Thermoelement, DMS, Hall und Sensormodule am Mikrocontroller" />
+	<Themenkarte titel="Digitale Messtechnik" symbol="digital" href="/digitale-messtechnik/" text="Auflösung, Multimeter, Oszilloskop, Funktionsgenerator" />
 	<Themenkarte titel="Leistungs- und Impedanzmessung" symbol="leistung" href="/leistungsmessung/" text="Wirkleistung, Leistungsfaktor, Verzerrung, LCR-Meter, parasitäre Elemente" />
+</div>
+
+<div class="ds-bereich">
+	<span class="ds-symbol"><Zeichen name="umsetzer" /></span>
+	<div>
+		<h2 id="messelektronik">Messelektronik</h2>
+		<p class="ds-bereich__text">Vom Sensorsignal zum brauchbaren digitalen Messwert.</p>
+	</div>
+</div>
+
+<div class="ds-raster ds-raster--kompakt">
 	<Themenkarte titel="Komparator und Frequenzmessung" symbol="frequenz" href="/frequenzmessung/" text="Hysterese, Torzeit, Periodendauer, Drehzahl mit dem Mikrocontroller" />
 	<Themenkarte titel="Messverstärker und Schnittstellen" symbol="verstaerker" href="/messverstaerker/" text="Instrumentenverstärker, Shunt, Trennverstärker, 4–20 mA" />
-	<Themenkarte titel="A/D- und D/A-Umsetzer" symbol="umsetzer" href="/ad-da-umsetzer/" text="R-2R, PWM, Flash, Dual-Slope, Sigma-Delta, DNL, INL, ENOB" />
-	<Themenkarte titel="Aktuatoren" symbol="motor" href="/aktuatoren/" text="Magnetkreis mit Sättigung und Luftspalt, Relais, Gleichstrom-, BLDC- und Schrittmotor" teile={[['Theorie', 'theorie/magnetkreis'], ['Rechnen', 'rechenbeispiele'], ['Quiz', 'quiz']]} />
-	<Themenkarte titel="Regelungstechnik" symbol="regelkreis" href="/regelungstechnik/" text="Regelkreis, PID-Regler, Stabilität, digitale Regler, Laborbeispiele wie Ball-on-Beam" teile={[['Theorie', 'theorie/grundbegriffe'], ['Rechnen', 'rechenbeispiele'], ['Quiz', 'quiz']]} />
+	<Themenkarte titel="A/D- und D/A-Umsetzer" symbol="umsetzer" href="/ad-da-umsetzer/" text="SAR, Flash, Dual-Slope, Sigma-Delta, R-2R, DNL, INL, ENOB" />
+	<Themenkarte titel="Messkette entwerfen" symbol="kette" href="/messkette/" text="Anforderungen, Skalierung, Filter, Abtastrate, Schutz und Fehlerbudget" />
+</div>
+
+<div class="ds-bereich">
+	<span class="ds-symbol"><Zeichen name="blitz" /></span>
+	<div>
+		<h2 id="energietechnik">Leistungselektronik und Antriebe</h2>
+		<p class="ds-bereich__text">Elektrische Energie umformen und in Bewegung verwandeln.</p>
+	</div>
+</div>
+
+<div class="ds-raster ds-raster--kompakt">
+	<Themenkarte titel="Drehstrom" symbol="drehstrom" href="/drehstrom/" text="Stern und Dreieck, Neutralleiter, Drehstromleistung, Drehfeld" />
+	<Themenkarte titel="Spulen und Transformatoren" symbol="trafo" href="/spulen-transformatoren/" text="Magnetkreis, Drosseln mit Luftspalt, Transformatoren für hohe Frequenzen" teile={[]} />
+	<Themenkarte titel="Leistungselektronik" symbol="blitz" href="/leistungselektronik/" text="MOSFET, Gate-Treiber, Schaltregler, Kondensatoren, Layout, PWM" teile={[]} />
+	<Themenkarte titel="Aktuatoren" symbol="motor" href="/aktuatoren/" text="Relais, Gleichstrom-, BLDC-, Schritt- und Asynchronmotor, Antriebsregelung" teile={[]} />
+	<Themenkarte titel="Umrichter und Energiefluss" symbol="umrichter" href="/umrichter/" text="Brücken, Raumzeiger, Zwischenkreis, Akkus laden, Photovoltaik" teile={[]} />
+</div>
+
+<div class="ds-bereich">
+	<span class="ds-symbol"><Zeichen name="regelkreis" /></span>
+	<div>
+		<h2 id="regelungstechnik">Regelungstechnik</h2>
+		<p class="ds-bereich__text">Messen und Stellen verbinden – bis das Gerät von selbst das Richtige tut.</p>
+	</div>
+</div>
+
+<div class="ds-raster ds-raster--kompakt">
+	<Themenkarte titel="Regelkreis und Strecken" symbol="regelkreis" href="/regelungstechnik/" text="Grundbegriffe, Übertragungsglieder, Strecke modellieren" teile={[]} />
+	<Themenkarte titel="Reglerentwurf" symbol="ziel" href="/reglerentwurf/" text="P bis PID, Stabilität, Ortskurve, Einstellregeln, Windup" teile={[]} />
+	<Themenkarte titel="Digitale Regelung" symbol="code" href="/digitale-regelung/" text="Abtastzeit, z-Transformation, Regler in C, Dead-Beat" teile={[]} />
 </div>
 
 <div class="ds-bereich">
 	<span class="ds-symbol"><Zeichen name="projekt" /></span>
 	<div>
 		<h2 id="projektarbeit">Projektarbeit</h2>
-		<p class="ds-bereich__text">Projekte planen, steuern und dokumentieren.</p>
+		<p class="ds-bereich__text">Ganze Geräte berechnen – und Projekte planen, steuern und dokumentieren.</p>
 	</div>
 </div>
 
 <div class="ds-raster ds-raster--kompakt">
-	<Themenkarte titel="Projektmanagement" symbol="projekt" href="/projektmanagement/" text="Ziele, Planung, Risiken, Qualität, Lasten- und Pflichtenheft – mit Fallbeispielen" teile={[['Theorie', 'theorie'], ['Fallbeispiele', 'fallbeispiele'], ['Quiz', 'quiz']]} />
+	<Themenkarte titel="Projekte" symbol="schaltung" href="/projekte/" text="Lüftersteuerung, Motorstrom, Abwärtswandler, Drehzahlregelung, Heizblock" teile={[]} />
+	<Themenkarte titel="Projektmanagement" symbol="projekt" href="/projektmanagement/" text="Ziele, Planung, Risiken, Qualität, Lasten- und Pflichtenheft – mit Fallbeispielen" teile={[]} />
 </div>
 
 <footer class="ds-fuss">

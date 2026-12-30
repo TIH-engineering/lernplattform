@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Leistungs- und Impedanzmessung
-description: "Rechenbeispiele: Leistung aus dem Oszilloskopbild · Wirkleistung aus Abtastwerten · Leistungsfaktor eines Netzteils · LCR-Messung auswerten · Eigenresonanz eines Abblockkondensators · Verlustleistung im ESR · Impedanz einer Spule im Labor messen."
+description: "Rechenbeispiele: Leistung aus dem Oszilloskopbild · Wirkleistung aus Abtastwerten · Leistungsfaktor eines Netzteils · LCR-Messung auswerten · Eigenresonanz eines Abblockkondensators · Verlustleistung im ESR · Impedanz einer Spule im Labor messen · Zeitversatz bei einer Drosselmessung · Wirkungsgrad mit Unsicherheit · Aufzeichnung planen."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -164,5 +164,59 @@ Spulenspannung um $0{,}22\,\mathrm{ms}$ nach.
 2. Messwiderstand an Masse, Spule darüber. Kanal 1 misst die Spannung über beiden, Kanal 2 die am Messwiderstand. Die
    Spulenspannung ist die Differenz – Rechenfunktion „CH1 − CH2“ des Oszilloskops. Beide Tastköpfe gleich einstellen und
    abgleichen, sonst ist die Differenz ungenau.
+
+</Loesung>
+
+## Zeitversatz bei einer Drosselmessung
+
+<Stufe wert="vertiefung" />
+
+Die Wirkleistung einer Drossel wird bei 150 kHz mit Tastkopf und Stromzange gemessen. Die Phasenverschiebung ist 86°, die Stromzange verzögert das Signal um 8 ns.
+
+1. Welchem Phasenwinkel entspricht der Zeitversatz?
+2. Wie groß ist der relative Fehler der Wirkleistung?
+3. Wie groß wäre er bei einer Last mit $\varphi = 20°$?
+
+<Loesung>
+
+1. $\Delta\varphi = 360° \cdot 150\,\mathrm{kHz} \cdot 8\,\mathrm{ns} = 0{,}432° = 0{,}00754\,\mathrm{rad}$
+2. $\Delta P/P \approx -\tan 86° \cdot 0{,}00754 = -14{,}3 \cdot 0{,}00754 \approx -10{,}8\,\%$
+3. $-\tan 20° \cdot 0{,}00754 \approx -0{,}27\,\%$ – hier stört derselbe Versatz kaum.
+
+</Loesung>
+
+## Wirkungsgrad mit Unsicherheit
+
+<Stufe wert="standard" />
+
+An einem DC/DC-Wandler werden $P_\mathrm{ein} = 62{,}0\,\mathrm{W}$ und $P_\mathrm{aus} = 58{,}9\,\mathrm{W}$ gemessen, jeweils ±1 %.
+
+1. Berechne den Wirkungsgrad und seine ungünstigsten Grenzen.
+2. In welchem Bereich liegen die Verluste?
+3. Warum ist das für die Auslegung des Kühlkörpers ein Problem?
+
+<Loesung>
+
+1. $\eta = 58{,}9/62{,}0 = 95{,}0\,\%$ · Grenzen: $58{,}31/62{,}62 = 93{,}1\,\%$ und $59{,}49/61{,}38 = 96{,}9\,\%$
+2. $P_\mathrm{V} = 3{,}1\,\mathrm{W} \pm (0{,}62 + 0{,}59)\,\mathrm{W}$ → **1,9 W bis 4,3 W**
+3. Die Verluste könnten mehr als doppelt so groß sein wie im günstigsten Fall. Man legt nach dem oberen Wert aus oder misst die Verluste direkt über die Temperatur.
+
+</Loesung>
+
+## Aufzeichnung planen
+
+<Stufe wert="standard" />
+
+Ein Oszilloskop hat 100 MHz Bandbreite, höchstens 500 MS/s und einen Speicher für 1 Million Punkte. Gemessen werden soll ein 200-kHz-Wandler mit 15-ns-Flanken.
+
+1. Ist die Bandbreite ausreichend?
+2. Wie viele Messpunkte liegen in einer Flanke?
+3. Wie lange kann man mit voller Abtastrate aufzeichnen, wie viele Schaltperioden sind das?
+
+<Loesung>
+
+1. Eigene Anstiegszeit: $0{,}35/100\,\mathrm{MHz} = 3{,}5\,\mathrm{ns}$ – weniger als ein Drittel von 15 ns ✓
+2. Abstand 2 ns → 7 bis 8 Punkte
+3. $10^6/500\,\mathrm{MS/s} = 2\,\mathrm{ms}$ → 400 Perioden
 
 </Loesung>

@@ -1,0 +1,113 @@
+---
+title: "Projekt Motorstrom messen"
+description: "Motorstrom messen und überwachen: Shunt und Strommessverstärker für beide Stromrichtungen, Filter, Abtastzeitpunkt in der PWM, Umrechnung in C, Überstromschutz mit Komparator, Fehlerbudget."
+sidebar:
+  label: Motorstrom messen
+  order: 2
+---
+
+import Loesung from '../../../components/Loesung.astro';
+import Abbildung from '../../../components/Abbildung.astro';
+import BMotorstrom from '../../../assets/projekte/motorstrom.svg';
+
+**Aufgabe:** Der Motor eines Elektrorollers (36 V, PWM mit 20 kHz) soll überwacht werden. Gemessen werden Ströme bis 12 A beim Fahren **und** beim Bremsen. Bei 14 A muss die Endstufe innerhalb weniger Mikrosekunden abschalten.
+
+<Abbildung bild={BMotorstrom} unterschrift="Ein Verstärker, zwei Wege: genau messen und schnell schützen" />
+
+## Schritt 1: Shunt und Verstärker
+
+Der Shunt sitzt in der Motorleitung. Der Strommessverstärker hat die Verstärkung 50 und wird auf 1,65 V Mittelspannung eingestellt, damit auch negative Ströme messbar sind.
+
+**Deine Aufgabe:** Prüfe $R_\mathrm{S} = 2\,\mathrm{m\Omega}$: Empfindlichkeit, Ausgangsspannung bei ±12 A, Verlustleistung.
+
+<Loesung>
+
+1. $50 \cdot 2\,\mathrm{m\Omega} = 0{,}1\,\mathrm{V/A}$
+2. $1{,}65\,\mathrm{V} \pm 1{,}2\,\mathrm{V}$ → 0,45 V bis 2,85 V. Das passt in den Bereich von 0 bis 3,3 V, und es bleibt Platz bis zur Abschaltschwelle.
+3. $P = (12\,\mathrm{A})^2 \cdot 2\,\mathrm{m\Omega} = 0{,}29\,\mathrm{W}$ → Shunt für mindestens 1 W mit Vierleiter-Anschluss
+
+In der Motorleitung springt das Potential bei jeder PWM-Flanke zwischen 0 V und 36 V. Der Verstärker muss für mindestens 60 V Gleichtakt **und** für solche Sprünge gebaut sein (Stichwort „PWM rejection“, z. B. INA240).
+
+</Loesung>
+
+## Schritt 2: Filtern und zum richtigen Zeitpunkt messen
+
+Zwischen Verstärker und A/D-Umsetzer liegen 1 kΩ und 10 nF.
+
+**Deine Aufgabe:** Berechne die Grenzfrequenz. Warum reicht dieses Filter allein nicht, und wann misst man am besten?
+
+<Loesung>
+
+$f_\mathrm{g} = \dfrac{1}{2\pi \cdot 1\,\mathrm{k\Omega} \cdot 10\,\mathrm{nF}} = 16\,\mathrm{kHz}$. Die Störspitzen der Schaltflanken (MHz) werden stark gedämpft, der 20-kHz-Rippel aber kaum. Darum löst der PWM-Timer die Messung in der **Mitte des Pulses** aus: Dort ist der Strom gleich dem Mittelwert, und die Flanken sind weit weg.
+
+</Loesung>
+
+## Schritt 3: Vom Code zum Strom
+
+12-Bit-Umsetzer, Referenz 3,3 V. Der Nullpunkt wird beim Einschalten bei stehendem Motor gemessen.
+
+```c
+#define A_PRO_CODE 0.008057f         // 3,3 V / 4096 / (0,1 V/A)
+
+static float code_null = 2048.0f;    // beim Start ohne Strom gemessen
+
+int strom_lesen(uint16_t code, float *strom_A)
+{
+    if (code < 200 || code > 3900) return 0;   // Verstärker an der Grenze: Wert ungültig
+    *strom_A = ((float)code - code_null) * A_PRO_CODE;
+    return 1;
+}
+```
+
+**Deine Aufgabe:** Welcher Code gehört zu +12 A? Warum prüft das Programm auf 3900 und nicht auf 4095?
+
+<Loesung>
+
+1. $2{,}85\,\mathrm{V} \cdot 4096/3{,}3\,\mathrm{V} = 3537$ → $(3537 - 2048) \cdot 8{,}057\,\mathrm{mA} = 12{,}0\,\mathrm{A}$
+2. Der Verstärker kommt nicht ganz bis 3,3 V. Bei zu großem Strom bleibt er etwas darunter stehen – der Code sieht gültig aus, ist aber falsch. Die Grenze liegt darum **vor** dem Anschlag.
+
+</Loesung>
+
+## Schritt 4: Überstrom abschalten
+
+Der Weg über Filter, Umsetzer und Programm dauert zu lange. Zwei schnelle Komparatoren greifen direkt am Verstärkerausgang ab und schalten die PWM über den Break-Eingang des Timers ab.
+
+**Deine Aufgabe:** Berechne beide Schwellen für ±14 A und einen Teiler für die obere. Wie weit steigt der Strom noch, wenn die Kette 3 µs braucht? Der Motor ist im Fehlerfall kurzgeschlossen, die Leitung hat 20 µH.
+
+<Loesung>
+
+1. $1{,}65\,\mathrm{V} \pm 1{,}4\,\mathrm{V}$ → **3,05 V** und **0,25 V**
+2. 820 Ω oben, 10 kΩ unten: $3{,}3\,\mathrm{V} \cdot 10/10{,}82 = 3{,}05\,\mathrm{V}$ ✓. Der Komparator muss so nahe an der Versorgung noch vergleichen können (Rail-to-Rail-Eingang).
+3. $\dfrac{\mathrm{d}i}{\mathrm{d}t} = \dfrac{36\,\mathrm{V}}{20\,\mathrm{\mu H}} = 1{,}8\,\mathrm{A/\mu s}$ → +5,4 A, also rund 20 A Spitze. Die MOSFETs müssen das kurz aushalten.
+
+</Loesung>
+
+## Schritt 5: Fehlerbudget
+
+| Quelle | Datenblatt | bei 12 A |
+| --- | --- | --- |
+| Shunt | 1 % | 120 mA |
+| Verstärkung | 0,2 % | 24 mA |
+| Offset | 25 µV am Eingang | 12,5 mA |
+| Referenz | 0,5 % | 60 mA |
+
+**Deine Aufgabe:** Berechne den größtmöglichen und den wahrscheinlichen Gesamtfehler. Welcher Fehler dominiert bei 0,5 A? Was bringt eine Kalibrierung?
+
+<Loesung>
+
+1. größtmöglich: 217 mA = 1,8 % · quadratisch addiert: $\sqrt{120^2 + 24^2 + 12{,}5^2 + 60^2}\,\mathrm{mA} = 137\,\mathrm{mA} = 1{,}1\,\%$
+2. Bei 0,5 A der **Offset**: 12,5 mA sind 2,5 %. Deshalb wird der Nullpunkt bei jedem Start neu gemessen.
+3. Ein Vergleich mit einem genauen Amperemeter bei einem großen Strom korrigiert Shunt, Verstärkung und Referenz gemeinsam. Übrig bleiben Temperaturdrift und Rauschen.
+
+</Loesung>
+
+## Prüfplan
+
+| Prüfung | bestanden, wenn … |
+| --- | --- |
+| Motor abgesteckt | Anzeige 0 A ±20 mA |
+| 5 A aus dem Labornetzgerät in beide Richtungen | ±1 % nach der Kalibrierung |
+| 14-A-Schwelle mit einer Spannung am Komparatoreingang simulieren | PWM aus in weniger als 3 µs (Oszilloskop) |
+| Mikrocontroller im Reset | Endstufe bleibt aus |
+
+**Weiterdenken:** Braucht dieses Projekt eine galvanische Trennung? Bei 36 V und kurzen Leitungen nicht. Bei einem Umrichter am Netz schon – siehe [Messverstärker und Schnittstellen](/messverstaerker/).

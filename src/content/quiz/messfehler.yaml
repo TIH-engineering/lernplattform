@@ -117,3 +117,14 @@ fragen:
       - text: Nur bei Summen
       - text: Nie
     erklaerung: Es ist unwahrscheinlich, dass alle zufälligen Abweichungen gleichzeitig maximal in dieselbe Richtung gehen. Fehlergrenzen im Worst Case addiert man dagegen betragsmäßig.
+
+  - typ: mc
+    stufe: standard
+    frage: 'Zwei Spannungen (24,0 ± 0,2) V und (23,5 ± 0,2) V werden subtrahiert. Was gilt für die Differenz?'
+    optionen:
+      - text: '(0,5 ± 0,4) V'
+        richtig: true
+      - text: '(0,5 ± 0,2) V'
+      - text: '(0,5 ± 0,0) V'
+      - text: '(0,5 ± 0,1) V'
+    erklaerung: 'Bei Differenzen addieren sich die absoluten Fehlergrenzen. Kleine Differenzen daher direkt messen.'

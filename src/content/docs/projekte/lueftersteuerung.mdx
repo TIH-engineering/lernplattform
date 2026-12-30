@@ -1,0 +1,132 @@
+---
+title: "Projekt Lüftersteuerung"
+description: "Temperaturabhängige Lüftersteuerung für einen Schaltschrank: NTC-Spannungsteiler, Tiefpass gegen PWM-Störungen, Lüfterkennlinie in C, Tacho-Überwachung, Übertemperatur-Alarm mit Komparator."
+sidebar:
+  label: Lüftersteuerung
+  order: 1
+---
+
+import Loesung from '../../../components/Loesung.astro';
+import Abbildung from '../../../components/Abbildung.astro';
+import BLueftersteuerung from '../../../assets/projekte/lueftersteuerung.svg';
+
+**Aufgabe:** Ein Schaltschrank mit 24-V-Versorgung soll leise gekühlt werden. Bis 35 °C genügt die kleinste Drehzahl, bei 50 °C soll der Lüfter voll laufen. Ein stehender Lüfter muss erkannt werden, und bei 65 °C soll ein Alarm kommen – auch dann, wenn das Programm hängt.
+
+<Abbildung bild={BLueftersteuerung} unterschrift="Blockschaltbild: Der Alarm läuft am Mikrocontroller vorbei" />
+
+## Schritt 1: Temperatur wird Spannung
+
+Fühler: NTC mit 10 kΩ bei 25 °C und $B = 3950\,\mathrm{K}$, nach Masse geschaltet. Darüber liegen 6,8 kΩ an 3,3 V.
+
+**Deine Aufgabe:** Berechne Widerstand und Spannung bei 35 °C, 50 °C und 65 °C. Welchen Innenwiderstand hat der Teiler dabei?
+
+<Loesung>
+
+$R_\mathrm{NTC} = 10\,\mathrm{k\Omega} \cdot e^{3950\,\mathrm{K} \cdot (1/T - 1/298{,}15\,\mathrm{K})}$, Innenwiderstand = $6{,}8\,\mathrm{k\Omega} \parallel R_\mathrm{NTC}$
+
+| Temperatur | $R_\mathrm{NTC}$ | Spannung | Innenwiderstand | ADC-Wert (12 Bit) |
+| --- | --- | --- | --- | --- |
+| 25 °C | 10,0 kΩ | 1,96 V | 4,0 kΩ | 2438 |
+| 35 °C | 6,51 kΩ | 1,61 V | 3,3 kΩ | 2003 |
+| 50 °C | 3,59 kΩ | 1,14 V | 2,3 kΩ | 1415 |
+| 65 °C | 2,09 kΩ | 0,78 V | 1,6 kΩ | 962 |
+
+Eigenerwärmung: höchstens $(1{,}65\,\mathrm{V})^2/6{,}8\,\mathrm{k\Omega} = 0{,}4\,\mathrm{mW}$. Bei 1,5 mW/K sind das 0,3 K – hier egal.
+
+</Loesung>
+
+## Schritt 2: Störungen filtern
+
+Die 25-kHz-PWM des Lüfters koppelt mit 40 mV in die Fühlerleitung ein. Erlaubt sind 0,5 mV. Als Filterwiderstand dient der Innenwiderstand des Teilers.
+
+**Deine Aufgabe:** Welche Dämpfung ist nötig? Welcher Kondensator gehört parallel zum NTC?
+
+<Loesung>
+
+1. Faktor $40/0{,}5 = 80 \;\widehat{=}\; 38\,\mathrm{dB}$ → bei einem Tiefpass 1. Ordnung $f_\mathrm{g} \leq 25\,\mathrm{kHz}/80 = 312\,\mathrm{Hz}$
+2. Ungünstigster Fall ist der **kleinste** Innenwiderstand (65 °C): $C \geq \dfrac{1}{2\pi \cdot 1{,}6\,\mathrm{k\Omega} \cdot 312\,\mathrm{Hz}} = 320\,\mathrm{nF}$ → **330 nF**
+3. Bei 25 °C ist $f_\mathrm{g} = 119\,\mathrm{Hz}$. Das stört nicht, denn der Fühler selbst braucht viele Sekunden.
+
+</Loesung>
+
+## Schritt 3: Lüfter versorgen
+
+Der Lüfter braucht 12 V und höchstens 2,4 W. Die Drehzahl wird über einen eigenen PWM-Eingang (25 kHz) eingestellt, die 12 V bleiben immer an.
+
+**Deine Aufgabe:** Vergleiche Linearregler und Schaltregler ($\eta = 90\,\%$) für 24 V → 12 V.
+
+<Loesung>
+
+$I = 2{,}4\,\mathrm{W}/12\,\mathrm{V} = 0{,}2\,\mathrm{A}$
+
+| | Eingangsleistung | Verlust | Verlust pro Jahr (Dauerlauf) |
+| --- | --- | --- | --- |
+| Linearregler | 4,8 W | 2,4 W | 21 kWh |
+| Schaltregler | 2,67 W | 0,27 W | 2,3 kWh |
+
+Der Linearregler würde den Schrank zusätzlich heizen. Ein fertiges Schaltreglermodul ist die bessere Wahl.
+
+</Loesung>
+
+## Schritt 4: Die Kennlinie im Programm
+
+Zwischen 35 °C und 50 °C steigt der Tastgrad linear von 20 % auf 100 %. Gerechnet wird mit ganzen Zahlen in Zehntelgrad:
+
+```c
+int luefter_prozent(int t_zehntel)              // Temperatur in Zehntelgrad
+{
+    if (t_zehntel <= 350) return 20;            // Mindestdrehzahl
+    if (t_zehntel >= 500) return 100;
+    return 20 + (80 * (t_zehntel - 350)) / 150; // Gerade dazwischen
+}
+```
+
+**Deine Aufgabe:** Welchen Wert liefert die Funktion bei 42,5 °C? Ist das eine Steuerung oder eine Regelung?
+
+<Loesung>
+
+$20 + (80 \cdot 75)/150 = 60\,\%$. Die Temperatur wird gemessen und beeinflusst den Lüfter, der wieder die Temperatur beeinflusst: Es ist ein **Regelkreis mit P-Verhalten**. Eine bestimmte Temperatur wird nicht genau gehalten – das ist hier auch nicht nötig.
+
+</Loesung>
+
+## Schritt 5: Dreht er überhaupt?
+
+Der Tacho-Ausgang liefert 2 Perioden pro Umdrehung (Open Collector, also Pull-up nötig).
+
+**Deine Aufgabe:** Ein Timer mit 1 MHz misst 33 333 Takte pro Periode. Welche Drehzahl ist das? Wann meldest du „Lüfter steht“, wenn die kleinste Drehzahl 400 min⁻¹ beträgt?
+
+<Loesung>
+
+1. $f = 1\,\mathrm{MHz}/33\,333 = 30\,\mathrm{Hz}$ → $n = 60 \cdot 30/2 = 900\,\mathrm{min^{-1}}$
+2. Bei 400 min⁻¹ dauert eine Periode 75 ms. Kommt 250 ms lang keine Flanke, steht der Lüfter: Tastgrad auf 100 % setzen, einen Neustart versuchen und einen Fehler melden.
+
+</Loesung>
+
+## Schritt 6: Alarm ohne Software
+
+Ein Komparator mit Open-Collector-Ausgang vergleicht die Fühlerspannung (Minus-Eingang) mit einer Schwelle am Plus-Eingang: 30 kΩ nach 3,3 V, 10 kΩ nach Masse, 220 kΩ vom Ausgang zurück, Pull-up 10 kΩ.
+
+**Deine Aufgabe:** Bei welchen Temperaturen schaltet der Alarm ein und wieder aus?
+
+<Loesung>
+
+Gerechnet mit Leitwerten in µS: 30 kΩ → 33,3 · 10 kΩ → 100 · 220 kΩ → 4,55 · 220 kΩ + 10 kΩ → 4,35
+
+- Ausgang Low (kalt): $3{,}3\,\mathrm{V} \cdot \dfrac{33{,}3}{137{,}9} = 0{,}80\,\mathrm{V}$ → Alarm **ein** bei rund 64 °C
+- Ausgang High (Alarm): $3{,}3\,\mathrm{V} \cdot \dfrac{33{,}3 + 4{,}35}{137{,}7} = 0{,}90\,\mathrm{V}$ → Alarm **aus** bei rund 59 °C
+
+Die 5 K Hysterese verhindern ein Flattern. Beide Spannungen liegen im erlaubten Eingangsbereich eines LM393 an 3,3 V.
+
+</Loesung>
+
+## Prüfplan
+
+| Prüfung | bestanden, wenn … |
+| --- | --- |
+| NTC durch 10 kΩ ersetzen | Anzeige 25 °C ±1 K |
+| NTC durch 3,6 kΩ ersetzen | Tastgrad 100 % |
+| Lüfter blockieren (stromlos anhalten, dann einschalten) | Fehlermeldung nach höchstens 1 s |
+| NTC durch 2 kΩ ersetzen **und** Mikrocontroller im Reset halten | Alarm kommt trotzdem |
+| NTC abziehen | Fehlermeldung – sonst glaubt das Programm an Kälte |
+
+**Weiterdenken:** Die Leistung eines Lüfters steigt etwa mit der dritten Potenz der Drehzahl. Bei halber Drehzahl braucht er nur rund ein Achtel – und ist viel leiser.

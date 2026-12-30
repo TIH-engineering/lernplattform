@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Leistungs- und Impedanzmessung
-description: "Praxisbeispiele: Das Steckdosen-Messgerät · Stromzange richtig verwenden · ESR eines Elkos prüfen · Wo ist die Kapazität geblieben?."
+description: "Praxisbeispiele: Das Steckdosen-Messgerät · Stromzange richtig verwenden · ESR eines Elkos prüfen · Wo ist die Kapazität geblieben? · Fehlersuche: Ein Netzteil mit 103 % Wirkungsgrad · Der Funksensor läuft nur ohne Messgerät."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -93,5 +93,42 @@ eingebauter Gleichspannungsvorspannung misst bei 0 V noch 9,6 µF, bei 5 V aber 
    („DC bias characteristics“).
 2. Höhere Nennspannung (z. B. 16 V) und/oder größere Bauform wählen, oder mehrere Kondensatoren parallel. Bei der
    Auslegung immer mit der **wirksamen** Kapazität bei Betriebsspannung rechnen.
+
+</Loesung>
+
+## Fehlersuche: Ein Netzteil mit 103 % Wirkungsgrad
+
+<Stufe wert="standard" />
+
+Eine Schülergruppe misst an einem kleinen Schaltnetzteil: Eingang 24,0 V und 1,10 A, Ausgang 12,1 V und 2,25 A. Die Voltmeter sind direkt am **Labornetzgerät** und am **Netzteil-Ausgang** angeschlossen, der Eingangsstrom wurde an der Anzeige des
+Labornetzgeräts abgelesen (±0,1 A).
+
+1. Welchen Wirkungsgrad ergibt das?
+2. Warum kann das nicht stimmen, und welche Messgröße ist am verdächtigsten?
+3. Wo müssen die Voltmeter angeschlossen werden, damit die Leitungen nicht mitgemessen werden?
+
+<Loesung>
+
+1. $\eta = (12{,}1 \cdot 2{,}25)/(24{,}0 \cdot 1{,}10) = 27{,}2\,\mathrm{W}/26{,}4\,\mathrm{W} = 103\,\%$
+2. Mehr als 100 % widerspricht der **Energieerhaltung**. Verdächtig ist der Eingangsstrom: ±0,1 A sind ±9 %. Mit 1,20 A wären es 94,6 %.
+3. Direkt an den **Klemmen des Netzteils**, am Eingang und am Ausgang. Am Labornetzgerät gemessen, zählt der Spannungsabfall der Zuleitung zu den Verlusten des Netzteils – und der Wirkungsgrad erscheint zu klein.
+
+</Loesung>
+
+## Der Funksensor läuft nur ohne Messgerät
+
+<Stufe wert="grundlagen" />
+
+Ein batteriebetriebener Türsensor (3,0 V, Mindestspannung 2,2 V) braucht im Schlaf 15 µA und beim Senden 18 mA. Im µA-Bereich hat das Multimeter 100 Ω Innenwiderstand.
+
+1. Welche Spannung bleibt dem Sensor im Schlaf, welche beim Senden?
+2. Warum startet er beim Senden neu?
+3. Wie misst man trotzdem beide Ströme?
+
+<Loesung>
+
+1. Schlaf: $3{,}0\,\mathrm{V} - 15\,\mathrm{\mu A} \cdot 100\,\Omega \approx 3{,}0\,\mathrm{V}$ · Senden: $3{,}0\,\mathrm{V} - 1{,}8\,\mathrm{V} = 1{,}2\,\mathrm{V}$
+2. 1,2 V liegen unter der Mindestspannung – der Mikrocontroller fällt aus. Schuld ist die **Bürdenspannung** des Messgeräts.
+3. Den Sendestrom im mA-Bereich messen (kleiner Innenwiderstand); für den Schlafstrom einen großen Kondensator (z. B. 1000 µF) direkt am Sensor anschließen, der die Sendeimpulse liefert – oder einen kleinen Shunt mit Strommessverstärker verwenden.
 
 </Loesung>

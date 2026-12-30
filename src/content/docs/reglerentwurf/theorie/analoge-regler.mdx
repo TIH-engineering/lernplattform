@@ -1,0 +1,70 @@
+---
+title: "Analoge Regler mit OPV"
+description: "PI-Regler mit Operationsverstärker bemessen, Soll-Ist-Vergleich mit Subtrahierer, Vorzeichen im Regelkreis, PID-Schaltung, Offset, Leckstrom und Kondensatorwahl, Regelkreis in Betrieb nehmen."
+sidebar:
+  label: 5 · Analoge Regler
+  order: 5
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BPiOpv from '../../../../assets/mtrs/pi-opv.svg';
+
+Analoge Regler rechnen ohne Takt und ohne Programm. In Schaltreglern, Laserdioden-Treibern und schnellen Stromregelungen sind sie bis heute üblich.
+
+## Der ganze Kreis
+
+<Abbildung bild={BPiOpv} unterschrift="Subtrahierer, PI-Regler und Strecke" />
+
+Der PI-Regler ist ein **invertierender** Verstärker. Darum bildet der Subtrahierer $x - w$ statt $w - x$: Zweimal Minus ergibt wieder Plus. Kontrolle: Ist $x$ zu klein, ist $x - w$ negativ, die Stellgröße $u$ wird positiv, $x$ steigt. ✓
+
+<Kasten typ="formel" titel="PI-Regler mit OPV">
+
+$$
+K_\mathrm{P} = \frac{R_2}{R_1} \qquad T_\mathrm{N} = R_2 \cdot C
+$$
+
+<span slot="gilt">OPV nicht in der Begrenzung, alle vier Widerstände des Subtrahierers gleich groß</span>
+
+</Kasten>
+
+**Reihenfolge beim Bemessen:** $R_1$ wählen (10 kΩ bis 1 MΩ) → $R_2 = K_\mathrm{P} R_1$ → $C = T_\mathrm{N}/R_2$. Wird $C$ größer als ein paar Mikrofarad, $R_1$ vergrößern.
+
+**Prüfen ohne Strecke:** Sprung am Eingang anlegen. Der Ausgang springt um $K_\mathrm{P} \cdot \Delta u_\mathrm{e}$ (P-Anteil) und läuft dann als Rampe weiter (I-Anteil). Nach der Zeit $T_\mathrm{N}$ ist die Rampe so hoch wie der Sprung.
+
+### Mit D-Anteil
+
+Eine Reihenschaltung aus $R_3$ und $C_1$ **parallel zu $R_1$** ergibt einen PID-Regler. $C_1$ lässt schnelle Änderungen am Eingang durch, $R_3$ begrenzt diesen Anteil (D-Filter mit $T_\mathrm{f} = R_3 C_1$).
+
+## Kleine Fehler, die sich aufsummieren
+
+| Fehler | Wirkung | Abhilfe |
+| --- | --- | --- |
+| Offsetspannung am Vergleicher | bleibt als Fehler der Regelgröße **stehen** – der I-Anteil hilft nicht | Präzisions-OPV |
+| Eingangsstrom des OPV | Spannungsabfall an $R_1$ wirkt wie ein Offset | OPV mit CMOS- oder FET-Eingang |
+| **Leckstrom des Kondensators** | der I-Anteil „läuft aus“, es bleibt eine Regelabweichung wie beim P-Regler | Folienkondensator statt Elko |
+| ungleiche Widerstände im Subtrahierer | falscher Vergleich | 1 % oder besser |
+
+Ein Elko scheidet noch aus einem zweiten Grund aus: Die Spannung am Kondensator wechselt das Vorzeichen, ein gepolter Elko verträgt das nicht.
+
+**Anti-Windup:** Zwei gegeneinander geschaltete Z-Dioden parallel zu $C$ begrenzen die Kondensatorspannung auf etwa $U_\mathrm{Z} + 0{,}7\,\mathrm{V}$.
+
+## In Betrieb nehmen in fünf Schritten
+
+1. Versorgung an jedem IC messen.
+2. Rückführung **auftrennen**, am Eingang $x$ eine feste Spannung anlegen: Stimmt $x - w$?
+3. Bewegt sich der Reglerausgang in die richtige Richtung?
+4. Strecke allein prüfen (Sprungantwort).
+5. Erst dann den Kreis schließen – mit kleinem Sollwert.
+
+## Analog oder digital?
+
+| | analog | digital |
+| --- | --- | --- |
+| Geschwindigkeit | bis MHz | durch Abtastzeit begrenzt |
+| Änderungen | löten | Software ändern |
+| Drift, Toleranzen | ja | nur Sensor, Referenz und A/D-Umsetzer |
+| Zusatzfunktionen | kaum | Diagnose, Kommunikation, Kennlinien |
+| Kosten | wenig Entwicklung, mehr je Stück | viel Entwicklung, wenig je Stück |
+
+Weiter geht es mit [Digitale Regelung](/digitale-regelung/).

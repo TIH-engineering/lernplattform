@@ -1,0 +1,208 @@
+---
+title: Rechenbeispiele – Spulen und Transformatoren
+description: "Rechenbeispiele: Magnetkreis mit Luftspalt · Magnetkreis mit realer Kennlinie · Windungszahl aus dem AL-Wert · Speicherdrossel auf Ferritkern · Kernverluste bei doppelter Schaltfrequenz · Passt die Wicklung? · Statische und differentielle Induktivität · Windungszahlen eines HF-Transformators · Kopplungsfaktor aus zwei Messungen."
+---
+
+import Stufe from '../../../components/Stufe.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+## Magnetkreis mit Luftspalt
+
+<Stufe wert="standard" />
+
+Ein Eisenkern ($\mu_\mathrm{r} = 2000$, mittlere Eisenlänge 100 mm, Querschnitt $1\,\mathrm{cm^2}$) hat einen Luftspalt von 1 mm.
+Die Spule hat 500 Windungen, der Strom beträgt 0,5 A.
+
+**Gesucht:** magnetische Widerstände, Fluss, Flussdichte, Induktivität, Kraft im Luftspalt
+
+<Loesung>
+
+1. $R_\mathrm{m,Fe} = \dfrac{0{,}1\,\mathrm{m}}{4\pi \cdot 10^{-7}\,\mathrm{Vs/(Am)} \cdot 2000 \cdot 10^{-4}\,\mathrm{m^2}} \approx 3{,}98 \cdot 10^5\,\mathrm{A/(Vs)}$
+2. $R_\mathrm{m,L} = \dfrac{10^{-3}\,\mathrm{m}}{4\pi \cdot 10^{-7}\,\mathrm{Vs/(Am)} \cdot 10^{-4}\,\mathrm{m^2}} \approx 7{,}96 \cdot 10^6\,\mathrm{A/(Vs)}$ –
+   **20-mal** so groß wie der des Eisens!
+3. $\Theta = 500 \cdot 0{,}5\,\mathrm{A} = 250\,\mathrm{A}$ → $\Phi = \dfrac{250\,\mathrm{A}}{8{,}36 \cdot 10^6\,\mathrm{A/(Vs)}} \approx 29{,}9\,\mathrm{\mu Vs}$ →
+   $B = \Phi/A \approx 0{,}30\,\mathrm{T}$
+4. $L = N^2/R_\mathrm{m} = 500^2/8{,}36 \cdot 10^6\,\mathrm{H} \approx 30\,\mathrm{mH}$ (ohne Luftspalt wären es 0,63 H)
+5. $F = \dfrac{B^2 A}{2\mu_0} = \dfrac{(0{,}30\,\mathrm{T})^2 \cdot 10^{-4}\,\mathrm{m^2}}{2 \cdot 4\pi \cdot 10^{-7}\,\mathrm{Vs/(Am)}} \approx 3{,}6\,\mathrm{N}$
+
+</Loesung>
+
+## Magnetkreis mit realer Kennlinie
+
+<Stufe wert="vertiefung" />
+
+Ein Elektromagnet hat einen Eisenweg $l_\mathrm{Fe} = 20\,\mathrm{cm}$ aus Elektroblech, den Querschnitt $A = 4\,\mathrm{cm^2}$, einen Luftspalt
+$\delta = 1\,\mathrm{mm}$ und $N = 500$ Windungen. Für das Blech gilt die folgende Kennlinie (typische Beispielwerte, kein bestimmtes Datenblatt):
+
+| $B$ in T | 0,95 | 1,1 | 1,2 | 1,3 | 1,4 | 1,5 | 1,6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| $H$ in A/m | 100 | 150 | 200 | 300 | 500 | 1000 | 2500 |
+
+**Gesucht:** Strom für $B = 1{,}2\,\mathrm{T}$ und für $B = 1{,}5\,\mathrm{T}$ – mit und ohne Luftspalt. Wie groß ist jeweils die Induktivität?
+
+<Loesung>
+
+Durchflutungssatz: $N I = H_\mathrm{Fe}\, l_\mathrm{Fe} + \dfrac{B}{\mu_0}\, \delta$
+
+| | $B = 1{,}2\,\mathrm{T}$ | $B = 1{,}5\,\mathrm{T}$ |
+| --- | --- | --- |
+| Eisen: $H_\mathrm{Fe} \cdot 0{,}2\,\mathrm{m}$ | $200 \cdot 0{,}2 = 40\,\mathrm{A}$ | $1000 \cdot 0{,}2 = 200\,\mathrm{A}$ |
+| Luftspalt: $\dfrac{B}{\mu_0} \cdot 1\,\mathrm{mm}$ | $955\,\mathrm{A}$ | $1194\,\mathrm{A}$ |
+| Strom mit Luftspalt | $995\,\mathrm{A}/500 \approx 2{,}0\,\mathrm{A}$ | $1394\,\mathrm{A}/500 \approx 2{,}8\,\mathrm{A}$ |
+| Strom ohne Luftspalt | $40\,\mathrm{A}/500 = 0{,}08\,\mathrm{A}$ | $200\,\mathrm{A}/500 = 0{,}4\,\mathrm{A}$ |
+
+Induktivität $L = N \Phi / I = N B A / I$ (mit $\Phi = B \cdot 4 \cdot 10^{-4}\,\mathrm{m^2}$):
+
+- mit Luftspalt: $\dfrac{500 \cdot 1{,}2\,\mathrm{T} \cdot 4 \cdot 10^{-4}\,\mathrm{m^2}}{2{,}0\,\mathrm{A}} \approx 0{,}12\,\mathrm{H}$ bzw. bei 1,5 T $\approx 0{,}11\,\mathrm{H}$
+- ohne Luftspalt: $\approx 3{,}0\,\mathrm{H}$ bei 1,2 T, aber nur noch $\approx 0{,}75\,\mathrm{H}$ bei 1,5 T
+
+**Ergebnis:** Mit Luftspalt braucht man viel mehr Strom (2,0 A bzw. 2,8 A statt 0,08 A bzw. 0,4 A), dafür bleibt $L$ fast konstant (0,12 → 0,11 H).
+Ohne Luftspalt fällt $L$ beim Annähern an die Sättigung auf ein Viertel. Ein lineares Modell mit $\mu_\mathrm{r} = 4800$ (passend bei 1,2 T) würde
+bei 1,5 T nur 0,10 A statt 0,4 A ergeben – nahe der Sättigung versagt es.
+
+</Loesung>
+
+## Windungszahl aus dem AL-Wert
+
+<Stufe wert="grundlagen" />
+
+Ein Ferrit-Ringkern hat laut Datenblatt $A_\mathrm{L} = 400\,\mathrm{nH}$. Wie viele Windungen braucht eine Spule mit $47\,\mu\mathrm{H}$? Welche
+Induktivität ergibt sich mit der aufgerundeten Windungszahl?
+
+<Loesung>
+
+$N = \sqrt{\dfrac{L}{A_\mathrm{L}}} = \sqrt{\dfrac{47\,\mu\mathrm{H}}{400\,\mathrm{nH}}} = \sqrt{117{,}5} \approx 10{,}8$ → **11 Windungen**
+
+$L = A_\mathrm{L} \cdot N^2 = 400\,\mathrm{nH} \cdot 121 \approx 48\,\mu\mathrm{H}$
+
+**Ergebnis:** 11 Windungen, $L \approx 48\,\mu\mathrm{H}$. Typischer Fehler: $L/A_\mathrm{L}$ ohne Wurzel (117 Windungen) – $L$ wächst mit $N^2$.
+Der $A_\mathrm{L}$-Wert hat oft ±25 % Toleranz; wer es genau braucht, misst nach dem Wickeln nach.
+
+</Loesung>
+
+## Speicherdrossel auf Ferritkern
+
+<Stufe wert="vertiefung" />
+
+Für einen Tiefsetzsteller wird eine Drossel mit $L = 100\,\mu\mathrm{H}$ gebraucht. Der Gleichstrom beträgt 2 A, die Welligkeit
+$\Delta I_\mathrm{L} = 0{,}6\,\mathrm{A}$. Ein Ferrit-Schalenkern ist mit zwei Luftspalten lieferbar (Beispieldaten, typisch für einen Kern dieser
+Größe): $A_\mathrm{e} = 64\,\mathrm{mm^2}$, $A_\mathrm{L} = 2500\,\mathrm{nH}$ (ohne Luftspalt) bzw. $250\,\mathrm{nH}$ (mit Luftspalt). Zulässig sind
+$\hat{B} \leq 0{,}3\,\mathrm{T}$.
+
+1. Berechne Windungszahl und Spitzenflussdichte für beide Varianten.
+2. Wie groß ist der Luftspalt ungefähr?
+3. Welcher Drahtquerschnitt passt bei 4 A/mm²?
+
+<Loesung>
+
+Spitzenstrom: $I_\mathrm{max} = 2\,\mathrm{A} + 0{,}3\,\mathrm{A} = 2{,}3\,\mathrm{A}$
+
+1. **Ohne Luftspalt:** $N = \sqrt{100\,\mu\mathrm{H}/2500\,\mathrm{nH}} \approx 6{,}3$ → 7 Windungen, $L = 2500\,\mathrm{nH} \cdot 49 \approx 123\,\mu\mathrm{H}$
+   $\hat{B} = \dfrac{123\,\mu\mathrm{H} \cdot 2{,}3\,\mathrm{A}}{7 \cdot 64\,\mathrm{mm^2}} \approx 0{,}63\,\mathrm{T}$ – **weit über der Sättigung** von Ferrit. Unbrauchbar.
+
+   **Mit Luftspalt:** $N = \sqrt{100\,\mu\mathrm{H}/250\,\mathrm{nH}} = 20$ Windungen, $L = 100\,\mu\mathrm{H}$
+   $\hat{B} = \dfrac{100\,\mu\mathrm{H} \cdot 2{,}3\,\mathrm{A}}{20 \cdot 64\,\mathrm{mm^2}} \approx 0{,}18\,\mathrm{T}$ ✓ (Reserve bis 0,3 T)
+2. $\delta \approx \dfrac{\mu_0 A_\mathrm{e}}{A_\mathrm{L}} = \dfrac{4\pi \cdot 10^{-7}\,\mathrm{Vs/(Am)} \cdot 64 \cdot 10^{-6}\,\mathrm{m^2}}{250 \cdot 10^{-9}\,\mathrm{Vs/A}} \approx 0{,}32\,\mathrm{mm}$
+3. Effektivstrom ≈ 2 A (die Welligkeit trägt kaum bei) → $A = 2\,\mathrm{A} / 4\,\mathrm{A/mm^2} = 0{,}5\,\mathrm{mm^2}$ → Durchmesser ≈ 0,8 mm.
+   Bei hohen Schaltfrequenzen besser mehrere dünnere Drähte parallel oder HF-Litze (Skin-Effekt).
+
+**Ergebnis:** Der Kern mit Luftspalt (20 Windungen, 0,18 T) passt; ohne Luftspalt wäre die Drossel trotz größerer Induktivität bei 2 A
+gesättigt. Paradox, aber typisch: Der Luftspalt **senkt** $A_\mathrm{L}$ – und gerade dadurch verträgt die Drossel mehr Strom.
+
+</Loesung>
+
+## Kernverluste bei doppelter Schaltfrequenz
+
+<Stufe wert="standard" />
+
+Eine Drossel hat bei 50 kHz Kernverluste von 0,2 W; davon sind 0,14 W Hysterese- und 0,06 W Wirbelstromverluste. Die Schaltfrequenz wird bei
+gleicher Flussdichte-Aussteuerung auf 100 kHz verdoppelt. Schätze die neuen Kernverluste.
+
+<Loesung>
+
+Hystereseverluste ∝ $f$: $0{,}14\,\mathrm{W} \cdot 2 = 0{,}28\,\mathrm{W}$ · Wirbelstromverluste ∝ $f^2$: $0{,}06\,\mathrm{W} \cdot 4 = 0{,}24\,\mathrm{W}$
+
+**Ergebnis:** $\approx 0{,}52\,\mathrm{W}$ – mehr als doppelt so viel. In Wirklichkeit sinkt bei höherer Frequenz meist die nötige Induktivität und damit die
+Aussteuerung, das bremst den Anstieg. Genaue Werte liefert das Verlustdiagramm des Ferrits.
+
+</Loesung>
+
+## Passt die Wicklung?
+
+<Stufe wert="standard" />
+
+Eine Drossel bekommt $N = 24$ Windungen aus Kupferdraht mit 0,8 mm Durchmesser. Das Wickelfenster hat $60\,\mathrm{mm^2}$, die mittlere Windungslänge ist 52 mm. Der Effektivstrom beträgt 2,5 A.
+
+1. Wie groß sind Stromdichte und Füllfaktor?
+2. Wie groß ist der Wicklungswiderstand bei 20 °C und bei 100 °C ($\rho_{100} = 0{,}023\,\mathrm{\Omega\,mm^2/m}$)?
+3. Wie groß sind die Kupferverluste im heißen Zustand?
+
+<Loesung>
+
+1. $A_\mathrm{Cu} = \dfrac{\pi}{4} \cdot (0{,}8\,\mathrm{mm})^2 = 0{,}503\,\mathrm{mm^2}$; Stromdichte $2{,}5\,\mathrm{A}/0{,}503\,\mathrm{mm^2} = 5{,}0\,\mathrm{A/mm^2}$ – üblich.
+   $k_\mathrm{Cu} = \dfrac{24 \cdot 0{,}503\,\mathrm{mm^2}}{60\,\mathrm{mm^2}} = 20\,\%$ → passt bequem (Grenze 30 … 40 %).
+2. Drahtlänge $24 \cdot 52\,\mathrm{mm} = 1{,}25\,\mathrm{m}$
+   $R_{20} = 0{,}0175 \cdot \dfrac{1{,}25}{0{,}503}\,\Omega = 43\,\mathrm{m\Omega}$ · $R_{100} = 0{,}023 \cdot \dfrac{1{,}25}{0{,}503}\,\Omega = 57\,\mathrm{m\Omega}$
+3. $P_\mathrm{Cu} = (2{,}5\,\mathrm{A})^2 \cdot 57\,\mathrm{m\Omega} = 0{,}36\,\mathrm{W}$
+
+Das Fenster ist halb leer: Ein dickerer Draht würde die Verluste senken, ohne dass die Drossel größer wird.
+
+</Loesung>
+
+## Statische und differentielle Induktivität
+
+<Stufe wert="standard" />
+
+Von einer Drossel mit 20 Windungen kennst du die Flussverkettung: 150 µVs bei 3,0 A, 185 µVs bei 4,0 A und 200 µVs bei 5,0 A.
+
+1. Wie groß ist die statische Induktivität bei 3 A und bei 5 A?
+2. Wie groß ist die differentielle Induktivität zwischen 3 A und 4 A und zwischen 4 A und 5 A?
+3. Wie schnell steigt der Strom an 12 V in diesen beiden Bereichen?
+
+<Loesung>
+
+1. $L_\mathrm{stat}(3\,\mathrm{A}) = \dfrac{150\,\mathrm{\mu Vs}}{3\,\mathrm{A}} = 50\,\mathrm{\mu H}$ · $L_\mathrm{stat}(5\,\mathrm{A}) = \dfrac{200\,\mathrm{\mu Vs}}{5\,\mathrm{A}} = 40\,\mathrm{\mu H}$
+2. $L_\mathrm{diff} = \dfrac{\Delta\Psi}{\Delta I}$: $35\,\mathrm{\mu H}$ zwischen 3 A und 4 A, nur noch $15\,\mathrm{\mu H}$ zwischen 4 A und 5 A.
+3. $12\,\mathrm{V}/35\,\mathrm{\mu H} = 0{,}34\,\mathrm{A/\mu s}$ und $12\,\mathrm{V}/15\,\mathrm{\mu H} = 0{,}8\,\mathrm{A/\mu s}$
+
+Die statische Induktivität ist erst um 20 % gefallen, der Strom steigt aber schon mehr als dreimal so schnell wie am Anfang. Ein Überstromschutz muss diese Geschwindigkeit verkraften.
+
+</Loesung>
+
+## Windungszahlen eines HF-Transformators
+
+<Stufe wert="vertiefung" />
+
+Eine Vollbrücke legt an die Primärwicklung ein symmetrisches Rechteck von ±48 V mit 80 kHz. Der Kern hat $A_\mathrm{e} = 76\,\mathrm{mm^2}$, wegen der Kernverluste soll $\hat{B}$ höchstens 0,15 T betragen. Gewünscht sind 12 V auf der Sekundärseite.
+
+1. Wie viele Primärwindungen sind mindestens nötig?
+2. Wähle $N_1$ und $N_2$ so, dass beide ganze Zahlen sind und die Übersetzung genau passt.
+3. Wie groß ist die Flussdichte dann?
+4. Wie viele Windungen bräuchte derselbe Kern bei 48 V Sinus und 50 Hz?
+
+<Loesung>
+
+1. $N_1 \ge \dfrac{48\,\mathrm{V}}{4 \cdot 80\,\mathrm{kHz} \cdot 0{,}15\,\mathrm{T} \cdot 76\,\mathrm{mm^2}} = 13{,}2$ → mindestens 14
+2. $\ddot{u} = 48/12 = 4$. Mit 14 Windungen wäre $N_2 = 3{,}5$ – das geht nicht. Gewählt: $N_1 = 16$, $N_2 = 4$.
+3. $\hat{B} = \dfrac{48\,\mathrm{V}}{4 \cdot 80\,\mathrm{kHz} \cdot 16 \cdot 76\,\mathrm{mm^2}} = 0{,}12\,\mathrm{T}$ – unter der Grenze, die Kernverluste sinken noch etwas.
+4. $N_1 \ge \dfrac{48\,\mathrm{V}}{4{,}44 \cdot 50\,\mathrm{Hz} \cdot 0{,}15\,\mathrm{T} \cdot 76\,\mathrm{mm^2}} \approx 19\,000$ – völlig unbrauchbar. Bei 50 Hz braucht man Elektroblech mit rund zehnmal größerer Flussdichte und einen viel größeren Querschnitt.
+
+</Loesung>
+
+## Kopplungsfaktor aus zwei Messungen
+
+<Stufe wert="grundlagen" />
+
+An der Primärseite eines kleinen Transformators misst das LCR-Meter 850 µH bei offener und 10,2 µH bei kurzgeschlossener Sekundärseite. Die erste Eigenresonanz liegt bei 900 kHz.
+
+1. Wie groß sind Streuinduktivität und Kopplungsfaktor?
+2. Welche Wicklungskapazität ergibt sich aus der Resonanz?
+3. Bis zu welcher Frequenz solltest du die Hauptinduktivität messen?
+
+<Loesung>
+
+1. $L_\mathrm{S} \approx L_\mathrm{kurz} = 10{,}2\,\mathrm{\mu H}$ · $k = \sqrt{1 - \dfrac{10{,}2}{850}} = 0{,}994$
+2. $C_\mathrm{W} = \dfrac{1}{(2\pi \cdot 900\,\mathrm{kHz})^2 \cdot 850\,\mathrm{\mu H}} = 37\,\mathrm{pF}$
+3. Höchstens ein Zehntel der Eigenresonanz, also rund 90 kHz.
+
+</Loesung>

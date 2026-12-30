@@ -1,6 +1,6 @@
 ---
 title: Leistungselektronik
-description: "Übersicht: MOSFETs, Motorbrücken, Gate-Treiber, DC/DC-Wandler, Sperrwandler, passive Bauelemente und Layout."
+description: "Übersicht: MOSFETs, Gate-Treiber, DC/DC-Wandler, Sperrwandler, Kondensatoren, Layout, PWM und Regelung."
 sidebar:
   label: Übersicht
 ---
@@ -22,13 +22,13 @@ pro Sekunde ein und aus, und Spulen und Kondensatoren glätten das Ergebnis.
 
 - erklären, warum Schaltwandler einen viel höheren Wirkungsgrad als Linearregler erreichen,
 - die Verluste eines MOSFETs (Durchlass- und Schaltverluste) abschätzen,
-- Halbbrücke und H-Brücke beschreiben und die Schaltzustände für einen Gleichstrommotor angeben,
 - die Aufgaben eines Gate-Treibers und das Bootstrap-Prinzip erklären,
 - Tiefsetzsteller, Hochsetzsteller und invertierenden Buck-Boost-Wandler berechnen
   (Tastverhältnis, Drosselstrom, Stromwelligkeit, Spannungsrippel),
 - das Prinzip des Sperrwandlers mit galvanischer Trennung erklären,
-- reale Kondensatoren, Drosseln und Transformatoren mithilfe von Datenblättern beurteilen,
-- heiße Pfade im Leiterplattenlayout erkennen.
+- reale Kondensatoren mithilfe von Datenblättern beurteilen,
+- heiße Pfade im Leiterplattenlayout erkennen,
+- eine PWM mit einem Timer einstellen und erklären, wie ein Wandler seine Spannung regelt.
 
 </Kasten>
 
@@ -37,12 +37,12 @@ pro Sekunde ein und aus, und Spulen und Kondensatoren glätten das Ergebnis.
 <CardGrid>
 	<LinkCard title="1 · Einführung" description="Was ist Leistungselektronik? Linearregler vs. Schaltwandler" href="/leistungselektronik/theorie/einfuehrung/" />
 	<LinkCard title="2 · Leistungshalbleiter" description="MOSFET als Schalter, Verluste abschätzen" href="/leistungselektronik/theorie/leistungshalbleiter/" />
-	<LinkCard title="3 · Motorbrücken" description="Halbbrücke, H-Brücke, Bremsen und Rückspeisung" href="/leistungselektronik/theorie/motorbruecken/" />
-	<LinkCard title="4 · Gate-Treiber" description="Treiberaufgaben, Bootstrap, Ladungspumpe" href="/leistungselektronik/theorie/gate-treiber/" />
-	<LinkCard title="5 · DC/DC-Wandler" description="Buck, Boost, Buck-Boost, Rippel" href="/leistungselektronik/theorie/dc-dc-wandler/" />
-	<LinkCard title="6 · Sperrwandler" description="Flyback und weitere isolierende Wandler" href="/leistungselektronik/theorie/sperrwandler/" />
-	<LinkCard title="7 · Passive Bauelemente" description="Kondensatoren, Drosseln, Transformatoren" href="/leistungselektronik/theorie/passive-bauelemente/" />
-	<LinkCard title="8 · Layout und EMV" description="Heiße Pfade und Kommutierungszellen" href="/leistungselektronik/theorie/layout-emv/" />
+	<LinkCard title="3 · Gate-Treiber" description="Treiberaufgaben, Bootstrap, Ladungspumpe" href="/leistungselektronik/theorie/gate-treiber/" />
+	<LinkCard title="4 · DC/DC-Wandler" description="Buck, Boost, Buck-Boost, Rippel" href="/leistungselektronik/theorie/dc-dc-wandler/" />
+	<LinkCard title="5 · Sperrwandler" description="Flyback und weitere isolierende Wandler" href="/leistungselektronik/theorie/sperrwandler/" />
+	<LinkCard title="6 · Kondensatoren" description="Reale Kondensatoren, Technologien, X- und Y-Kondensatoren" href="/leistungselektronik/theorie/passive-bauelemente/" />
+	<LinkCard title="7 · Layout und EMV" description="Heiße Pfade und Kommutierungszellen" href="/leistungselektronik/theorie/layout-emv/" />
+	<LinkCard title="8 · PWM und Regelung" description="Timer, Totzeit, Schaltfrequenz, Lastsprung, Spannungs- und Stromregelung" href="/leistungselektronik/theorie/pwm-regelung/" />
 </CardGrid>
 
 ## Üben und Anwenden
@@ -52,7 +52,7 @@ pro Sekunde ein und aus, und Spulen und Kondensatoren glätten das Ergebnis.
 		[Zu den Rechenbeispielen](/leistungselektronik/rechenbeispiele/) – vom Wirkungsgrad bis zur kompletten Buck-Auslegung.
 	</Card>
 	<Card title="Praxisbeispiele" icon="setting">
-		[Zu den Praxisbeispielen](/leistungselektronik/praxisbeispiele/) – echte ICs, Drosselauswahl, Netzteil, Layout, Messen.
+		[Zu den Praxisbeispielen](/leistungselektronik/praxisbeispiele/) – echte ICs, Netzteil, Layout, Messen und Fehlersuche.
 	</Card>
 	<Card title="Interaktiv" icon="puzzle">
 		[Zum Tiefsetzsteller-Labor](/leistungselektronik/interaktiv/) – Drosselstrom, Rippel und lückender Betrieb.
@@ -65,3 +65,7 @@ pro Sekunde ein und aus, und Spulen und Kondensatoren glätten das Ergebnis.
 	</Card>
 </CardGrid>
 
+:::note[Wie geht es weiter?]
+Drosseln und Transformatoren haben ein eigenes Thema: [Spulen und Transformatoren](/spulen-transformatoren/). Motorbrücken, Frequenzumrichter, Akkus und Photovoltaik findest du bei
+[Umrichter und Energiefluss](/umrichter/).
+:::

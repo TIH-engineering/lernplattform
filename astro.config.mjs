@@ -98,6 +98,14 @@ const leer = (label, ordner) => ({ label, slug: ordner, badge: inArbeit });
 export default defineConfig({
 	site: SITE,
 	base: BASIS,
+	// Alte Adressen, deren Inhalt seit dem Umbau (30.12.2026) an anderer Stelle steht
+	redirects: {
+		'/leistungselektronik/theorie/motorbruecken': '/umrichter/theorie/bruecken/',
+		'/regelungstechnik/theorie/regler': '/reglerentwurf/theorie/regler/',
+		'/regelungstechnik/theorie/stabilitaet-entwurf': '/reglerentwurf/theorie/stabilitaet/',
+		'/regelungstechnik/theorie/digitale-regelung': '/digitale-regelung/theorie/abtastregelkreis/',
+		'/regelungstechnik/interaktiv': '/reglerentwurf/interaktiv/',
+	},
 	// Formeln mit $…$ und $$…$$ werden schon beim Bauen in fertiges HTML umgewandelt.
 	markdown: {
 		processor: unified({
@@ -122,6 +130,18 @@ export default defineConfig({
 			sidebar: [
 				{ label: 'Startseite', slug: 'index' },
 				{ label: 'So benutzt du diese Seite', slug: 'hinweise' },
+				// Lernpfade: der rote Faden – führen in sinnvoller Reihenfolge durch die Themen
+				{
+					label: 'Lernpfade',
+					collapsed: true,
+					items: [
+						{ label: 'Übersicht', slug: 'lernpfade' },
+						{ label: '1 · Richtig messen', slug: 'lernpfade/richtig-messen' },
+						{ label: '2 · Signal wird Messwert', slug: 'lernpfade/signal-zum-messwert' },
+						{ label: '3 · Energie und Bewegung', slug: 'lernpfade/energie-und-bewegung' },
+						{ label: '4 · Regeln', slug: 'lernpfade/regeln' },
+					],
+				},
 				// 1) Grundlagen: Theorie steht im Schulbuch (GET1/GET2)
 				grundlagen,
 				// 2) Elektronik: kein Lehrbuch → eigene Theorie
@@ -142,11 +162,36 @@ export default defineConfig({
 						}),
 					],
 				},
-				// 3) Energietechnik
+				// 3) Messtechnik: richtig messen, Sensoren, Messgeräte
 				{
-					label: 'Energietechnik',
+					label: 'Messtechnik',
+					items: [
+						thema('Grundlagen der Messtechnik', 'messtechnik'),
+						thema('Messfehler und Messunsicherheit', 'messfehler', { interaktiv: true }),
+						thema('Signalkennwerte', 'signalkennwerte'),
+						thema('Messwerke und Messbereiche', 'messwerke'),
+						thema('Messbrücken', 'messbruecken'),
+						thema('Sensoren', 'sensoren', { theorieOrdner: true }),
+						thema('Digitale Messtechnik', 'digitale-messtechnik'),
+						thema('Leistungs- und Impedanzmessung', 'leistungsmessung'),
+					],
+				},
+				// 4) Messelektronik: vom Sensorsignal zum digitalen Messwert
+				{
+					label: 'Messelektronik',
+					items: [
+						thema('Komparator und Frequenzmessung', 'frequenzmessung'),
+						thema('Messverstärker und Schnittstellen', 'messverstaerker'),
+						thema('A/D- und D/A-Umsetzer', 'ad-da-umsetzer'),
+						thema('Messkette entwerfen', 'messkette'),
+					],
+				},
+				// 5) Leistungselektronik und Antriebe
+				{
+					label: 'Leistungselektronik und Antriebe',
 					items: [
 						thema('Drehstrom', 'drehstrom', { interaktiv: true }),
+						thema('Spulen und Transformatoren', 'spulen-transformatoren', { theorieOrdner: true }),
 						thema('Leistungselektronik', 'leistungselektronik', {
 							theorieOrdner: true,
 							interaktiv: true,
@@ -155,28 +200,33 @@ export default defineConfig({
 								['Datenblätter', 'literatur'],
 							],
 						}),
-					],
-				},
-				// 4) Mess- und Regelungstechnik (MTRS): kein Lehrbuch → eigene Theorie
-				{
-					label: 'Mess- und Regelungstechnik',
-					items: [
-						thema('Grundlagen der Messtechnik', 'messtechnik'),
-						thema('Messfehler und Messunsicherheit', 'messfehler', { interaktiv: true }),
-						thema('Signalkennwerte', 'signalkennwerte'),
-						thema('Sensoren', 'sensoren'),
-						thema('Messwerke und Messbereiche', 'messwerke'),
-						thema('Messbrücken', 'messbruecken'),
-						thema('Digitale Messtechnik', 'digitale-messtechnik'),
-						thema('Leistungs- und Impedanzmessung', 'leistungsmessung'),
-						thema('Komparator und Frequenzmessung', 'frequenzmessung'),
-						thema('Messverstärker und Schnittstellen', 'messverstaerker'),
-						thema('A/D- und D/A-Umsetzer', 'ad-da-umsetzer'),
 						thema('Aktuatoren', 'aktuatoren', { theorieOrdner: true }),
-						thema('Regelungstechnik', 'regelungstechnik', { theorieOrdner: true, interaktiv: true }),
+						thema('Umrichter und Energiefluss', 'umrichter', { theorieOrdner: true }),
 					],
 				},
-				// 5) Projektmanagement: statt Rechenbeispielen Fallbeispiele
+				// 6) Regelungstechnik: drei Themen, die aufeinander aufbauen
+				{
+					label: 'Regelungstechnik',
+					items: [
+						thema('Regelkreis und Strecken', 'regelungstechnik', { theorieOrdner: true }),
+						thema('Reglerentwurf', 'reglerentwurf', { theorieOrdner: true, interaktiv: true }),
+						thema('Digitale Regelung', 'digitale-regelung', { theorieOrdner: true }),
+					],
+				},
+				// 7) Projekte: ein Gerät Schritt für Schritt durch mehrere Themen
+				{
+					label: 'Projekte',
+					collapsed: true,
+					items: [
+						{ label: 'Übersicht', slug: 'projekte' },
+						{ label: 'Lüftersteuerung', slug: 'projekte/lueftersteuerung' },
+						{ label: 'Motorstrom messen', slug: 'projekte/motorstrom' },
+						{ label: 'Abwärtswandler', slug: 'projekte/abwaertswandler' },
+						{ label: 'Drehzahlregelung', slug: 'projekte/drehzahlregelung' },
+						{ label: 'Heizblock', slug: 'projekte/heizblock' },
+					],
+				},
+				// 8) Projektmanagement: statt Rechenbeispielen Fallbeispiele
 				{
 					label: 'Projektmanagement',
 					collapsed: true,

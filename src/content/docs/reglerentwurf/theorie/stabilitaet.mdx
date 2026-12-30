@@ -2,8 +2,8 @@
 title: Stabilität und Reglerentwurf
 description: Wann wird ein Regelkreis instabil? Offener Kreis, Durchtrittsfrequenz, Phasenreserve und Amplitudenreserve im Bode-Diagramm (vereinfachtes Nyquist-Kriterium), Zusammenhang mit dem Überschwingen, Reglerentwurf durch Kompensation und Betragsoptimum, Einstellregeln nach Ziegler und Nichols, praktisches Einstellen.
 sidebar:
-  label: 5 · Stabilität und Reglerentwurf
-  order: 5
+  label: 2 · Stabilität und Phasenreserve
+  order: 2
 ---
 
 import Abbildung from '../../../../components/Abbildung.astro';
@@ -47,6 +47,26 @@ Die Gleichungen zeigen auch, warum **Totzeiten** so gefährlich sind: Sie kosten
 $\omega_\mathrm{D} T_\mathrm{t}$ (im Bogenmaß), ohne den Betrag zu verringern. Man muss $\omega_\mathrm{D}$ – und damit die
 Schnelligkeit – so weit senken, bis wieder genug Phasenreserve bleibt.
 
+## Stabilität an den Polen ablesen
+
+Die Pole des **geschlossenen** Kreises sind die Nullstellen von $1 + G_0(s)$:
+
+| Pole | Verhalten nach einer Störung |
+| --- | --- |
+| alle links der imaginären Achse | stabil, die Störung klingt ab |
+| komplexes Paar links | stabil, aber mit Schwingung |
+| Paar genau auf der imaginären Achse | Dauerschwingung |
+| ein reeller Pol rechts | läuft ohne Schwingung davon |
+| komplexes Paar rechts | Schwingung wächst bis zur Begrenzung |
+
+Ein ideales PT1- oder PT2-Glied mit P-Regler wird rechnerisch nie instabil, weil die Phase −180° nicht erreicht. In der Praxis sorgen Sensor, Filter und Rechenzeit immer für zusätzliche Verzögerung.
+
+## Phasenreserve steckt auch in fertigen Bauteilen
+
+- **Linearregler** brauchen am Ausgang einen Kondensator, der im Datenblatt genau beschrieben ist. Ältere Typen verlangen einen **Mindest-ESR**: Der ESR erzeugt mit $C$ eine Nullstelle bei $\omega = 1/(R_\mathrm{ESR} C)$, die die Phase anhebt. Ein „besserer“ Keramikkondensator kann den Regler zum Schwingen bringen.
+- **Operationsverstärker** schwingen an langen Leitungen, weil die Leitungskapazität Phase kostet. Abhilfe: ein Widerstand von 50 Ω bis einigen 100 Ω direkt am Ausgang.
+- **Schaltregler:** Ein anderer Ausgangskondensator verschiebt den Knick des LC-Filters und damit die Phasenreserve.
+
 ## Reglerentwurf durch Kompensation
 
 Ein bewährter Weg für Strecken aus PT1-Gliedern (Zeitkonstanten $T_1 > T_2 > \dots$):
@@ -64,7 +84,8 @@ $$
 
 Ergebnis: Phasenreserve etwa 65°, Überschwingen etwa 4 %, Anregelzeit etwa $4{,}7\,T_\sigma$. Diese Regel ist in der
 Antriebstechnik (Stromregler) Standard. Sie gilt für das **Führungsverhalten**; bei sehr unterschiedlichen Zeitkonstanten regelt
-sie Störungen nur langsam aus – dann verwendet man das symmetrische Optimum (hier nicht behandelt).
+sie Störungen nur langsam aus – dann wählt man eine kürzere Nachstellzeit (Startwert $T_\mathrm{N} \approx 8\,T_\sigma$) oder das
+[symmetrische Optimum](/reglerentwurf/theorie/einstellregeln/#symmetrisches-optimum-wenn-die-strecke-integriert).
 
 ## Einstellregeln nach Ziegler und Nichols
 
@@ -95,9 +116,13 @@ Die Regeln nach Ziegler und Nichols ergeben einen recht „scharfen“ Regler mi
 **Startwert**, der anschließend verfeinert wird. Der Schwingversuch ist nur erlaubt, wo eine Dauerschwingung keinen Schaden
 anrichtet.
 
+:::note
+Mehr Regeln, Vergleiche und der Entwurf eines PID-Reglers: [Einstellregeln und PID-Entwurf](/reglerentwurf/theorie/einstellregeln/).
+:::
+
 ## Praktisches Einstellen
 
-Diese Schritte kannst du im [Regler-Labor](/regelungstechnik/interaktiv/#regler-labor) ausprobieren – die Phasenreserve wird dort mit angezeigt.
+Diese Schritte kannst du im [Regler-Labor](/reglerentwurf/interaktiv/#regler-labor) ausprobieren – die Phasenreserve wird dort mit angezeigt.
 
 1. Zuerst nur P-Anteil: $K_\mathrm{P}$ klein beginnen und erhöhen, bis der Kreis schnell reagiert, aber noch gut gedämpft ist.
 2. I-Anteil dazu: $T_\mathrm{N}$ groß beginnen (schwacher I-Anteil) und verkleinern, bis die bleibende Abweichung schnell genug

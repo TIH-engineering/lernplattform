@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – A/D- und D/A-Umsetzer
-description: "Praxisbeispiele: Welcher Umsetzer passt? · Akkuspannung mit großem Teiler · Messwert hängt vom USB-Kabel ab · Verrauschter Messwert · Sinus aus dem Mikrocontroller."
+description: "Praxisbeispiele: Welcher Umsetzer passt? · Akkuspannung mit großem Teiler · Messwert hängt vom USB-Kabel ab · Verrauschter Messwert · Sinus aus dem Mikrocontroller · Fehlersuche: Ein Kanal stört den anderen · Fehlersuche: Mehr Code, weniger Spannung."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -94,5 +94,40 @@ Ein Mikrocontroller soll mit einem 8-Bit-D/A-Umsetzer einen 50-Hz-Sinus für ein
 3. $Z_k = 128 + 127 \cdot \sin(2\pi k/64)$, gerundet, für $k = 0 \dots 63$ – also Werte von 1 bis 255 mit dem Mittelwert 128.
    Die Tabelle wird einmal berechnet (oder im Programm als Konstante abgelegt), damit der Mikrocontroller im Interrupt
    nicht rechnen muss.
+
+</Loesung>
+
+## Fehlersuche: Ein Kanal stört den anderen
+
+<Stufe wert="standard" />
+
+Eine Wetterstation misst abwechselnd die Versorgung (Kanal 1: 3,0 V, niederohmig) und einen Feuchtesensor über einen hochohmigen Teiler (Kanal 2). Mit dem Multimeter liegen an Kanal 2 genau 1,00 V, das Programm zeigt aber 1,5 V. Klemmt man Kanal 1 auf Masse,
+zeigt Kanal 2 plötzlich zu wenig.
+
+1. Erkläre, warum Kanal 2 von Kanal 1 abhängt.
+2. Nenne drei Abhilfen, mit der billigsten zuerst.
+
+<Loesung>
+
+1. Der Abtastkondensator ist noch auf die Spannung von **Kanal 1** geladen. Über den hochohmigen Teiler schafft er es in der kurzen Abtastzeit nicht, sich auf 1,00 V umzuladen – ein Teil der alten Spannung bleibt.
+2. (a) Abtastzeit verlängern · (b) 100 nF direkt am Eingang von Kanal 2 (die Feuchte ändert sich langsam) · (c) Spannungsfolger. Zur Not hilft auch, Kanal 2 zweimal zu messen und den ersten Wert zu verwerfen.
+
+</Loesung>
+
+## Fehlersuche: Mehr Code, weniger Spannung
+
+<Stufe wert="standard" />
+
+Ein selbst gebautes Netzgerät stellt die Ausgangsspannung mit einem 8-Bit-D/A-Umsetzer (Schrittweite 10 mV) ein. Beim langsamen Hochdrehen springt die Anzeige an einer Stelle zurück: Code 127 ergibt 1,270 V, Code 128 nur 1,266 V.
+
+1. Wie groß ist der DNL-Fehler dieser Stufe?
+2. Wie heißt die Eigenschaft, die hier fehlt? Warum passiert das gerade bei 127 → 128?
+3. Warum wäre das in einer Regelung besonders schlimm?
+
+<Loesung>
+
+1. Die Stufe ist −4 mV statt +10 mV: $\mathrm{DNL} = (-4 - 10)/10 = -1{,}4\,\mathrm{LSB}$
+2. Der Umsetzer ist **nicht monoton**. Von 0111 1111 auf 1000 0000 wechseln alle Bits: Das höchste Bit löst alle anderen ab. Ist sein Widerstand nur wenig ungenau, wird die Stufe zu klein oder sogar negativ.
+3. Der Regler erhöht den Code, weil er mehr Spannung will – und bekommt weniger. An dieser Stelle wirkt die Gegenkopplung falsch herum, die Regelung pendelt.
 
 </Loesung>

@@ -1,0 +1,132 @@
+---
+title: "Bode-Diagramme zusammensetzen und lesen"
+description: "Grundglieder P, I, D, PT1 und PT2 im Bode-Diagramm, Reihenschaltung, Pol- und Nullstellen, Normalform, Dämpfung und Überschwingen, unbekanntes System aus dem Diagramm bestimmen."
+sidebar:
+  label: 3 · Bode-Diagramme für Systeme
+  order: 3
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BBodePolNullstelle from '../../../../assets/mtrs/bode-pol-nullstelle.svg';
+import BPt2Daempfung from '../../../../assets/mtrs/pt2-daempfung.svg';
+
+Ein Filter ist nur ein Beispiel für ein **System**: Etwas kommt hinein, etwas kommt verändert heraus. Mit dem
+[Bode-Diagramm](/filter/theorie/#bode-diagramm) beschreibt man genauso Verstärker, Sensoren, Motoren und Netzteile. Diese Seite zeigt, wie man auch
+komplizierte Systeme mit wenigen Geraden zeichnet – und umgekehrt aus einer Messung das System erkennt. Das brauchst du vor allem in der
+[Regelungstechnik](/regelungstechnik/).
+
+In der Regelungstechnik steht statt der Frequenz $f$ meist die **Kreisfrequenz** $\omega = 2\pi f$ auf der Achse (Einheit $\mathrm{s^{-1}}$, nicht Hz!). An der
+Form der Kurven ändert das nichts.
+
+## 1 · Fünf Grundglieder
+
+| Glied | Übertragungsfunktion | Betrag | Phase | Beispiel |
+| --- | --- | --- | --- | --- |
+| **P** | $K$ | waagrecht bei $20 \lg K$ | 0° | Verstärker, Spannungsteiler |
+| **I** | $K_\mathrm{I}/(\mathrm{j}\omega)$ | −20 dB/Dekade | −90° | Strom → Spannung am Kondensator, Zufluss → Füllstand |
+| **D** | $\mathrm{j}\omega K_\mathrm{D}$ | +20 dB/Dekade | +90° | Strom → Spannung an der Spule |
+| **PT1** | $K/(1 + \mathrm{j}\omega T)$ | bis $1/T$ waagrecht, dann −20 dB/Dekade | 0° → −90° | RC-Tiefpass, Temperaturfühler |
+| **PT2** | siehe Abschnitt 4 | bis $\omega_0$ waagrecht, dann −40 dB/Dekade | 0° → −180° | LC-Filter, Feder und Masse |
+
+Kennwerte ablesen: $K = 10^{a/20}$ aus der Höhe $a$ (in dB) ganz links. Beim I-Glied ist $K_\mathrm{I}$ die Kreisfrequenz, bei der die Gerade 0 dB schneidet, beim
+D-Glied ist es $1/K_\mathrm{D}$.
+
+<Kasten typ="merke" titel="Steigung und Phase gehören zusammen">
+
+Bei diesen Grundgliedern gehört zu −20 dB/Dekade weit weg vom Knick immer eine Phase von −90°, zu −40 dB/Dekade −180°. Passt das bei einer Messung nicht
+zusammen, steckt etwas anderes dahinter – zum Beispiel eine **Totzeit**: Sie dreht die Phase, ohne den Betrag zu verändern.
+
+</Kasten>
+
+## 2 · Hintereinander heißt addieren
+
+Liegen Systeme hintereinander, multiplizieren sich die Übertragungsfunktionen. In der Bode-Darstellung wird daraus eine **Addition**:
+
+<Kasten typ="formel" titel="Reihenschaltung">
+
+$$
+\underline{G} = \underline{G}_1 \cdot \underline{G}_2 \qquad\Rightarrow\qquad a = a_1 + a_2 \quad\text{(in dB)} \qquad \varphi = \varphi_1 + \varphi_2
+$$
+
+<span slot="gilt">Nur wenn die zweite Stufe die erste **nicht belastet** – sonst einen Spannungsfolger dazwischenschalten.</span>
+
+</Kasten>
+
+So findet man auch einen Fehler in einer Kette: Man misst das Bode-Diagramm nach jeder Stufe und zieht jeweils die vorige Kurve ab. Übrig bleibt das Verhalten der
+einzelnen Stufe.
+
+## 3 · Pol- und Nullstellen
+
+Jede Übertragungsfunktion aus Widerständen, Spulen, Kondensatoren und Verstärkern ohne schwingende Teile lässt sich als Produkt einfacher Faktoren schreiben. In der **Normalform**
+beginnt jeder Faktor mit 1:
+
+$$
+\underline{G} = K \cdot \frac{1 + \mathrm{j}\omega/\omega_\mathrm{Z}}{\left(1 + \mathrm{j}\omega/\omega_\mathrm{P1}\right)\left(1 + \mathrm{j}\omega/\omega_\mathrm{P2}\right)}
+$$
+
+- Ein Faktor im **Nenner** heißt **Polstelle**: Die Kurve knickt ab $\omega_\mathrm{P}$ um 20 dB/Dekade nach **unten**.
+- Ein Faktor im **Zähler** heißt **Nullstelle**: Die Kurve knickt ab $\omega_\mathrm{Z}$ um 20 dB/Dekade nach **oben**.
+
+<Abbildung bild={BBodePolNullstelle} unterschrift="Beispiel mit K = 5, Polstellen bei 20 und 2000 1/s und einer Nullstelle bei 200 1/s" />
+
+So zeichnest du das Beispiel $K = 5$, $\omega_\mathrm{P1} = 20\,\mathrm{s^{-1}}$, $\omega_\mathrm{Z} = 200\,\mathrm{s^{-1}}$, $\omega_\mathrm{P2} = 2000\,\mathrm{s^{-1}}$:
+
+1. Eckfrequenzen der Größe nach ordnen: 20, 200, 2000.
+2. Links waagrecht beginnen: $20 \lg 5 = 14\,\mathrm{dB}$.
+3. Ab 20 fällt die Gerade mit −20 dB/Dekade. Bei 200 ist sie auf −6 dB.
+4. Ab 200 hebt die Nullstelle das auf: waagrecht.
+5. Ab 2000 wieder −20 dB/Dekade. Kontrolle: ganz rechts gilt (1 Nullstelle − 2 Polstellen) · 20 = −20 dB/Dekade ✓.
+6. Ecken abrunden: Die echte Kurve liegt an einem einzelnen Knick 3 dB neben der Geraden.
+
+## 4 · Das PT2-Glied: Dämpfung entscheidet
+
+Hat ein System **zwei verschiedene Energiespeicher** (Spule und Kondensator, Masse und Feder), kann es schwingen:
+
+$$
+\underline{G} = \frac{K}{1 - \left(\dfrac{\omega}{\omega_0}\right)^2 + \mathrm{j}\,2D\,\dfrac{\omega}{\omega_0}}
+$$
+
+$\omega_0$ ist die **Kennkreisfrequenz**, $D$ der **Dämpfungsgrad**. Er hängt mit der Güte aus der [Filterseite](/filter/theorie/#rlc-tiefpass-und-güte) zusammen: $D = 1/(2Q)$.
+
+<Abbildung bild={BPt2Daempfung} unterschrift="Dasselbe PT2-Glied mit drei Dämpfungen: links im Bode-Diagramm, rechts als Sprungantwort" />
+
+| Dämpfung | Spitze im Betrag? | Überschwingen beim Sprung? |
+| --- | --- | --- |
+| $D < 0{,}707$ | ja | ja – je kleiner $D$, desto stärker |
+| $0{,}707 \leq D < 1$ | nein | ja, aber höchstens 4,3 % |
+| $D \geq 1$ | nein | nein (zwei PT1-Glieder hintereinander) |
+
+<Kasten typ="formel" titel="Dämpfung aus einer Messung">
+
+$$
+\lvert \underline{G}(\omega_0) \rvert = \frac{K}{2D} \qquad
+\omega_\mathrm{r} = \omega_0 \sqrt{1 - 2D^2} \qquad
+\text{Überschwingen} = \mathrm{e}^{-\pi D/\sqrt{1 - D^2}}
+$$
+
+<span slot="gilt">$\omega_0$ liest man dort ab, wo die Phase genau −90° beträgt – nicht an der Spitze $\omega_\mathrm{r}$ (die gibt es nur für $D < 0{,}707$).</span>
+
+</Kasten>
+
+## 5 · Vom Diagramm zum System
+
+Oft hat man ein Gerät gemessen und kennt seine Formel nicht. Dann hilft diese Reihenfolge:
+
+1. **Ganz links:** waagrecht → P-Anteil, $K$ ablesen; fallend → I-Glied; steigend → D-Glied.
+2. **Ganz rechts:** Steigung = (Nullstellen − Polstellen) · 20 dB/Dekade.
+3. **Knicke:** Geraden anlegen, an den Schnittpunkten die Eckfrequenzen ablesen.
+4. **Spitze vor dem Abfall?** → schwingfähiges PT2-Glied, $D$ aus dem Betrag bei −90° berechnen.
+5. **Phase prüfen:** Dreht sie weiter, als die Steigung erwarten lässt, ist eine Totzeit dabei.
+
+Vorsicht bei der Ordnung: Zwei Polstellen und eine Nullstelle fallen rechts auch nur mit −20 dB/Dekade. Die Endsteigung allein verrät die Ordnung nicht.
+
+## 6 · Bode-Diagramm und Sprungantwort
+
+Beide Darstellungen enthalten dieselbe Information. Für ein PT1-Glied gilt:
+
+$$
+f_\mathrm{g} = \frac{1}{2\pi T} \qquad t_\mathrm{r} = 2{,}2\,T \approx \frac{0{,}35}{f_\mathrm{g}} \quad\text{(Anstieg von 10\,\% auf 90\,\%)}
+$$
+
+Kleine Bandbreite heißt also lange Anstiegszeit: Ein starkes Filter macht ein Signal ruhig, aber langsam. Diesen Zielkonflikt gibt es bei jeder Messung und jeder Regelung.

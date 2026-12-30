@@ -1,0 +1,68 @@
+---
+title: "Photovoltaik"
+description: "Kennlinie eines Solarmoduls, Punkt größter Leistung (MPP), MPP-Tracking nach Perturb and Observe, Temperatur und Stringauslegung, Verschattung, Netzeinspeisung mit PLL, Stromregler und Netzschutz."
+sidebar:
+  label: 5 · Photovoltaik
+  order: 5
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BPvKennlinie from '../../../../assets/leistungselektronik/pv-kennlinie.svg';
+
+## Die Kennlinie eines Solarmoduls
+
+<Abbildung bild={BPvKennlinie} unterschrift="Modellkennlinie eines Solarmoduls bei voller und halber Einstrahlung" />
+
+Ein Solarmodul ist weder Spannungs- noch Stromquelle, sondern beides ein bisschen:
+
+- **Kurzschluss:** Es fließt der Kurzschlussstrom $I_\mathrm{SC}$ – nur wenige Prozent mehr als im Betrieb.
+- **Leerlauf:** Die Spannung $U_\mathrm{OC}$ hängt kaum von der Einstrahlung, aber stark von der **Temperatur** ab.
+- Dazwischen liegt der **MPP** (*Maximum Power Point*): Hier ist $P = U \cdot I$ am größten.
+
+Halbe Sonne bedeutet etwa halben **Strom** bei fast gleicher Spannung.
+
+## MPP-Tracking
+
+Würde man das Modul direkt an einen Akku hängen, gäbe dieser die Spannung vor – meist nicht die beste. Ein DC/DC-Wandler dazwischen stellt sein Tastverhältnis so ein, dass das Modul im MPP arbeitet. Das einfachste Verfahren heißt **Perturb and Observe** („störe und beobachte“):
+
+1. Modulspannung ein wenig ändern.
+2. Leistung messen.
+3. Gestiegen? → in dieselbe Richtung weiter. Gesunken? → umkehren.
+4. Laufend wiederholen.
+
+Der Arbeitspunkt pendelt dann eng um den MPP. **Teilverschattung** bringt das Verfahren durcheinander: Bypass-Dioden überbrücken die verschatteten Zellen, und die Leistungskurve hat mehrere Hügel. Gute Wechselrichter fahren deshalb von Zeit zu Zeit die ganze Kennlinie ab.
+
+## Einen String auslegen
+
+Mehrere Module in Reihe bilden einen **String**. Die Temperaturkoeffizienten stehen im Datenblatt und sind negativ:
+
+<Kasten typ="formel" titel="Umrechnen auf eine andere Zelltemperatur">
+
+$$
+U_\mathrm{OC}(\vartheta) = U_\mathrm{OC,25} \cdot \big(1 + \alpha_U \cdot (\vartheta - 25\,\mathrm{°C})\big)
+\qquad
+P(\vartheta) = P_{25} \cdot \big(1 + \alpha_P \cdot (\vartheta - 25\,\mathrm{°C})\big)
+$$
+
+<span slot="gilt">typisch $\alpha_U \approx -0{,}25 \ldots -0{,}3\,\mathrm{\%/K}$, $\alpha_P \approx -0{,}3 \ldots -0{,}4\,\mathrm{\%/K}$.</span>
+
+</Kasten>
+
+- **Größte Spannung:** kalter, sonniger Wintermorgen, Wechselrichter noch aus. Diese Leerlaufspannung darf der Eingang nie überschreiten.
+- **Kleinste Leistung bei voller Sonne:** heißer Sommertag. Darum liefert eine Anlage an einem kühlen, klaren Maitag oft mehr als im August.
+
+:::danger[Solarmodule lassen sich nicht abschalten]
+Solange Licht darauf fällt, steht ein String unter Spannung – oft mehrere Hundert Volt Gleichspannung. Weil der Kurzschlussstrom kaum größer als der Betriebsstrom ist, löst eine normale Sicherung nicht aus. Beim Trennen unter Last entsteht ein Lichtbogen, der bei Gleichstrom nicht von selbst erlischt. Arbeiten an Solarstrings sind Sache von Fachkräften.
+:::
+
+## Ins Netz einspeisen
+
+Aus der Zwischenkreisspannung formt eine H-Brücke (oder B6-Brücke) mit [Sinus-PWM](/umrichter/theorie/modulation/) einen Wechselstrom. Dazu gehören:
+
+- eine **Phasenregelschleife (PLL)**: Sie misst Frequenz und Phase des Netzes und gibt den Takt vor,
+- ein **Stromregler**: Er sorgt dafür, dass ein sinusförmiger Strom **in Phase** zur Netzspannung fließt,
+- ein **LCL-Filter** gegen die Schaltfrequenz,
+- die **Netzüberwachung**: Fällt das Netz aus, muss der Wechselrichter abschalten – sonst wäre eine abgeschaltete Leitung für Monteure noch unter Spannung.
+
+Grenzwerte, Anmeldung und Anschluss regeln die nationalen Vorschriften und der Netzbetreiber.

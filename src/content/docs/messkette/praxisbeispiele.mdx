@@ -1,0 +1,76 @@
+---
+title: Praxisbeispiele – Messkette
+description: "Praxisbeispiele: Druckmessung für einen Kompressor · Fehlersuche: Welches Glied ist schuld? · Abnahme eines Temperaturmessgeräts."
+---
+
+import Stufe from '../../../components/Stufe.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+## Druckmessung für einen Kompressor
+
+<Stufe wert="standard" />
+
+Der Druck in einem Werkstattkompressor (0 … 10 bar, langsame Änderungen) soll auf 1 % genau angezeigt werden. Bei 11 bar muss der Motor abschalten.
+
+1. Formuliere die Antworten auf die vier Fragen aus der Theorie.
+2. Zeichne ein Blockschaltbild mit Mess- und Schutzzweig.
+3. Warum hat jeder Kompressor zusätzlich ein mechanisches Sicherheitsventil?
+
+<Loesung>
+
+1. Größe und Bereich: Druck, 0 … 10 bar, Reserve bis 12 bar · Genauigkeit: ±0,1 bar · Geschwindigkeit: 1 Hz genügt · Verboten: Druck über 11 bar.
+2. Drucksensor → Messverstärker → Tiefpass (einige Hz) → A/D-Umsetzer → Anzeige. Vor dem Tiefpass abgezweigt: Komparator → Motorschütz.
+3. Elektronik kann ausfallen: Kabelbruch, defekter Sensor, verschweißter Schützkontakt. Das Ventil arbeitet **unabhängig** davon. Schutzfunktionen für Menschen dürfen nicht an einem einzigen Bauteil hängen.
+
+</Loesung>
+
+## Fehlersuche: Welches Glied ist schuld?
+
+<Stufe wert="standard" />
+
+Die Messkette einer Wasserpumpe soll bei 6,0 bar genau 6,0 bar anzeigen, zeigt aber 5,1 bar. Soll und Ist werden Glied für Glied verglichen:
+
+| Messpunkt | Soll | Ist |
+| --- | --- | --- |
+| Sensorausgang | 60,0 mV | 60,1 mV |
+| nach dem Verstärker | 1,500 V | 1,501 V |
+| nach dem Filter, am Umsetzer | 1,500 V | 1,276 V |
+| Digitalwert (12 Bit, 3,0 V) | 2048 | 1742 |
+
+1. Wo steckt der Fehler?
+2. Zwischen Verstärker und Umsetzer liegt nur ein RC-Tiefpass mit 10 kΩ und 1 µF. Welche Belastung am Ausgang würde den Wert erklären?
+3. Was könnte das in der Praxis sein?
+
+<Loesung>
+
+1. **Zwischen Verstärker und Umsetzer** – der erste falsche Punkt. Der Umsetzer selbst rechnet richtig: $1{,}276/3{,}0 \cdot 4096 = 1742$ ✓
+2. $\dfrac{R}{10\,\mathrm{k\Omega} + R} = \dfrac{1{,}276}{1{,}501} = 0{,}85$ → $R \approx 57\,\mathrm{k\Omega}$
+3. Ein Leckstrom: ein falsch gepolter oder defekter Elko im Filter, Flussmittelreste, ein beschädigter Eingang des Mikrocontrollers oder ein versehentlich aktivierter interner Pull-down-Widerstand (typisch 30 … 60 kΩ). Zum Testen den Umsetzer-Eingang
+   abtrennen.
+
+</Loesung>
+
+## Abnahme eines Temperaturmessgeräts
+
+<Stufe wert="vertiefung" />
+
+Eine Firma liefert ein Messgerät für 0 … 100 °C mit „±0,5 °C“. Es wurde bei 0 °C und 100 °C kalibriert. Deine Kontrollmessung ergibt:
+
+| Referenz | 0,0 °C | 25,0 °C | 50,0 °C | 75,0 °C | 100,0 °C |
+| --- | --- | --- | --- | --- | --- |
+| Anzeige | 0,0 °C | 25,4 °C | 50,6 °C | 75,4 °C | 100,0 °C |
+
+1. Nimmst du das Gerät ab?
+2. Welche Art von Fehler zeigt die Tabelle?
+3. Hilft eine neue Zweipunktkalibrierung?
+4. Warum hätte eine Kontrolle nur bei 0 °C und 100 °C nichts genützt?
+
+<Loesung>
+
+1. **Nein:** Bei 50 °C ist die Abweichung +0,6 °C und damit größer als zugesagt (und die Unsicherheit der Referenz kommt noch dazu).
+2. Einen **Linearitätsfehler**: Die Kennlinie ist gekrümmt, die Endpunkte stimmen genau.
+3. Kaum – eine Gerade kann eine Krümmung nur anders verteilen. Kalibriert man so, dass der Fehler bei 0 und 100 °C −0,3 °C und in der Mitte +0,3 °C beträgt, wäre die Forderung zwar erfüllt, sauber ist aber eine
+   **Linearisierung** im Programm.
+4. Dort wurde kalibriert – an diesen Punkten stimmt die Anzeige immer. Kontrolliert wird **zwischen** den Kalibrierpunkten.
+
+</Loesung>

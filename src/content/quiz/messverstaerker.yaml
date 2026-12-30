@@ -105,3 +105,14 @@ fragen:
     loesung: 545
     einheit: Ω
     erklaerung: '$R_\mathrm{max} = (24\,\mathrm{V} - 12\,\mathrm{V})/22\,\mathrm{mA} \approx 545\,\Omega$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum tastet man den Strom in einer PWM-Halbbrücke in der Mitte des Pulses ab?'
+    optionen:
+      - text: 'Dort sind die Schaltspitzen abgeklungen, und der Wert entspricht dem Mittelwert des dreieckförmigen Stroms.'
+        richtig: true
+      - text: 'Dort ist der Strom am größten.'
+      - text: 'Dort ist der Shunt am kältesten.'
+      - text: 'Dort liegt keine Gleichtaktspannung an.'
+    erklaerung: 'Direkt nach den Flanken stören Spitzen, und der Strom ist gerade am kleinsten oder größten.'

@@ -1,0 +1,36 @@
+---
+title: "Lernpfad 3: Wie stellt ein Leistungsteil Energie und Bewegung bereit?"
+description: "Lernpfad durch Leistungselektronik und Antriebe: MOSFET, Drosseln, DC/DC-Wandler, Wärme, Drehstrom, Motoren, Brücken, Umrichter, Akkus und Photovoltaik."
+sidebar:
+  label: 3 · Energie und Bewegung
+  order: 3
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Ein Mikrocontroller-Pin liefert ein paar Milliampere. Ein Motor will zehn Ampere, ein Ladegerät tausend Watt. Dazwischen sitzen Halbleiter, die nur zwei Zustände kennen: **ganz ein** oder **ganz aus**. Auf diesem Pfad lernst du, wie daraus eine glatte Spannung, ein Drehfeld oder eine Bewegung wird – und wohin die Verlustwärme geht.
+
+**Das solltest du schon können:** [Induktion](/grundlagen/induktion/), [Transistoren](/transistoren/) (MOSFET als Schalter), [Leistung bei Wechselstrom](/grundlagen/wechselstromleistung/).
+
+## Die Schritte
+
+| Schritt | Seite | Kontrollfrage |
+| --- | --- | --- |
+| 1 | [Leistungselektronik: Einführung bis Gate-Treiber](/leistungselektronik/theorie/einfuehrung/) | Warum wird ein Schalter kaum warm, ein Linearregler aber schon? |
+| 2 | [Spulen und Transformatoren](/spulen-transformatoren/) | Wozu hat eine Speicherdrossel einen Luftspalt? |
+| 3 | [DC/DC-Wandler, Layout, Regelung](/leistungselektronik/theorie/dc-dc-wandler/) | Wovon hängt die Ausgangsspannung eines Tiefsetzstellers ab? |
+| 4 | [Thermische Auslegung](/thermische-auslegung/) | Wie heiß wird der Chip bei 5 W Verlust und 12 K/W? |
+| 5 | [Drehstrom](/drehstrom/) | Warum nimmt eine Heizung im Dreieck die dreifache Leistung auf? |
+| 6 | [Aktuatoren](/aktuatoren/) | Was begrenzt den Strom eines Gleichstrommotors im Lauf, was im Stillstand? |
+| 7 | [Brücken und Umrichter](/umrichter/) | Wohin geht die Energie, wenn ein Motor bremst? |
+| 8 | [Antriebsregelung](/aktuatoren/theorie/antriebsregelung/) | Warum regelt man zuerst den Strom und dann die Drehzahl? |
+
+## Ziel erreicht?
+
+Du bist fertig, wenn du zu einem Antrieb oder Wandler den **Energiefluss** in beide Richtungen zeichnen, die Verluste abschätzen und die Schutzfunktionen begründen kannst.
+
+**Zum Ausprobieren:** [Tiefsetzsteller-Labor](/leistungselektronik/interaktiv/) · [Drehstrom-Labor](/drehstrom/interaktiv/)
+
+**Projekte dazu:** [Abwärtswandler](/projekte/abwaertswandler/) · [Drehzahlregelung](/projekte/drehzahlregelung/)
+
+<LinkCard title="Weiter mit Lernpfad 4" description="Wie entwerfe und prüfe ich einen stabilen Regler?" href="/lernpfade/regeln/" />

@@ -1,0 +1,132 @@
+titel: Umrichter und Energiefluss
+fragen:
+  - typ: mc
+    stufe: grundlagen
+    frage: Welche Schaltzustände einer Halbbrücke sind erlaubt?
+    optionen:
+      - text: Oben EIN, unten AUS
+        richtig: true
+      - text: Oben AUS, unten EIN
+        richtig: true
+      - text: Beide AUS (Totzeit)
+        richtig: true
+      - text: Beide EIN
+    erklaerung: >-
+      Sind beide MOSFETs gleichzeitig eingeschaltet, fließt ein **Querstrom**, der die Versorgung kurzschließt.
+      Deshalb fügt man beim Umschalten eine kurze **Totzeit** ein, in der beide aus sind – dann übernimmt die Body-Diode den Strom.
+
+  - typ: mc
+    stufe: standard
+    frage: Eine H-Brücke treibt einen Motor vorwärts mit S1 (oben links) und S4 (unten rechts). Welche Schalter müssen für den Rückwärtsbetrieb eingeschaltet werden?
+    optionen:
+      - text: S2 (unten links) und S3 (oben rechts)
+        richtig: true
+      - text: S1 und S2
+      - text: S3 und S4
+      - text: S2 und S4
+    erklaerung: >-
+      Für das Antreiben werden immer die **diagonalen** Schalter eingeschaltet. S1+S2 oder S3+S4 wären ein Kurzschluss,
+      S2+S4 schließt den Motor kurz (Bremsen).
+
+  - typ: mc
+    stufe: standard
+    frage: Was ist das Problem, wenn ein Motor generatorisch bremst und das Netzteil keine Energie aufnehmen kann?
+    optionen:
+      - text: Die Versorgungsspannung steigt an und kann Bauteile zerstören.
+        richtig: true
+      - text: Der Motor dreht sich plötzlich rückwärts.
+      - text: Die Versorgungsspannung bricht zusammen.
+      - text: Es passiert nichts, die Energie verschwindet.
+    erklaerung: >-
+      Die zurückgespeiste Energie lädt die Kondensatoren an der Versorgung auf – die Spannung steigt.
+      Abhilfe: Bremswiderstand, TVS-Diode oder eine rückspeisefähige Quelle (z. B. Akku).
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Wie viele Schaltzustände hat eine Drehstrombrücke, wenn jede Phase entweder oben oder unten liegt?'
+    optionen:
+      - text: '8, davon zwei Nullzustände'
+        richtig: true
+      - text: '3'
+      - text: '6, alle aktiv'
+      - text: '12'
+    erklaerung: '$2^3 = 8$: sechs aktive Zustände und 000 sowie 111, bei denen keine Spannung am Motor liegt.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein Zwischenkreis hat 560 V. Welche Leiterspannung (Effektivwert, Grundschwingung) erreicht einfache Sinus-PWM bei $m = 1$?'
+    loesung: 343
+    einheit: 'V'
+    toleranz: 1
+    erklaerung: '$0{,}612 \cdot 560\,\mathrm{V} = 343\,\mathrm{V}$. Mit Raumzeigermodulation wären es 396 V.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum kann ein Umrichter mit Diodengleichrichter die Bremsenergie nicht ins Netz zurückgeben?'
+    optionen:
+      - text: 'Dioden leiten nur in eine Richtung.'
+        richtig: true
+      - text: 'Die Bremsenergie ist immer zu klein.'
+      - text: 'Das Netz hat eine zu niedrige Frequenz.'
+      - text: 'Der Motor liefert beim Bremsen keine Energie.'
+    erklaerung: 'Die Energie bleibt im Zwischenkreis, die Spannung steigt. Ein Bremschopper oder eine Rückspeiseeinheit ist nötig.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein Zwischenkreis mit 1000 µF liegt an 300 V und nimmt 50 J auf. Auf welche Spannung steigt er (in V)?'
+    loesung: 435.9
+    einheit: 'V'
+    toleranz: 1
+    erklaerung: '$U = \sqrt{300^2 + 2 \cdot 50/0{,}001}\,\mathrm{V} = 436\,\mathrm{V}$'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Was passiert in der CV-Phase beim Laden eines Lithium-Akkus?'
+    optionen:
+      - text: 'Die Spannung bleibt konstant, der Strom fällt.'
+        richtig: true
+      - text: 'Der Strom bleibt konstant, die Spannung steigt.'
+      - text: 'Strom und Spannung bleiben konstant.'
+      - text: 'Der Akku wird leicht entladen.'
+    erklaerung: 'Erst CC (konstanter Strom), dann CV (konstante Spannung). Am Ende wird abgeschaltet, eine Erhaltungsladung gibt es nicht.'
+
+  - typ: zahl
+    stufe: grundlagen
+    frage: 'Ein Akkupaket 13S5P besteht aus Zellen mit 3,6 V und 3,2 Ah. Wie groß ist die Energie in Wh?'
+    loesung: 748.8
+    einheit: 'Wh'
+    toleranz: 1
+    erklaerung: '$13 \cdot 3{,}6\,\mathrm{V} = 46{,}8\,\mathrm{V}$, $5 \cdot 3{,}2\,\mathrm{Ah} = 16\,\mathrm{Ah}$ → $749\,\mathrm{Wh}$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Was kann Balancing nicht leisten?'
+    optionen:
+      - text: 'eine gealterte Zelle mit weniger Kapazität reparieren'
+        richtig: true
+      - text: 'den Ladezustand der Zellen angleichen'
+      - text: 'volle Zellen etwas entladen'
+      - text: 'dafür sorgen, dass alle Zellen gleichzeitig voll werden'
+    erklaerung: 'Es gleicht nur den Ladezustand aus. Eine schwache Zelle bleibt schwach.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Bei welchem Wetter hat ein Solarstring die höchste Spannung?'
+    optionen:
+      - text: 'an einem kalten, sonnigen Morgen im Leerlauf'
+        richtig: true
+      - text: 'an einem heißen Sommernachmittag'
+      - text: 'bei Nacht'
+      - text: 'bei starker Verschattung'
+    erklaerung: 'Die Leerlaufspannung steigt, wenn die Zellen kälter werden. Danach richtet sich die größte Zahl der Module in Reihe.'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Ein Umrichter mit B6-Gleichrichter soll an einem FI-Schutzschalter betrieben werden. Warum genügt Typ A oft nicht?'
+    optionen:
+      - text: 'Bei einem Fehler kann glatter Gleichstrom fließen, den Typ A nicht erkennt.'
+        richtig: true
+      - text: 'Typ A verträgt keine 400 V.'
+      - text: 'Typ A löst nur bei Überstrom aus.'
+      - text: 'Typ A ist nur für Gleichspannung geeignet.'
+    erklaerung: 'Typ B erfasst auch glatte Gleichfehlerströme. Die Auswahl trifft eine Elektrofachkraft.'

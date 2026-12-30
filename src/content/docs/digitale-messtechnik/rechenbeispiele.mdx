@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Digitale Messtechnik und Laborgeräte
-description: Rechenbeispiele zu Auflösung und Quantisierungsfehler eines A/D-Umsetzers, Digitalwert in Spannung umrechnen, benötigte Bitzahl, sukzessive Approximation Schritt für Schritt, Abtasttheorem, Genauigkeit eines Digitalmultimeters, Oszilloskopbild mit Tastkopf und Funktionsgenerator an verschiedenen Lasten.
+description: "Rechenbeispiele: Quantisierungsfehler eines 8-Bit-Umsetzers · Vom Digitalwert zur Temperatur · Wie viele Bits sind nötig? · Abtasttheorem · Genauigkeit eines Digitalmultimeters · Oszilloskopbild auswerten · Bandbreite eines Oszilloskops · Funktionsgenerator an verschiedenen Lasten · Kleine Spannungen mit der richtigen Referenz."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -50,30 +50,6 @@ Eine Spannung im Bereich 0 … 5 V soll mit einer Auflösung von mindestens 1 mV
 
 Benötigte Stufen: $5\,\mathrm{V}/1\,\mathrm{mV} = 5000$. $2^{12} = 4096$ reicht nicht, $2^{13} = 8192$ reicht → **13 Bit**, in der Praxis ein **14- oder 16-Bit**-Umsetzer
 (gängige Größen). Mit 16 Bit: $5\,\mathrm{V}/65\,536 \approx 76\,\mathrm{\mu V}$.
-
-</Loesung>
-
-## Sukzessive Approximation Schritt für Schritt
-
-<Stufe wert="vertiefung" />
-
-Ein 8-Bit-SAR-Umsetzer hat $U_\mathrm{ref} = 5{,}12\,\mathrm{V}$ (LSB = 20 mV). Die Eingangsspannung beträgt $3{,}17\,\mathrm{V}$. Führe die Wandlung durch.
-
-<Loesung>
-
-| Schritt | Bit | Versuchswert | $U_\mathrm{DAC}$ | $U_\mathrm{e} \geq U_\mathrm{DAC}$? | Bit bleibt |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 7 | 1000 0000 = 128 | 2,56 V | ja | 1 |
-| 2 | 6 | 1100 0000 = 192 | 3,84 V | nein | 0 |
-| 3 | 5 | 1010 0000 = 160 | 3,20 V | nein | 0 |
-| 4 | 4 | 1001 0000 = 144 | 2,88 V | ja | 1 |
-| 5 | 3 | 1001 1000 = 152 | 3,04 V | ja | 1 |
-| 6 | 2 | 1001 1100 = 156 | 3,12 V | ja | 1 |
-| 7 | 1 | 1001 1110 = 158 | 3,16 V | ja | 1 |
-| 8 | 0 | 1001 1111 = 159 | 3,18 V | nein | 0 |
-
-Ergebnis: **1001 1110** = 158 → $158 \cdot 20\,\mathrm{mV} = 3{,}16\,\mathrm{V}$. Der Rest von 10 mV ist der Quantisierungsfehler (dieser Umsetzer schneidet ab).
-Nach 8 Vergleichen ist die Wandlung fertig – unabhängig von der Eingangsspannung.
 
 </Loesung>
 
@@ -161,5 +137,25 @@ Bei der Einstellung „2 Vpp an 50 Ω“ erzeugt der Generator intern eine Leerl
 
 (a) $4\,\mathrm{V} \cdot \dfrac{50}{50 + 50} = 2\,\mathrm{V_{pp}}$ ✓ · (b) $4\,\mathrm{V} \cdot \dfrac{10^6}{10^6 + 50} \approx 4\,\mathrm{V_{pp}}$ (doppelt!) ·
 (c) $4\,\mathrm{V} \cdot \dfrac{8}{58} \approx 0{,}55\,\mathrm{V_{pp}}$ – der Generator kann einen Lautsprecher kaum treiben.
+
+</Loesung>
+
+## Kleine Spannungen mit der richtigen Referenz
+
+<Stufe wert="standard" />
+
+Ein Temperatursensor liefert 10 mV pro °C und 0 V bei 0 °C. Er wird mit einem 10-Bit-Umsetzer gemessen, der abschneidet.
+
+1. Wie fein ist die Auflösung in °C mit 5 V Referenz, wie fein mit der internen 1,1-V-Referenz?
+2. Welcher Digitalwert erscheint bei 42 °C mit der 1,1-V-Referenz?
+3. Bis zu welcher Temperatur kann man damit messen?
+
+<Loesung>
+
+1. 5 V: $U_\mathrm{LSB} = 4{,}88\,\mathrm{mV}$ → 0,49 °C · 1,1 V: $U_\mathrm{LSB} = 1{,}1\,\mathrm{V}/1024 = 1{,}07\,\mathrm{mV}$ → 0,11 °C
+2. $420\,\mathrm{mV}/1{,}0742\,\mathrm{mV} = 390{,}98$ → abgeschnitten **390**
+3. $1{,}1\,\mathrm{V}/10\,\mathrm{mV/°C} \approx 110\,\mathrm{°C}$
+
+Merke: Eine Referenz, die knapp über dem größten Messwert liegt, bringt mehr als zusätzliche Bits.
 
 </Loesung>

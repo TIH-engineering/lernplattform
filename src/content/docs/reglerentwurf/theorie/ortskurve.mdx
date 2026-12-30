@@ -1,0 +1,66 @@
+---
+title: "Ortskurve und Amplitudenreserve"
+description: "Ortskurve des offenen Regelkreises, kritischer Punkt minus 1, vereinfachtes und vollständiges Nyquist-Kriterium, Amplitudenreserve berechnen, kritische Verstärkung, Einfluss der Totzeit."
+sidebar:
+  label: 3 · Ortskurve
+  order: 3
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BNyquist from '../../../../assets/mtrs/nyquist.svg';
+
+Das Bode-Diagramm zeigt Betrag und Phase in zwei Bildern. Die **Ortskurve** zeigt beide in einem: Für jede Frequenz zeichnet man den komplexen Zeiger $G_0(\mathrm{j}\omega)$ und verbindet die Spitzen.
+
+## Der kritische Punkt −1
+
+Kommt ein Signal nach einem Umlauf im Kreis gleich groß und um 180° gedreht zurück, erhält sich die Schwingung selbst: $G_0(\mathrm{j}\omega) = -1$. Darum dreht sich bei der Ortskurve alles um den Punkt −1.
+
+<Abbildung bild={BNyquist} unterschrift="Ortskurven von zwei offenen Kreisen, die sich nur in der Verstärkung unterscheiden" />
+
+<Kasten typ="merke" titel="Linke-Hand-Regel">
+
+Läuft man die Ortskurve in Richtung steigender Frequenz entlang, muss der Punkt −1 **links** liegen. Dann ist der geschlossene Kreis stabil.
+
+<span slot="gilt">offener Kreis ohne instabile Pole, höchstens zwei I-Anteile, nur ein Durchtritt durch den Einheitskreis</span>
+
+</Kasten>
+
+## Reserven in der Ortskurve
+
+- **Phasenreserve:** Winkel zwischen der negativen reellen Achse und dem Schnittpunkt mit dem Einheitskreis (dort ist $\lvert G_0 \rvert = 1$).
+- **Amplitudenreserve:** Schneidet die Kurve die negative reelle Achse bei $-a$, darf die Verstärkung noch um den **Faktor** $1/a$ steigen.
+
+$$
+A_\mathrm{R} = \frac{1}{\lvert G_0(\mathrm{j}\omega_{180}) \rvert}
+\qquad\text{in dB:}\quad -20 \cdot \log \lvert G_0(\mathrm{j}\omega_{180}) \rvert
+$$
+
+Übliche Forderung: mindestens 6 dB bis 10 dB (Faktor 2 bis 3).
+
+### Beispiel aus dem Bild
+
+$$
+G_0(s) = \frac{K}{s\,(1 + 0{,}4\,s)(1 + 0{,}1\,s)}
+$$
+
+1. Phase −180°: $\arctan(0{,}4\,\omega) + \arctan(0{,}1\,\omega) = 90°$. Das ist erfüllt, wenn $0{,}4\,\omega \cdot 0{,}1\,\omega = 1$ → $\omega_{180} = 5\,\mathrm{s^{-1}}$.
+2. Betrag dort: $\dfrac{K}{5 \cdot \sqrt{1 + 2^2} \cdot \sqrt{1 + 0{,}5^2}} = \dfrac{K}{12{,}5}$ → Stabilitätsgrenze bei $K_\mathrm{krit} = 12{,}5$.
+3. $K = 4$: Schnitt bei $-0{,}32$, Amplitudenreserve $3{,}1$ (9,9 dB). Die Phasenreserve beträgt aber nur 28° – stabil, doch zu wenig gedämpft.
+4. $K = 16$: Schnitt bei $-1{,}28$, der Punkt −1 liegt rechts der Kurve: instabil.
+
+**Beide** Reserven prüfen: Eine gute Amplitudenreserve allein garantiert keine gute Dämpfung.
+
+## Totzeit
+
+Eine Totzeit dreht jeden Zeiger um $-\omega T_\mathrm{t}$ weiter, ohne ihn zu verkürzen. Die Ortskurve wird zur **Spirale** um den Ursprung und kommt dem Punkt −1 näher.
+
+## Wann die einfache Regel nicht reicht
+
+Bei Strecken, die schon **selbst instabil** sind (Segway, balancierter Stab), braucht man das vollständige **Nyquist-Kriterium**: Man zeichnet die Ortskurve für alle Frequenzen von $-\infty$ bis $+\infty$ und zählt die Umläufe um den Punkt −1. Ihre Zahl (gegen den Uhrzeigersinn positiv) muss gleich der Zahl der instabilen Pole des offenen Kreises sein. Bei stabilem offenem Kreis heißt das: **kein** Umlauf.
+
+| Darstellung | Stärke |
+| --- | --- |
+| Bode-Diagramm | Reihenschaltungen addieren sich, direkt messbar, Reserven leicht ablesbar |
+| Ortskurve | Abstand zu −1 auf einen Blick, gilt auch für instabile Strecken |
+| Sprungantwort | zeigt das Ergebnis, aber nicht die Ursache |

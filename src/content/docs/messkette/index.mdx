@@ -1,0 +1,39 @@
+---
+title: "Messkette entwerfen"
+description: "Vom Lastenheft zum fertigen Messgerät: Anforderungen, Blockschaltbild, Skalierung, Filter und Abtastrate, Schutzzweig, Fehlerbudget, Kalibrierung, Linearisierung und Abnahme."
+sidebar:
+  label: Übersicht
+---
+
+import Kasten from '../../../components/Kasten.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+In der Praxis misst man nie mit einem einzelnen Baustein. Sensor, Verstärker, Filter, A/D-Umsetzer und Software bilden eine **Messkette** – und das schwächste Glied bestimmt das Ergebnis. Dieses Thema bringt alles zusammen, was du bei
+[Sensoren](/sensoren/), [Messverstärkern](/messverstaerker/) und [A/D-Umsetzern](/ad-da-umsetzer/) gelernt hast: Wie kommt man von „Ich möchte den Druck auf 1 % genau messen“ zu einer Schaltung, die das nachweislich kann?
+
+## Lernziele
+
+<Kasten typ="lernziele" titel="Nach diesem Thema kannst du …">
+
+- aus einer Aufgabe vier messbare **Anforderungen** machen,
+- eine Messkette als **Blockschaltbild** entwerfen und die Skalierung durchrechnen,
+- Filter und Abtastrate passend zum Signal wählen,
+- begründen, warum **Messen und Schützen** zwei getrennte Zweige sind,
+- ein **Fehlerbudget** aufstellen und erkennen, wo sich Aufwand lohnt,
+- eine Messkette kalibrieren, prüfen und dokumentieren.
+
+</Kasten>
+
+## Teile
+
+<CardGrid>
+	<LinkCard title="Theorie" description="Anforderungen, Skalierung, Filter, Schutzzweig, Fehlerbudget, Kalibrierung, Abnahme" href="/messkette/theorie/" />
+	<LinkCard title="Rechenbeispiele" description="Skalierung, Fehlerbudget, Filterwahl, Schutzschwelle mit Toleranzen" href="/messkette/rechenbeispiele/" />
+	<LinkCard title="Praxisbeispiele" description="Druckmessung entwerfen, Fehler einkreisen, Abnahme eines Messgeräts" href="/messkette/praxisbeispiele/" />
+	<LinkCard title="Quiz" description="Teste dein Wissen" href="/messkette/quiz/" />
+</CardGrid>
+
+:::tip[Voraussetzungen]
+[Messfehler](/messfehler/), [Messverstärker](/messverstaerker/), [Filter](/filter/) und [A/D- und D/A-Umsetzer](/ad-da-umsetzer/). Danach kannst du dich an die Projekte
+[Lüftersteuerung](/projekte/lueftersteuerung/) und [Motorstrom messen](/projekte/motorstrom/) wagen.
+:::

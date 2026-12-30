@@ -1,0 +1,140 @@
+---
+title: Praxisbeispiele – Spulen und Transformatoren
+description: "Praxisbeispiele: Die richtige Drossel auswählen · Sättigungsstrom einer Drossel messen · Fehlersuche: nur die halbe Induktivität · Fehlersuche: zu hohe Spannungsspitze am Schalttransistor · Fehlersuche: Der Wandler schaltet bei Volllast ab."
+---
+
+import Stufe from '../../../components/Stufe.astro';
+import Loesung from '../../../components/Loesung.astro';
+import Abbildung from '../../../components/Abbildung.astro';
+import SaettigungAufbau from '../../../assets/leistungselektronik/saettigung-messaufbau.svg';
+import SaettigungStrom from '../../../assets/leistungselektronik/saettigung-stromanstieg.svg';
+
+## Die richtige Drossel auswählen
+
+<Stufe wert="standard" />
+
+Für den AP61100-Wandler (5 V → 1,8 V, 1 A, 2,2 MHz) empfiehlt der Hersteller **1,0 … 1,5 µH**. Der berechnete
+Spitzenstrom liegt bei **1,26 A**. Zwei Drosseln aus der Coilcraft-Serie LPS4018 stehen zur Auswahl:
+
+| Kennwert | LPS4018-102NRC | LPS4018-682MRC |
+| --- | --- | --- |
+| Nenninduktivität | 1,0 µH | 6,8 µH |
+| $R_\mathrm{DC,max}$ | 42 mΩ | 150 mΩ |
+| $I_\mathrm{sat}$ (10 % $L$-Abfall) | 3,8 A | 1,2 A |
+| $I_\mathrm{rms}$ (Erwärmung, bei 20 °C) | 1,8 A | 1,0 A |
+
+**Aufgabe:** Welche Drossel passt? Begründe mit mindestens drei Kennwerten.
+
+<Loesung>
+
+**LPS4018-102NRC (1 µH) – grundsätzlich passend:**
+- $L$ liegt im empfohlenen Bereich,
+- $I_\mathrm{sat} = 3{,}8\,\mathrm{A}$ liegt deutlich über 1,26 A (auch über der IC-Stromgrenze),
+- $I_\mathrm{rms} = 1{,}8\,\mathrm{A} > 1\,\mathrm{A}$, kleiner Wicklungswiderstand → $P_\mathrm{Cu} \approx (1\,\mathrm{A})^2 \cdot 42\,\mathrm{m\Omega} = 42\,\mathrm{mW}$.
+
+**LPS4018-682MRC (6,8 µH) – ungeeignet:**
+- $L$ liegt **nicht** im empfohlenen Bereich (der Regler ist darauf abgestimmt),
+- $I_\mathrm{sat} = 1{,}2\,\mathrm{A}$ < 1,26 A → die Drossel würde bereits im Normalbetrieb in die Sättigung gehen,
+- $I_\mathrm{rms} = 1{,}0\,\mathrm{A}$ ohne jede Reserve, $P_\mathrm{Cu} = 150\,\mathrm{mW}$.
+
+**Merke:** Größere Induktivität ist nicht automatisch besser! „Passend“ ist hier eine technische Vorauswahl –
+Temperatur, Toleranzen, Layout und EMV müssen trotzdem geprüft werden.
+
+</Loesung>
+
+## Sättigungsstrom einer Drossel messen
+
+<Stufe wert="standard" />
+
+Für eine selbst gewickelte oder unbekannte Drossel soll der Sättigungsstrom bestimmt werden. Dazu legt man kurz eine Gleichspannung an und
+beobachtet den Stromanstieg am Oszilloskop (Spannung über dem Shunt).
+
+<Abbildung bild={SaettigungAufbau} unterschrift="Messaufbau: Ein MOSFET legt für einige Mikrosekunden 12 V an die Drossel, der Shunt RS macht den Strom messbar" />
+
+<Abbildung bild={SaettigungStrom} unterschrift="Berechneter Stromverlauf für eine 100-µH-Drossel an 12 V: gerader Anstieg, dann steiler Knick durch Sättigung" />
+
+1. Warum steigt der Strom zunächst **linear** an, und wie liest man daraus $L$ ab?
+2. Woran erkennt man den Beginn der Sättigung?
+3. Warum muss der Puls kurz sein, und wofür ist die Diode D?
+4. Welche Werte für $R_\mathrm{S}$ und für die Pulsdauer passen zu einer 100-µH-Drossel mit erwartet 3 A?
+
+<Loesung>
+
+1. An der Drossel liegt fast konstant $U$, und $u = L \cdot \mathrm{d}i/\mathrm{d}t$ → $\mathrm{d}i/\mathrm{d}t = U/L$ ist konstant. Aus der Steigung folgt
+   $L = U / (\Delta i / \Delta t)$, z. B. $12\,\mathrm{V} / (0{,}12\,\mathrm{A}/\mu\mathrm{s}) = 100\,\mu\mathrm{H}$.
+2. Die Kurve biegt **nach oben** ab: $L$ wird kleiner, der Strom steigt immer schneller. Als $I_\mathrm{sat}$ nimmt man meist den Strom, bei dem die
+   Steigung um 10 … 30 % gewachsen bzw. $L$ um diesen Anteil gefallen ist – im Datenblatt steht, welche Definition gilt (im Bild 20 %: 2,75 A).
+3. In der Sättigung begrenzt fast nur noch der Widerstand des Kreises den Strom – er würde sehr groß, Drossel und MOSFET würden heiß. Der
+   Pufferkondensator $C$ liefert den kurzen Stromimpuls, ohne dass das Netzteil einbricht. Beim Abschalten übernimmt die **Freilaufdiode**
+   den Drosselstrom, sonst würde die Induktionsspannung den MOSFET zerstören.
+4. $R_\mathrm{S}$ klein, damit er die Spannung an der Drossel kaum verändert: z. B. $0{,}1\,\Omega$ → bei 4 A nur 0,4 V (und 0,4 V am Oszilloskop gut
+   messbar). Pulsdauer: bis 4 A braucht es ohne Sättigung $4\,\mathrm{A} / (0{,}12\,\mathrm{A}/\mu\mathrm{s}) \approx 33\,\mu\mathrm{s}$; mit Sättigung weniger
+   → 30 … 40 µs, mit großer Pause (Tastgrad unter 1 %), damit nichts warm wird.
+
+**Messtipps:** Strom zusätzlich mit einer Stromzange kontrollieren, MOSFET mit ausreichend Strombelastbarkeit wählen, mit kleiner Spannung
+beginnen. Bei warmem Kern ist der Sättigungsstrom kleiner – für die Auslegung zählt die Betriebstemperatur.
+
+</Loesung>
+
+## Fehlersuche: nur die halbe Induktivität
+
+<Stufe wert="grundlagen" />
+
+Du wickelst für ein Labornetzgerät eine Drossel: 12 Windungen, Kern mit $A_\mathrm{L} = 250\,\mathrm{nH}$. Erwartet hast du 36 µH, das LCR-Meter zeigt 19 µH. Du hast zwei Kernhälften mit Luftspalt aus der Schublade genommen.
+
+1. Stimmt die erwartete Induktivität?
+2. Was ist passiert?
+3. Hat die Drossel auch einen Vorteil gegenüber der geplanten?
+
+<Loesung>
+
+1. Ja: $L = A_\mathrm{L} N^2 = 250\,\mathrm{nH} \cdot 144 = 36\,\mathrm{\mu H}$.
+2. Der $A_\mathrm{L}$-Wert gilt für **eine** geschliffene und **eine** ungeschliffene Hälfte. Zwei geschliffene Hälften ergeben den doppelten Luftspalt und damit fast genau die halbe Induktivität (nicht ganz, weil auch der Ferrit selbst etwas magnetischen Widerstand hat).
+3. Ja, bei gleicher Windungszahl verträgt sie fast den doppelten Strom, bis der Kern sättigt. Für die geplante Induktivität fehlen aber Windungen: Der Stromrippel wäre fast doppelt so groß.
+
+</Loesung>
+
+## Fehlersuche: zu hohe Spannungsspitze am Schalttransistor
+
+<Stufe wert="standard" />
+
+Von zehn gleichen Ladegeräten zeigt eines am Schalttransistor eine viel höhere Abschaltspitze als die anderen. Du baust den Transformator aus und vergleichst ihn mit einem guten:
+
+| | guter Transformator | verdächtiger Transformator |
+| --- | --- | --- |
+| Sekundärseite offen | 620 µH | 615 µH |
+| Sekundärseite kurzgeschlossen | 9 µH | 21 µH |
+
+1. Welche Größe hat sich verändert, welche nicht?
+2. Was ist beim Wickeln vermutlich schiefgegangen?
+3. Um welchen Faktor steigt die Energie, die der Snubber in jedem Takt aufnehmen muss?
+
+<Loesung>
+
+1. Die Hauptinduktivität ist in Ordnung (Windungszahl, Kern und Luftspalt stimmen). Die **Streuinduktivität** ist mehr als doppelt so groß.
+2. Die Wicklungen sind schlechter gekoppelt: zum Beispiel wurde die Primärwicklung nicht geteilt und verschachtelt, oder zwischen den Wicklungen liegt zu viel Isolierband.
+3. $W = \tfrac{1}{2} L_\mathrm{S} \hat{I}^2$ – bei gleichem Strom $21/9 = 2{,}3$-mal so viel.
+
+Ohne die Kurzschlussmessung wäre der Fehler unsichtbar: Übersetzung und Hauptinduktivität sind ja richtig. Gemessen wird am ausgebauten Transformator – ein offenes Netzteil führt über 300 V.
+
+</Loesung>
+
+## Fehlersuche: Der Wandler schaltet bei Volllast ab
+
+<Stufe wert="vertiefung" />
+
+Ein selbst gebauter Tiefsetzsteller (24 V → 12 V, 100 kHz, Drossel 47 µH) läuft im Labor bis 2 A problemlos. Bei 3 A schaltet die Überstromgrenze von 4,5 A ab. Auf dem Oszilloskop steigt der Drosselstrom zuerst gleichmäßig, wird aber am Ende jeder Einschaltphase plötzlich steil. Kurz nach dem Einschalten geht es noch, nach zehn Minuten nicht mehr.
+
+1. Welchen Spitzenstrom erwartest du bei 3 A mit idealer Drossel?
+2. Was zeigt der steile Anstieg?
+3. Warum tritt der Fehler erst nach zehn Minuten auf?
+4. Was änderst du?
+
+<Loesung>
+
+1. $D = 0{,}5$, $\Delta I = \dfrac{(24 - 12)\,\mathrm{V} \cdot 0{,}5}{47\,\mathrm{\mu H} \cdot 100\,\mathrm{kHz}} = 1{,}28\,\mathrm{A}$ → $\hat{I} = 3{,}64\,\mathrm{A}$ – weit unter 4,5 A.
+2. Die Drossel **sättigt**: $L_\mathrm{diff}$ bricht ein, der Strom schießt hoch.
+3. Der Ferrit wird warm. Bei 100 °C liegt die Sättigung rund 20 % niedriger als bei Raumtemperatur. Kalt reichte es gerade noch.
+4. Eine Drossel mit höherem Sättigungsstrom wählen. Er sollte **über der Stromgrenze** des Wandlers liegen (hier über 4,5 A, bei 100 °C und mit Toleranzen), nicht nur über dem Nennstrom. Die Stromgrenze höher zu stellen wäre falsch: Dann würde der Schalttransistor zerstört.
+
+</Loesung>

@@ -1,0 +1,122 @@
+---
+title: Praxisbeispiele – Digitale Regelung
+description: "Praxisbeispiele: Lüfterdrehzahl mit dem Mikrocontroller regeln · Fehlersuche: Mal ruhig, mal schwingt er · Fehlersuche: „Schöne“ Koeffizienten · Fehlersuche: Bei Vollgas bleibt der Lüfter stehen · Fehlersuche: Einmal pro Umdrehung ein Knacken · Fehlersuche: Weniger Rauschen, trotzdem abgestürzt."
+---
+
+import Stufe from '../../../components/Stufe.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+## Lüfterdrehzahl mit dem Mikrocontroller regeln
+
+<Stufe wert="grundlagen" />
+
+Ein 4-Pin-PC-Lüfter (PWM-Eingang, Tacho-Ausgang) soll auf eine einstellbare Drehzahl geregelt werden.
+
+1. Zeichne den Regelkreis: Was ist Sollwert, Istwert, Stellgröße, Stellglied, Strecke, Messglied?
+2. Warum ist ein PI-Regler sinnvoll und kein reiner P-Regler?
+3. Bei niedrigen Drehzahlen schwankt die gemessene Drehzahl stark, und der Regler „zappelt“. Was hilft?
+
+<Loesung>
+
+1. Sollwert: gewünschte Drehzahl · Istwert: gemessene Drehzahl (Periodendauer des Tacho-Signals, siehe
+   [Frequenzmessung](/frequenzmessung/theorie/)) · Stellgröße: PWM-Tastgrad · Stellglied: Lüfterelektronik ·
+   Strecke: Motor mit Lüfterrad (≈ PT1) · Störgrößen: Versorgungsspannung, Luftwiderstand (Staubfilter).
+2. Der Lüfter braucht für jede Drehzahl einen bestimmten Tastgrad. Ein P-Regler bräuchte dafür eine bleibende Abweichung; der
+   I-Anteil findet den nötigen Tastgrad selbst.
+3. Bei niedriger Drehzahl kommen nur wenige Tacho-Impulse pro Regeltakt – die Messung ist grob. Abhilfe: Periodendauer
+   messen statt Impulse zählen, über mehrere Impulse mitteln, Abtastzeit des Reglers passend zur Messung wählen, $K_\mathrm{P}$
+   verkleinern.
+
+</Loesung>
+
+## Fehlersuche: Mal ruhig, mal schwingt er
+
+<Stufe wert="standard" />
+
+Eine Schülergruppe regelt die Drehzahl eines kleinen Motors. Der Regler steht in der Hauptschleife: messen, rechnen, ausgeben, Display aktualisieren, Taster abfragen. Manchmal läuft der Motor ruhig, beim Drücken der Tasten beginnt er zu schwingen.
+
+1. Was ist die Ursache?
+2. Warum hilft es nicht, $K_\mathrm{P}$ einmal gut einzustellen?
+3. Wie sieht die richtige Struktur aus?
+4. Wie weist man den Fehler mit dem Oszilloskop nach?
+
+<Loesung>
+
+1. Die Abtastzeit schwankt: Das Display braucht mal 5 ms, mal 40 ms. Damit ändern sich I-Anteil **und** Verzögerung ständig.
+2. Die Einstellung passt immer nur für eine Abtastzeit.
+3. Ein **Timer-Interrupt** ruft den Regler im festen Takt auf. Display und Taster bleiben in der Hauptschleife.
+4. Am Anfang des Reglers einen Pin umschalten und den Abstand der Flanken messen.
+
+</Loesung>
+
+## Fehlersuche: „Schöne“ Koeffizienten
+
+<Stufe wert="standard" />
+
+Ein PI-Regler nach Tustin ($K_\mathrm{P} = 1{,}8$, $T_\mathrm{N} = 2\,\mathrm{s}$, $T_\mathrm{s} = 20\,\mathrm{ms}$) wurde mit `Q0 = 1.81` und `Q1 = -1.80` programmiert. Störungen regelt er fast doppelt so langsam aus wie in der Simulation.
+
+1. Wie lauten die richtigen Koeffizienten?
+2. Welche Nachstellzeit ist tatsächlich programmiert?
+3. Wie vermeidet man das?
+
+<Loesung>
+
+1. $\dfrac{T_\mathrm{s}}{2 T_\mathrm{N}} = 0{,}005$ → $q_0 = 1{,}8 \cdot 1{,}005 = 1{,}809$ · $q_1 = -1{,}8 \cdot 0{,}995 = -1{,}791$ · Summe 0,018
+2. Programmiert ist die Summe 0,010, $K_\mathrm{P} = (1{,}81 + 1{,}80)/2 = 1{,}805$ → $T_\mathrm{N} = \dfrac{1{,}805 \cdot 0{,}02}{0{,}010}\,\mathrm{s} = 3{,}6\,\mathrm{s}$ statt 2 s
+3. $K_\mathrm{P}$, $T_\mathrm{N}$ und $T_\mathrm{s}$ als Konstanten eintragen und den Compiler rechnen lassen.
+
+</Loesung>
+
+## Fehlersuche: Bei Vollgas bleibt der Lüfter stehen
+
+<Stufe wert="grundlagen" />
+
+Die Stellgröße eines Lüfterreglers wird als `int16_t` berechnet und danach auf 0 bis 1000 begrenzt. Im Hochsommer bleibt der Lüfter plötzlich stehen, obwohl es sehr heiß ist. Die Summe aus P- und I-Anteil wäre 35 200.
+
+1. Welcher Wert steht nach dem Überlauf in der Variablen?
+2. Warum steht der Lüfter?
+3. Wie wird richtig gerechnet?
+
+<Loesung>
+
+1. $35\,200 - 65\,536 = -30\,336$
+2. Die Begrenzung macht aus einer negativen Zahl 0.
+3. Mit `int32_t` rechnen, **dann** auf 0 bis 1000 begrenzen, dann erst in den 16-Bit-Wert übernehmen. Solche Grenzfälle (größter und kleinster Wert) gehören in den Test.
+
+</Loesung>
+
+## Fehlersuche: Einmal pro Umdrehung ein Knacken
+
+<Stufe wert="standard" />
+
+Ein Motor mit magnetischem Winkelsensor (12 Bit, 0 bis 4095) wird mit $T_\mathrm{s} = 2\,\mathrm{ms}$ geregelt. Er läuft sauber, knackt aber einmal pro Umdrehung.
+
+1. Zwei aufeinanderfolgende Messwerte sind 4080 und 25. Welche Differenz rechnet das Programm, welche wäre richtig?
+2. Welche Drehzahl ergibt sich jeweils?
+3. Wie sieht die Korrektur aus, und bis zu welcher Drehzahl stimmt sie?
+
+<Loesung>
+
+1. Gerechnet: $25 - 4080 = -4055$. Richtig: $25 + 4096 - 4080 = 41$
+2. $n = \dfrac{\Delta}{4096 \cdot 2\,\mathrm{ms}} \cdot 60$: falsch −29 700 min⁻¹, richtig +300 min⁻¹. Der Regler schlägt für einen Takt voll aus.
+3. Ist die Differenz größer als 2048, 4096 abziehen; kleiner als −2048, 4096 addieren. Das stimmt, solange sich die Welle pro Takt weniger als eine halbe Umdrehung dreht: unter 15 000 min⁻¹.
+
+</Loesung>
+
+## Fehlersuche: Weniger Rauschen, trotzdem abgestürzt
+
+<Stufe wert="standard" />
+
+Eine Schülergruppe baut eine Drohne. Weil die Messwerte des Drehratensensors zittern, stellt sie sein eingebautes Filter auf die stärkste Stufe (Verzögerung 19 ms). Die Drohne pendelt sich auf und stürzt ab. Der Regelkreis hat $\omega_\mathrm{D} = 50\,\mathrm{s^{-1}}$ und ohne Filter 60° Phasenreserve, $T_\mathrm{s} = 1\,\mathrm{ms}$ mit Ausgabe im nächsten Takt.
+
+1. Wie viel Phase kostet der digitale Regler selbst?
+2. Wie viel kostet das Filter?
+3. Welche Filterverzögerung ist erlaubt, wenn 45° Reserve bleiben sollen?
+
+<Loesung>
+
+1. $T_\mathrm{t} = 1{,}5\,\mathrm{ms}$ → $50 \cdot 0{,}0015\,\mathrm{rad} = 0{,}075\,\mathrm{rad} = 4{,}3°$
+2. $50 \cdot 0{,}019\,\mathrm{rad} = 0{,}95\,\mathrm{rad} = 54°$ → es bleiben keine 2° Reserve.
+3. $60° - 45° - 4{,}3° = 10{,}7° = 0{,}187\,\mathrm{rad}$ → höchstens $0{,}187/50 = 3{,}7\,\mathrm{ms}$. Lieber etwas Rauschen als eine verspätete Messung.
+
+</Loesung>

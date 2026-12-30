@@ -1,6 +1,6 @@
 ---
 title: Theorie – Digitale Messtechnik und Laborgeräte
-description: "Analoge und digitale Signale, Abtastung und Quantisierung, A/D-Umsetzer mit Auflösung, LSB, Kennlinie und Quantisierungsfehler, Parallel-, SAR-, Dual-Slope- und Sigma-Delta-Verfahren, Sample-and-Hold, Abtasttheorem und Aliasing, D/A-Umsetzer mit R-2R-Netzwerk und PWM, Digitalmultimeter mit Counts und Genauigkeitsangabe, Oszilloskop mit Trigger, Kopplung, Bandbreite und Tastkopf, Funktionsgenerator mit 50-Ω-Ausgang."
+description: "Analoge und digitale Signale, Abtastung und Quantisierung, A/D-Umsetzer mit Auflösung, LSB, Kennlinie und Quantisierungsfehler, Abtasttheorem und Aliasing, Digitalmultimeter mit Counts und Genauigkeitsangabe, Oszilloskop mit Trigger, Kopplung, Bandbreite und Tastkopf, Funktionsgenerator mit 50-Ω-Ausgang."
 ---
 
 import Abbildung from '../../../components/Abbildung.astro';
@@ -54,25 +54,8 @@ Rauschen. Die Genauigkeit hängt außerdem direkt von der **Referenzspannung** a
 
 Mehr Bits verkleinern den Quantisierungsfehler. Sinnvoll sind sie aber nur, wenn Referenz, Rauschen und die übrige Messkette ebenso gut sind.
 
-### Wandlungsverfahren
-
-| Verfahren | Prinzip | Geschwindigkeit | Auflösung | typisch in |
-| --- | --- | --- | --- | --- |
-| **Parallel (Flash)** | $2^n - 1$ Komparatoren vergleichen gleichzeitig mit allen Stufen | sehr schnell (GHz) | klein (6 … 8 Bit) | Oszilloskope |
-| **Sukzessive Approximation (SAR)** | Bit für Bit vom MSB zum LSB, mit D/A-Umsetzer und Komparator | schnell (bis MHz) | 10 … 18 Bit | Mikrocontroller |
-| **Dual-Slope (Zweirampen)** | Kondensator wird eine feste Zeit mit $U_\mathrm{e}$ geladen und mit $U_\mathrm{ref}$ entladen, Zeit wird gezählt | langsam | hoch | Digitalmultimeter (unterdrückt 50-Hz-Störungen) |
-| **Sigma-Delta** | sehr schnelles 1-Bit-Abtasten und digitales Filtern | mittel | sehr hoch (16 … 24 Bit) | Waagen, Audio, Präzisionsmessung |
-
-### Sukzessive Approximation (SAR)
-
-Wie beim Zahlenraten mit „höher/tiefer“: Der Umsetzer setzt zuerst das höchste Bit (halber Bereich) und vergleicht mit dem Komparator.
-
-1. MSB auf 1 setzen → D/A-Umsetzer liefert $U_\mathrm{ref}/2$.
-2. Ist $U_\mathrm{e} \geq U_\mathrm{DAC}$, bleibt das Bit **1**, sonst wird es auf **0** zurückgesetzt.
-3. Nächstes Bit auf 1 setzen, vergleichen … bis zum LSB.
-
-Nach genau $n$ Schritten steht das Ergebnis fest. Während der Wandlung darf sich $U_\mathrm{e}$ nicht ändern – davor sitzt eine **Abtast-Halte-Schaltung**
-(*Sample & Hold*), die den Wert in einem Kondensator „einfriert“.
+Wie ein Umsetzer die Zahl findet – Flash, SAR, Dual-Slope oder Sigma-Delta –, steht bei den
+[A/D- und D/A-Umsetzern](/ad-da-umsetzer/theorie/). Dort geht es auch um den umgekehrten Weg, vom Zahlenwert zur Spannung.
 
 ## 3 · Abtasttheorem
 
@@ -86,16 +69,7 @@ $$
 Sonst entsteht **Aliasing**: Zu hohe Frequenzen erscheinen als falsche, tiefe Frequenzen (bei $\lvert f - k \cdot f_\mathrm{a} \rvert$) – wie sich drehende Wagenräder im
 Film, die scheinbar rückwärts laufen. Abhilfe: ein **Tiefpass vor dem A/D-Umsetzer** (Anti-Aliasing-Filter), siehe [Filter – Praxisbeispiele](/filter/praxisbeispiele/).
 
-## 4 · D/A-Umsetzer
-
-Der D/A-Umsetzer (DAC) macht aus einer Zahl $N$ wieder eine Spannung: $U_\mathrm{a} = N \cdot U_\mathrm{ref}/2^n$.
-
-- **R-2R-Netzwerk:** eine Leiter aus Widerständen mit nur zwei Werten ($R$ und $2R$). Jedes Bit schaltet einen Zweig zwischen Referenz und Masse; jede Stufe
-  halbiert den Strom. Einfach, genau, schnell.
-- **PWM mit Tiefpass:** Ein Mikrocontroller gibt ein PWM-Signal aus; ein RC-Tiefpass bildet den **Mittelwert** $D \cdot U_\mathrm{B}$ (siehe
-  [Signalkennwerte](/signalkennwerte/theorie/)). Billig, aber langsam und mit Restwelligkeit.
-
-## 5 · Digitalmultimeter
+## 4 · Digitalmultimeter
 
 **Aufbau:** Eingangsspannungsteiler (Bereichswahl) → bei AC Gleichrichter bzw. **True-RMS**-Umsetzer → A/D-Umsetzer (meist Dual-Slope) → Anzeige. Für Strom ein
 Shunt, für Widerstand eine Konstantstromquelle.
@@ -116,7 +90,7 @@ Auch hier gilt: im kleinsten passenden Bereich messen.
 Zusatzfunktionen Durchgangsprüfer, Diodentest, Kapazität, Frequenz, Temperatur. Und: die **Messkategorie** (CAT) beachten – siehe
 [Messfehler – Praxisbeispiele](/messfehler/praxisbeispiele/).
 
-## 6 · Oszilloskop
+## 5 · Oszilloskop
 
 Das Oszilloskop stellt den **zeitlichen Verlauf** einer Spannung dar: senkrecht die Spannung, waagrecht die Zeit.
 
@@ -148,7 +122,7 @@ Netzteil auf der Primärseite), entsteht ein **Kurzschluss**. Netzspannungen und
 messen – nie den Schutzleiter abklemmen!
 :::
 
-## 7 · Funktionsgenerator
+## 6 · Funktionsgenerator
 
 Ein Funktionsgenerator liefert **Sinus, Rechteck, Dreieck**, Impulse und oft beliebige Kurven. Einstellbar sind Frequenz, **Amplitude** (meist als Vpp), **Offset**
 (Gleichanteil) und beim Rechteck der **Tastgrad**.

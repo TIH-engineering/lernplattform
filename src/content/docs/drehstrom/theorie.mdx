@@ -1,6 +1,6 @@
 ---
 title: Theorie – Drehstrom
-description: "Erzeugung von Drehstrom, Linien- und Zeigerdiagramm, Leiterbezeichnungen, Strang- und Außenleiterspannung, Verkettungsfaktor, Sternschaltung, Dreieckschaltung, Neutralleiter, unsymmetrische Last, Drehstromleistung, Leistungsmessung, Drehfeld und Asynchronmotor, Stern-Dreieck-Anlauf, Blindleistungskompensation, B6-Gleichrichter."
+description: "Erzeugung von Drehstrom, Linien- und Zeigerdiagramm, Leiterbezeichnungen, Strang- und Außenleiterspannung, Verkettungsfaktor, Sternschaltung, Dreieckschaltung, Neutralleiter, unsymmetrische Last, Drehstromleistung, Leistungsmessung, Drehfeld, Blindleistungskompensation, B6-Gleichrichter."
 ---
 
 import Abbildung from '../../../components/Abbildung.astro';
@@ -164,7 +164,7 @@ Bei **unsymmetrischer** Last rechnet man jeden Strang einzeln und addiert die **
 
 Moderne **Drehstromzähler** und Leistungsanalysatoren messen alle drei Stränge gleichzeitig.
 
-## 7 · Drehfeld und Asynchronmotor
+## 7 · Das Drehfeld
 
 Drei räumlich um 120° versetzte Spulen, gespeist von drei um 120° verschobenen Strömen, erzeugen ein Magnetfeld mit **konstanter Stärke**,
 das mit der Netzfrequenz **umläuft** – das **Drehfeld**. Seine Drehzahl (synchrone Drehzahl) hängt von der Polpaarzahl $p$ ab:
@@ -177,21 +177,11 @@ $$
 | --- | --- | --- | --- | --- |
 | $n_\mathrm{s}$ bei 50 Hz | 3000 1/min | 1500 1/min | 1000 1/min | 750 1/min |
 
-Der **Asynchronmotor** (Kurzschlussläufer) – der häufigste Motor der Industrie – dreht sich etwas langsamer als das Drehfeld. Nur durch diesen
-**Schlupf** $s = (n_\mathrm{s} - n)/n_\mathrm{s}$ (typisch 2 … 6 %) werden im Läufer Ströme induziert, die ein Drehmoment erzeugen.
-
 - **Drehrichtung umkehren:** zwei beliebige Außenleiter vertauschen.
-- **Drehzahl verstellen:** mit einem **Frequenzumrichter** (Gleichrichter + Zwischenkreis + Wechselrichter, siehe
-  [Leistungselektronik](/leistungselektronik/)), der Frequenz und Spannung verändert.
+- **Drehzahl verstellen:** die Frequenz ändern – das macht ein [Frequenzumrichter](/umrichter/theorie/zwischenkreis/).
 
-### Typenschild und Stern-Dreieck-Anlauf
-
-Auf dem Typenschild steht z. B. **400/690 V Δ/Y**: Jeder Strang ist für 400 V gebaut. Am 400-V-Netz wird der Motor daher im **Dreieck**
-betrieben; an einem 690-V-Netz im Stern. Steht dort **230/400 V Δ/Y**, gehört er am 400-V-Netz in **Stern**.
-
-Beim Einschalten zieht ein Asynchronmotor das 5- bis 8-Fache des Nennstroms. Beim **Stern-Dreieck-Anlauf** (für Motoren mit 400 V Δ) läuft er
-zuerst im Stern an – Strangspannung nur 230 V, **Anlaufstrom und Anlaufmoment auf 1/3** – und wird nach dem Hochlaufen ins Dreieck
-umgeschaltet. Heute übernehmen das oft **Sanftanlasser** oder Frequenzumrichter.
+Der häufigste Motor, der dieses Drehfeld nutzt, ist der **Asynchronmotor**. Warum er etwas langsamer als das Drehfeld läuft (Schlupf), wie man
+sein Typenschild liest und wozu der Stern-Dreieck-Anlauf dient, steht bei den Aktuatoren: [Asynchronmotor](/aktuatoren/theorie/asynchronmotor/).
 
 ## 8 · Blindleistungskompensation
 

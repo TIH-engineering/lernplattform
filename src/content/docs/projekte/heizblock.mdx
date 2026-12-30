@@ -1,0 +1,178 @@
+---
+title: "Projekt Heizblock"
+description: "Temperaturregelung eines Aluminiumblocks auf 45 °C: Streckenmodell, PI-Regler mit kurzer Nachstellzeit, Anti-Windup und Zweipunktregler im Vergleich, NTC-Messung, Abtastzeit, geprüfter C-Code, Sensorüberwachung und Übertemperaturschutz."
+sidebar:
+  label: Heizblock
+  order: 5
+---
+
+import Loesung from '../../../components/Loesung.astro';
+import Abbildung from '../../../components/Abbildung.astro';
+import BHeizblock from '../../../assets/projekte/heizblock.svg';
+
+**Aufgabe:** Ein Aluminiumblock soll Proben auf 45 °C halten, auch wenn ein Luftzug kommt. Überschwingen über 46 °C verdirbt die Proben. Versorgung 12 V, Heizer 10 Ω.
+
+<Abbildung bild={BHeizblock} unterschrift="Regelkreis mit unabhängigem Thermoschalter" />
+
+Daten des Blocks (Annahmen für einen Block mit rund 130 g): $C_\mathrm{th} = 120\,\mathrm{J/K}$, $R_\mathrm{th} = 5\,\mathrm{K/W}$, Umgebung 22 °C. Fühler und Wärmeausbreitung verzögern um zusammen 10 s.
+
+## Schritt 1: Die Strecke
+
+**Deine Aufgabe:** Berechne Heizleistung, Zeitkonstante, Streckenverstärkung in K/%, die Endtemperatur bei 100 % und den Tastgrad für 45 °C.
+
+<Loesung>
+
+1. $P = (12\,\mathrm{V})^2/10\,\Omega = 14{,}4\,\mathrm{W}$
+2. $T = R_\mathrm{th} C_\mathrm{th} = 600\,\mathrm{s}$ (10 Minuten)
+3. $14{,}4\,\mathrm{W} \cdot 5\,\mathrm{K/W} = 72\,\mathrm{K}$ bei 100 % → $K_\mathrm{S} = 0{,}72\,\mathrm{K/\%}$
+4. Endtemperatur $22 + 72 = 94\,°\mathrm{C}$ – **zu heiß**, daran denken wir bei der Sicherheit.
+5. $\dfrac{45 - 22}{0{,}72} = 32\,\%$
+
+</Loesung>
+
+## Schritt 2: Der PI-Regler
+
+**Deine Aufgabe:** Bemesse den Regler nach dem Betragsoptimum ($T_\sigma = 10\,\mathrm{s}$). Ab welcher Abweichung ist die Heizung voll ausgesteuert? Wie groß ist die Phasenreserve mit $K_\mathrm{P} = 40\,\%/\mathrm{K}$ und $T_\mathrm{N} = 80\,\mathrm{s}$?
+
+<Loesung>
+
+1. $K_\mathrm{P} = \dfrac{600}{2 \cdot 0{,}72 \cdot 10} = 42\,\%/\mathrm{K}$, $T_\mathrm{N} = 600\,\mathrm{s}$. Gewählt wird 40 %/K.
+2. Schon ab $100/40 = 2{,}5\,\mathrm{K}$. Beim Aufheizen ist der Regler fast immer **begrenzt**.
+3. Mit $T_\mathrm{N} = 600\,\mathrm{s}$ würde der I-Anteil das letzte halbe Kelvin nur im Schneckentempo ausgleichen. Darum die kürzere Nachstellzeit $T_\mathrm{N} = 8\,T_\sigma = 80\,\mathrm{s}$.
+4. $\omega_\mathrm{D} \approx \dfrac{40 \cdot 0{,}72}{600} = 0{,}048\,\mathrm{s^{-1}}$ · Strecke: −88° (600 s) und −27° (zwei Verzögerungen mit je 5 s) · Regler: −15° → $\varphi_\mathrm{R} \approx 50°$ ✓
+
+</Loesung>
+
+## Schritt 3: Vergleich in der Simulation
+
+Nach 1500 s verbessert ein Luftzug die Kühlung um ein Drittel ($R_\mathrm{th}$ sinkt um 25 %).
+
+| Regler | 44,75 °C nach | höchste Temperatur | Luftzug |
+| --- | --- | --- | --- |
+| volle Heizung (Grenze) | 238 s | – | – |
+| Zweipunkt ±0,5 K | 238 s | **46,3 °C**, pendelt dann 44,3 … 46,0 °C, Periode 84 s | pendelt |
+| PI ohne Anti-Windup | 238 s | **59,3 °C** | −0,25 K |
+| PI mit $T_\mathrm{N} = 600\,\mathrm{s}$ | 887 s | 44,9 °C | kriecht sehr lange |
+| **PI mit $T_\mathrm{N} = 80\,\mathrm{s}$ und Anti-Windup** | 257 s | 45,0 °C | −0,25 K, dann ausgeregelt |
+
+**Deine Aufgabe:** Welcher Regler erfüllt die Vorgabe? Was müsste man ändern, um schneller aufzuheizen?
+
+<Loesung>
+
+Nur der letzte. Der Zweipunktregler schießt beim Aufheizen auf 46,3 °C, der PI-Regler ohne Anti-Windup sogar auf 59 °C. Schneller geht es nicht mit einem besseren Regler, sondern nur mit **mehr Heizleistung** – 257 s sind schon fast das Minimum von 238 s.
+
+</Loesung>
+
+## Schritt 4: Messen und abtasten
+
+NTC mit 10 kΩ und $B = 3950\,\mathrm{K}$ nach Masse, 10 kΩ nach 3,3 V, 12-Bit-Umsetzer.
+
+**Deine Aufgabe:** Welcher ADC-Wert gehört zu 45 °C, und wie fein ist die Auflösung in Kelvin? Der Regler läuft mit $T_\mathrm{s} = 1\,\mathrm{s}$. Wie wird man das 50-Hz-Brummen los?
+
+<Loesung>
+
+1. $R_\mathrm{NTC} = 4{,}35\,\mathrm{k\Omega}$ → 1,00 V → Code **1241**. Pro Kelvin ändern sich 34 Stufen, eine Stufe ist 0,03 K.
+2. Mit 200 Hz messen und immer 200 Werte mitteln: Das sind genau 50 Netzperioden, das Brummen fällt heraus.
+3. Verzögerung: Halteglied 0,5 s + Mittelwert 0,5 s = 1 s → $0{,}048 \cdot 1\,\mathrm{rad} = 2{,}8°$. Unbedeutend.
+
+</Loesung>
+
+## Schritt 5: Das Programm
+
+Der Regler kennt keine Hardware. Er bekommt den gemittelten ADC-Wert und liefert 0 bis 100 %. So lässt er sich zuerst **am PC** testen.
+
+```c
+#include <math.h>
+#include <stdint.h>
+
+#define TS 1.0f       // s
+#define KP 40.0f      // % je K
+#define TN 80.0f      // s
+
+static float i_anteil = 0.0f;
+static int   fehler   = 0;      // 1 Fühler, 2 zu heiß, 3 keine Wirkung
+static int   voll     = 0;      // Sekunden mit voller Heizung
+static float x_start  = 0.0f;
+
+float temperatur(uint16_t n)    // NTC 10 k, B = 3950, unten im Teiler mit 10 k an 3,3 V
+{
+    float r = 10000.0f * n / (4096.0f - n);
+    return 1.0f / (logf(r / 10000.0f) / 3950.0f + 1.0f / 298.15f) - 273.15f;
+}
+
+float heizregler(uint16_t n, float soll)                    // Aufruf: jede Sekunde
+{
+    if (fehler) return 0.0f;                                // verriegelt bis zum Neustart
+    if (n < 150 || n > 3950) { fehler = 1; return 0.0f; }   // Kurzschluss, Kabelbruch
+    float x = temperatur(n);
+    if (x > 55.0f)           { fehler = 2; return 0.0f; }   // zu heiß
+
+    float e  = soll - x;
+    float di = KP * TS / TN * e;
+    float u  = KP * e + i_anteil + di;
+    if ((u > 100.0f && di > 0.0f) || (u < 0.0f && di < 0.0f))
+        u -= di;                                            // Anti-Windup: Schritt verwerfen
+    else
+        i_anteil += di;
+    if (u > 100.0f) u = 100.0f;
+    if (u < 0.0f)   u = 0.0f;
+
+    if (u < 95.0f) voll = 0;                                // wirkt die Heizung?
+    else {
+        if (voll == 0) x_start = x;
+        if (++voll > 60) {
+            if (x - x_start < 2.5f) { fehler = 3; return 0.0f; }
+            voll = 0;
+        }
+    }
+    return u;
+}
+```
+
+Test am PC gegen das Streckenmodell (Sollwert 45 °C):
+
+| Fall | Ergebnis |
+| --- | --- |
+| normaler Ablauf | nach 200 s 41,5 °C, nach 600 s 45,0 °C mit 32 % |
+| Kabelbruch oder Kurzschluss | sofort aus und verriegelt |
+| Fühler liegt neben dem Block | nach 61 s erkannt, Block höchstens 29 °C |
+| MOSFET leitet dauernd | bei 55 °C gemeldet – aber der Block wird trotzdem **über 87 °C** heiß |
+
+**Deine Aufgabe:** Warum darf man 2,5 K Anstieg in 60 s verlangen? Und was sagt die letzte Zeile?
+
+<Loesung>
+
+1. Kurz vor dem Sollwert steigt der Block bei voller Heizung noch mit $\dfrac{94 - 43}{600\,\mathrm{s}} = 0{,}085\,\mathrm{K/s}$, also 5 K in 60 s, mit Luftzug etwa 4,4 K. 2,5 K liegen sicher darunter.
+2. Gegen einen Kurzschluss im MOSFET ist die Software **machtlos**. Es braucht eine Abschaltung, die ohne Programm funktioniert.
+
+</Loesung>
+
+## Schritt 6: Sicherheit
+
+Vier Grenzen, die man nicht verwechseln darf:
+
+| Grenze | Beispiel | Wer sorgt dafür? |
+| --- | --- | --- |
+| Sollwert | höchstens 50 °C | Bedienung im Programm |
+| Softwareabschaltung | 55 °C | `heizregler()`, verriegelt |
+| **Thermoschalter** | 70 °C ± 5 K | sitzt am Block, **in Reihe** zum Heizer |
+| Material | mindestens 85 °C | Auswahl von Kabel, Kleber und Fühler |
+
+Dazu gehören ein **Pull-down** am Gate (beim Start sind die Pins offen) und ein **Watchdog**, der die PWM abschaltet, wenn das Programm hängt.
+
+## Prüfplan
+
+Fehlerfälle immer mit einer **Ersatzlast** (LED mit Vorwiderstand statt Heizer) prüfen, nie am heißen Aufbau.
+
+| Prüfung | bestanden, wenn … |
+| --- | --- |
+| Reset gedrückt halten | Ausgang bleibt aus |
+| Raumtemperatur | Anzeige ±1 K gegen ein Thermometer |
+| Sprung auf 45 °C | höchstens 46 °C |
+| Luftzug | Abweichung unter 0,5 K |
+| NTC abziehen, NTC kurzschließen | Ausgang sofort und dauerhaft aus |
+| 10 kΩ statt NTC | Ausgang aus nach höchstens 65 s |
+| Programm anhalten | Watchdog schaltet ab |
+| Thermoschalter | öffnet zwischen 65 °C und 75 °C (mit der Lehrkraft) |
+
+**Weiterdenken:** Brutschrank, Lötstation, 3D-Drucker und Warmwasserspeicher funktionieren genauso. Nur die Zahlen und die Gefahren ändern sich.

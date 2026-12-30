@@ -104,3 +104,15 @@ der Freilaufdiode und dem Layout ab. Für die echte Auslegung zählen Datenblatt
 Darum ist die Wahl der Schaltfrequenz immer ein Kompromiss.
 
 ➡ Ein vollständiges Zahlenbeispiel findest du bei den [Rechenbeispielen](/leistungselektronik/rechenbeispiele/#mosfet-verluste).
+
+## Ein MOSFET-Datenblatt in fünf Fragen
+
+1. **Hält er die Spannung samt Überschwinger?** Reserve Faktor 1,3 … 2 gegenüber der Versorgung.
+2. **Ist $R_\mathrm{DS(on)}$ bei _meiner_ Gate-Spannung angegeben?** Die Schwellspannung $U_\mathrm{GS(th)}$ ist **keine** Einschaltspannung – dort fließen laut Datenblatt nur etwa 250 µA. Wer mit 3,3 V schaltet, braucht einen Typ mit garantiertem $R_\mathrm{DS(on)}$ bei 2,5 V oder 3,3 V.
+3. **Welcher Widerstand gilt im heißen Zustand?** Bei 100 °C ist $R_\mathrm{DS(on)}$ etwa 1,5- bis 1,8-mal so groß wie bei 25 °C.
+4. **Schafft mein Treiber die Gate-Ladung?** Die Miller-Ladung $Q_\mathrm{GD}$ bestimmt, wie lange der Spannungswechsel dauert: $t \approx Q_\mathrm{GD}/I_\mathrm{G}$.
+5. **Wohin geht die Wärme?** Der Dauerstrom auf Seite 1 gilt für ein ideal gekühltes Gehäuse. Auf der Leiterplatte zählt $R_\mathrm{th,JA}$ – und der hängt vor allem von der Kupferfläche ab.
+
+:::note[Größer ist nicht immer besser]
+Ein MOSFET mit sehr kleinem $R_\mathrm{DS(on)}$ hat große Ladungen ($Q_\mathrm{G}$, $C_\mathrm{oss}$, Sperrverzögerungsladung $Q_\mathrm{rr}$ der Body-Diode). Bei kleinem Strom und hoher Frequenz überwiegen dadurch die Schaltverluste. Dann ist ein kleinerer Typ mit mehr Widerstand der bessere.
+:::

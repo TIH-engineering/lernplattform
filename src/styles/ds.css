@@ -809,6 +809,9 @@ details.loesung > :last-child {
 .ds-thema--breit .ds-thema__titel {
 	hyphens: manual;
 }
+p + .ds-zusatz {
+	margin-top: 1.25rem;
+}
 .ds-raster--kompakt ~ .ds-bereich,
 .ds-zusatz + .ds-bereich {
 	margin-top: 1.75rem;

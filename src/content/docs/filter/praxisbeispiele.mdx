@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Filter
-description: "Praxisbeispiele: Anti-Aliasing-Filter vor dem ADC · Sensorsignal einer Förderanlage · Sprachfilter für ein Mikrofon · Frequenzgang messen mit dem Network Analyzer · Bode-Diagramm mit dem Analog Discovery messen · FFT-Messung eines Rechtecksignals · Klingt das Signal sauber? – Verzerrungen hören und sehen."
+description: "Praxisbeispiele: Anti-Aliasing-Filter vor dem ADC · Sensorsignal einer Förderanlage · Sprachfilter für ein Mikrofon · Frequenzgang messen mit dem Network Analyzer · Bode-Diagramm mit dem Analog Discovery messen · FFT-Messung eines Rechtecksignals · Klingt das Signal sauber? – Verzerrungen hören und sehen · Fehlersuche: Das Filter dämpft zu früh · Fehlersuche: Welche Stufe verschluckt die hohen Töne? · Bis zu welcher Frequenz misst der Beschleunigungssensor richtig? · Höhenregler: dämpfen, aber nicht wegschneiden."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -173,5 +173,86 @@ als 70 dB darunter. Dreht man auf, erscheinen deutliche Linien bei 3 kHz und 5 k
    Rechteck ähnlicher – es entstehen vor allem **ungerade** Harmonische.
 2. Eine Oberschwingung mit 1 % der Grundschwingung liegt nur 40 dB darunter – im Spektrum gut sichtbar, im Zeitbereich ist eine 1-%-Verformung
    mit freiem Auge kaum zu erkennen. Darum misst man Verzerrungen im Frequenzbereich.
+
+</Loesung>
+
+## Fehlersuche: Das Filter dämpft zu früh
+
+<Stufe wert="standard" />
+
+Für ein Mikrofonkabel wurden zwei gleiche RC-Tiefpässe ohne Trennverstärker hintereinandergeschaltet. Bei der berechneten Grenzfrequenz soll das Signal auf 50 %
+zurückgehen. Gemessen werden aber nur 33 %.
+
+1. Was wurde bei der Rechnung übersehen?
+2. Nenne zwei Abhilfen – eine mit und eine ohne Operationsverstärker.
+
+<Loesung>
+
+1. Das zweite Glied **belastet** das erste. Statt $0{,}707 \cdot 0{,}707 = 0{,}5$ ergibt sich $1/3$ (−9,5 dB statt −6 dB).
+2. Mit OPV: Spannungsfolger dazwischen. Ohne OPV: das zweite Glied **zehnmal hochohmiger** machen (10-facher Widerstand, ein Zehntel der Kapazität). Dann ist der Faktor
+   $1/2{,}1 = 0{,}48$ – fast der gewünschte Wert.
+
+</Loesung>
+
+## Fehlersuche: Welche Stufe verschluckt die hohen Töne?
+
+<Stufe wert="standard" />
+
+Ein Mikrofonverstärker besteht aus Hochpass (20 Hz), einem Verstärker mit 46 dB und einem Tiefpass (20 kHz). Trotzdem klingt er dumpf. Eine Gruppe misst den Pegel nach
+jeder Stufe – einmal bei 1 kHz, einmal bei 15 kHz (Eingang jeweils 0 dB als Bezug):
+
+| | nach Hochpass | nach Verstärker | nach Tiefpass |
+| --- | --- | --- | --- |
+| 1 kHz | 0 dB | +46 dB | +46 dB |
+| 15 kHz | 0 dB | +36 dB | +34 dB |
+
+1. Welche Stufe ist schuld?
+2. Der OPV hat ein Verstärkungs-Bandbreite-Produkt von 1 MHz. Bestätige die Vermutung mit einer Rechnung.
+3. Wie behebt man den Fehler?
+
+<Loesung>
+
+1. Der **Verstärker**: Er liefert bei 15 kHz 10 dB weniger als bei 1 kHz. Der Tiefpass trägt nur 2 dB bei – das ist bei 15 kHz normal.
+2. 46 dB sind $V = 200$: $f_\mathrm{g} = 1\,\mathrm{MHz}/200 = 5\,\mathrm{kHz}$. Bei 15 kHz also $1/\sqrt{1 + 3^2} = 0{,}32$ → −10 dB ✓
+3. Verstärkung auf **zwei Stufen** mit je $V \approx 14$ aufteilen: Jede hat dann $1\,\mathrm{MHz}/14 \approx 71\,\mathrm{kHz}$ Bandbreite. Oder einen schnelleren OPV nehmen.
+
+</Loesung>
+
+## Bis zu welcher Frequenz misst der Beschleunigungssensor richtig?
+
+<Stufe wert="vertiefung" />
+
+An einer Drehmaschine sollen Schwingungen gemessen werden. Der Beschleunigungssensor verhält sich wie ein sehr schwach gedämpftes PT2-Glied mit einer Eigenfrequenz von 32 kHz.
+Unterhalb der Resonanz zeigt er zu viel an: $\lvert \underline{G} \rvert \approx \dfrac{1}{1 - (f/f_0)^2}$.
+
+1. Bis zu welcher Frequenz ist der Fehler höchstens 5 %, bis zu welcher höchstens 10 %?
+2. Im Datenblatt steht „Bandbreite (−3/+3 dB): 17 kHz“. Was bedeutet das für die Messung?
+3. Wie könnte man den nutzbaren Bereich vergrößern?
+
+<Loesung>
+
+1. $\dfrac{1}{1 - x^2} = 1{,}05$ → $x = 0{,}218$ → $f = 7{,}0\,\mathrm{kHz}$ · für 10 %: $x = 0{,}302$ → $f = 9{,}6\,\mathrm{kHz}$
+2. Bei der Bandbreitengrenze zeigt der Sensor bereits 41 % zu viel an (+3 dB). Die Bandbreite ist **kein** Bereich, in dem genau gemessen wird. Ohne Angabe des erlaubten Fehlers ist
+   sie nur die halbe Information.
+3. Sensor mit höherer Eigenfrequenz (meist kleinere Empfindlichkeit), bessere Dämpfung oder eine Korrektur in der Software, wenn $f_0$ genau bekannt ist.
+
+</Loesung>
+
+## Höhenregler: dämpfen, aber nicht wegschneiden
+
+<Stufe wert="vertiefung" />
+
+Der Klangregler eines Gitarrenverstärkers besteht aus $R_1 = 18\,\mathrm{k\Omega}$ in Reihe zum Signal und der Reihenschaltung aus $R_2 = 2\,\mathrm{k\Omega}$ und
+$C = 10\,\mathrm{nF}$ vom Ausgang nach Masse.
+
+1. Wie groß ist die Verstärkung bei sehr tiefen und bei sehr hohen Frequenzen? (Denke nur an den Kondensator als offen bzw. kurzgeschlossen.)
+2. Die Übertragungsfunktion lautet $\dfrac{1 + \mathrm{j}\omega R_2 C}{1 + \mathrm{j}\omega (R_1 + R_2) C}$. Berechne die Frequenzen von Pol- und Nullstelle.
+3. Skizziere das Bode-Diagramm. Warum ist ein einfacher RC-Tiefpass hier ungeeignet?
+
+<Loesung>
+
+1. Tief: C sperrt → 1 (0 dB). Hoch: C ist ein Kurzschluss → $2/(18 + 2) = 0{,}1$ (−20 dB)
+2. Pol: $\dfrac{1}{2\pi \cdot 20\,\mathrm{k\Omega} \cdot 10\,\mathrm{nF}} = 796\,\mathrm{Hz}$ · Nullstelle: $\dfrac{1}{2\pi \cdot 2\,\mathrm{k\Omega} \cdot 10\,\mathrm{nF}} = 7{,}96\,\mathrm{kHz}$
+3. 0 dB bis 796 Hz, dann eine Dekade mit −20 dB, ab 7,96 kHz waagrecht bei −20 dB ✓. Ein RC-Tiefpass würde immer weiter fallen und die Höhen ganz wegschneiden.
 
 </Loesung>

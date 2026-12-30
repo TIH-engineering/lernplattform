@@ -1,0 +1,37 @@
+---
+title: "Lernpfad 4: Wie entwerfe und prüfe ich einen stabilen Regler?"
+description: "Lernpfad durch die Regelungstechnik: Regelkreis, Streckenmodell, Reglertypen, Stabilität, Ortskurve, Einstellregeln, analoge und digitale Regler, Umsetzung in C."
+sidebar:
+  label: 4 · Regeln
+  order: 4
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Einen Regler durch Drehen an drei Knöpfen einzustellen kann Stunden dauern – und beim nächsten Lastwechsel schwingt er doch. Auf diesem Pfad gehst du den sicheren Weg: **Strecke verstehen, Regler berechnen, simulieren, umsetzen, prüfen.**
+
+**Das solltest du schon können:** [Bode-Diagramme](/filter/theorie/bode-systeme/), [Kondensator laden und entladen](/grundlagen/kondensator/), für die Umsetzung [C-Grundlagen](/programmierung/).
+
+## Die Schritte
+
+| Schritt | Seite | Kontrollfrage |
+| --- | --- | --- |
+| 1 | [Grundbegriffe](/regelungstechnik/theorie/grundbegriffe/) | Woran erkennst du, ob etwas gesteuert oder geregelt ist? |
+| 2 | [Übertragungsglieder](/regelungstechnik/theorie/uebertragungsglieder/) | Wie sieht die Sprungantwort von PT1, I-Glied und Totzeit aus? |
+| 3 | [Streckenmodellierung](/regelungstechnik/theorie/streckenmodellierung/) | Wie bekommst du aus einer gemessenen Sprungantwort ein Modell? |
+| 4 | [Reglertypen](/reglerentwurf/theorie/regler/) | Warum bleibt beim P-Regler eine Abweichung? |
+| 5 | [Stabilität](/reglerentwurf/theorie/stabilitaet/) und [Ortskurve](/reglerentwurf/theorie/ortskurve/) | Was sagt eine Phasenreserve von 20°? |
+| 6 | [Einstellregeln und PID](/reglerentwurf/theorie/einstellregeln/) | Wann nimmst du welches Verfahren? |
+| 7 | [Analoge Regler](/reglerentwurf/theorie/analoge-regler/) und [reale Grenzen](/reglerentwurf/theorie/nichtlinear/) | Was ist Windup, und wie verhindert man es? |
+| 8 | [Digitaler Regelkreis](/digitale-regelung/theorie/abtastregelkreis/) und [z-Transformation](/digitale-regelung/theorie/z-transformation/) | Wie viel Phase kostet die Abtastung? |
+| 9 | [Umsetzung](/digitale-regelung/theorie/umsetzung/) und [Dead-Beat](/digitale-regelung/theorie/dead-beat/) | Warum gehört der Regler in einen Timer-Interrupt? |
+
+## Ziel erreicht?
+
+Du bist fertig, wenn du für eine Strecke einen Regler **berechnen**, in C **programmieren** und mit einem **Prüfplan** zeigen kannst, dass er auch bei Störungen, Begrenzung und defektem Sensor sicher bleibt.
+
+**Zum Ausprobieren:** [Regler-Labor](/reglerentwurf/interaktiv/)
+
+**Projekte dazu:** [Heizblock](/projekte/heizblock/) · [Drehzahlregelung](/projekte/drehzahlregelung/)
+
+<LinkCard title="Zu den Projekten" description="Fünf Geräte, in denen alles zusammenkommt" href="/projekte/" />

@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Messbrücken
-description: "Praxisbeispiele: Wägezelle auswerten · Pt100: Zwei- oder Dreileiterschaltung? · Eine Brücke im Labor abgleichen · Widerstand eines Kabels in Vierleitertechnik."
+description: "Praxisbeispiele: Wägezelle auswerten · Pt100: Zwei- oder Dreileiterschaltung? · Eine Brücke im Labor abgleichen · Widerstand eines Kabels in Vierleitertechnik · Fehlersuche: Die Kofferwaage und die leere Batterie."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -82,5 +82,24 @@ Messspitzen misst man an denselben Enden 0,595 V.
 1. $R = 0{,}595\,\mathrm{V}/1{,}00\,\mathrm{A} = 0{,}595\,\Omega$
 2. Erwartet: $R = \dfrac{100\,\mathrm{m}}{56 \cdot 1{,}5}\,\Omega \approx 1{,}19\,\Omega$ – gemessen ist nur die **Hälfte**. Vermutlich wurde nur **eine Ader** (50 m) gemessen statt der
    Schleife aus Hin- und Rückleiter: $50/(56 \cdot 1{,}5) \approx 0{,}595\,\Omega$ ✓. Gut, dass man das Ergebnis mit einer Abschätzung kontrolliert!
+
+</Loesung>
+
+## Fehlersuche: Die Kofferwaage und die leere Batterie
+
+<Stufe wert="standard" />
+
+Eine selbst gebaute Kofferwaage (Wägezelle 2 mV/V, 50 kg) wird direkt aus drei Batterien gespeist. Mit neuen Batterien (4,5 V) stimmt die Anzeige. Einige Monate
+später (3,9 V) zeigt sie für denselben 20-kg-Koffer nur noch 17,3 kg. Der A/D-Umsetzer hat eine eigene feste Referenzspannung.
+
+1. Erkläre den Fehler mit einer Rechnung.
+2. Wie muss man die Schaltung ändern, damit die Batteriespannung keine Rolle mehr spielt?
+
+<Loesung>
+
+1. Die Brückenspannung ist proportional zur Speisung: neu $2\,\mathrm{mV/V} \cdot 4{,}5\,\mathrm{V} \cdot 20/50 = 3{,}6\,\mathrm{mV}$, alt $2 \cdot 3{,}9 \cdot 20/50 = 3{,}12\,\mathrm{mV}$. Das
+   Programm rechnet noch mit 4,5 V: $20\,\mathrm{kg} \cdot 3{,}9/4{,}5 = 17{,}3\,\mathrm{kg}$ ✓
+2. **Ratiometrisch messen:** Der Umsetzer bekommt als Referenz dieselbe Spannung, mit der die Brücke gespeist wird. Sinkt sie um 13 %, werden Signal und
+   Stufenbreite im gleichen Verhältnis kleiner – der Digitalwert bleibt gleich. (Genau so arbeitet der HX711.)
 
 </Loesung>

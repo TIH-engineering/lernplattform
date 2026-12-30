@@ -1,0 +1,122 @@
+---
+title: "Sensormodule am Mikrocontroller"
+description: "Schnittstellen von Sensormodulen (analog, Impuls, 1-Wire, I²C, SPI), Datenblatt lesen, Pull-up und Pegelanpassung, Temperatur mit dem DS18B20, Gewicht mit Wägezelle und HX711, Abstand mit dem Ultraschallmodul HC-SR04."
+sidebar:
+  label: 2 · Sensormodule
+  order: 2
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BHx711Kette from '../../../../assets/mtrs/hx711-kette.svg';
+import BHcsr04Zeit from '../../../../assets/mtrs/hcsr04-zeit.svg';
+
+In Projekten verwendet man selten einen „nackten“ Sensor. Meist sitzen Sensor, Verstärker und A/D-Umsetzer gemeinsam in einem Chip oder
+auf einer kleinen Platine. Das spart Arbeit – aber Messbereich, Auflösung, Genauigkeit und Kalibrieren bleiben dieselben Fragen wie beim
+einfachen [Sensor](/sensoren/theorie/).
+
+## Wie kommt der Messwert zum Mikrocontroller?
+
+| Schnittstelle | Leitungen | Prinzip | Beispiel |
+| --- | --- | --- | --- |
+| **analog** | 1 | Spannung proportional zur Messgröße | Hall-Stromsensor ACS712 |
+| **Impuls** | 1 … 2 | Information steckt in der Impulsdauer oder Frequenz | HC-SR04, Lüfter-Tacho |
+| **1-Wire** | 1 | Daten in beide Richtungen auf einer Leitung | DS18B20 |
+| **I²C** | 2 (SDA, SCL) | Takt und Daten, viele Teilnehmer mit eigener Adresse | Licht-, Druck-, Feuchtesensoren |
+| **SPI** | 3 … 4 | Takt, Daten, Auswahlleitung – schnell | MAX31855 (Thermoelement), A/D-Umsetzer |
+
+### Fünf Fragen an jedes Datenblatt
+
+1. **Welche Versorgung, welche Pegel?** (*Operating Conditions*: $V_\mathrm{DD}$, $V_\mathrm{IH}$, $V_\mathrm{IL}$)
+2. **Was zerstört das Bauteil?** (*Absolute Maximum Ratings* – nie als Betriebswerte verwenden)
+3. **Wie genau ist es wirklich?** (*Accuracy* – für welchen Temperaturbereich, typisch oder maximal?)
+4. **Wie fein und wie schnell?** (*Resolution*, *Conversion Time*, *Sample Rate*)
+5. **Wie wird es angeschlossen?** (*Typical Application*, *Pin Description*)
+
+<Kasten typ="merke" titel="Auflösung ist nicht Genauigkeit">
+
+Der Temperatursensor DS18B20 zeigt Schritte von 0,0625 °C an, ist aber nur auf ±0,5 °C genau. Viele Nachkommastellen machen eine Messung
+nicht richtiger.
+
+</Kasten>
+
+### Pull-up und Pegel
+
+Bei 1-Wire und I²C können die Teilnehmer die Leitung nur **nach Masse ziehen** (Open-Drain). Den High-Pegel stellt ein **Pull-up-Widerstand**
+her, typisch 4,7 kΩ. Fehlt er, liest der Mikrocontroller nur Unsinn – einer der häufigsten Fehler im Labor.
+
+Ein 5-V-Ausgang kann den Eingang eines 3,3-V-Mikrocontrollers zerstören. Deshalb immer die Pegel vergleichen und, wenn nötig, mit einem
+Spannungsteiler oder einem Pegelwandler anpassen.
+
+## Temperatur: DS18B20
+
+Im DS18B20 stecken Sensor, A/D-Umsetzer und 1-Wire-Schnittstelle in einem kleinen Gehäuse. Weil Zahlen statt Spannungen übertragen werden,
+verfälscht der Leitungswiderstand nichts. Jeder Sensor hat eine eigene Nummer – viele Sensoren passen an **eine** Datenleitung.
+
+| Kennwert | Wert | Bedeutung |
+| --- | --- | --- |
+| Messbereich | −55 … +125 °C | darüber Pt1000 oder Thermoelement |
+| Genauigkeit | ±0,5 °C | nur von −10 bis +85 °C |
+| Auflösung | 9 … 12 Bit | 0,5 / 0,25 / 0,125 / 0,0625 °C |
+| Wandlungszeit | 94 / 188 / 375 / 750 ms | jedes Bit verdoppelt die Zeit |
+
+Bei 12 Bit gilt $\vartheta = \text{Rohwert} \cdot 0{,}0625\,\mathrm{°C}$. Negative Temperaturen kommen als negative Zahl (Zweierkomplement).
+
+Zwei Anzeigewerte solltest du kennen:
+
+- **+85 °C** ist der Startwert im Speicher. Er erscheint, wenn man ausliest, bevor die erste Wandlung fertig ist.
+- **−127 °C** misst der Sensor nie – das ist der Fehlerwert vieler Bibliotheken: Leitung unterbrochen oder Pull-up vergessen.
+
+## Gewicht: Wägezelle und HX711
+
+<Abbildung bild={BHx711Kette} unterschrift="Messkette einer Waage: Wägezelle als Vollbrücke, HX711 mit Verstärker und 24-Bit-Umsetzer, Mikrocontroller" />
+
+Eine Wägezelle ist eine [DMS-Vollbrücke](/messbruecken/theorie/). Sie liefert bei Nennlast nur 1 … 3 mV je Volt Speisespannung. Der **HX711**
+enthält alles, was man dafür braucht: einen Verstärker (Verstärkung 128, Eingangsbereich ±20 mV bei 5 V) und einen
+[Sigma-Delta-Umsetzer](/ad-da-umsetzer/theorie/) mit 24 Bit.
+
+**Wie viele Bits davon sind echt?** Ein Schritt entspricht rechnerisch 2,4 nV, das Rauschen am Eingang ist aber etwa 50 nV (bei 10 Messungen pro
+Sekunde). Nutzbar ist also nur, was deutlich über dem Rauschen liegt – die letzten vier bis fünf Bits sind Zufall.
+
+Der HX711 liefert **Rohwerte**, keine Gramm. Zum Gewicht kommt man mit einer
+[Zweipunktkalibrierung](/messtechnik/theorie/#7--kalibrieren-justieren-eichen):
+
+1. leere Waage: Mittelwert aus etwa zehn Rohwerten → Nullpunkt $N_0$ (**Tara**),
+2. bekanntes Prüfgewicht $m_\mathrm{P}$ auflegen → Rohwert $N_\mathrm{P}$,
+3. Kalibrierfaktor $k = (N_\mathrm{P} - N_0)/m_\mathrm{P}$, danach $m = (N - N_0)/k$,
+4. mit einem **zweiten** Gewicht kontrollieren (Linearität).
+
+## Abstand: HC-SR04
+
+<Abbildung bild={BHcsr04Zeit} unterschrift="HC-SR04: Startimpuls, Ultraschallpaket und Echo-Impuls, dessen Länge die Laufzeit angibt" />
+
+Nach einem 10-µs-Impuls am Eingang *Trig* sendet das Modul ein kurzes Ultraschallpaket. Der Ausgang *Echo* bleibt so lange High, bis das Echo
+zurück ist. Gemessen wird also eine **Zeit**:
+
+<Kasten typ="formel" titel="Abstand aus der Laufzeit">
+
+$$
+s = \frac{v \cdot t}{2} \qquad v \approx \left(331{,}3 + 0{,}606 \cdot \frac{\vartheta}{\mathrm{°C}}\right)\,\mathrm{\frac{m}{s}}
+$$
+
+<span slot="gilt">Schall in Luft; durch 2, weil er hin und zurück läuft. Bei 20 °C sind es rund 343 m/s.</span>
+
+</Kasten>
+
+Die Zeitmessung mit einem Timer ist sehr genau. Die Fehler kommen von woanders:
+
+| Beobachtung | mögliche Ursache |
+| --- | --- |
+| Wert ändert sich mit dem Wetter | Schallgeschwindigkeit hängt von der Temperatur ab: 0,18 % je °C |
+| immer Höchstwert | kein Echo: Ziel zu weit, zu schräg oder zu weich (Vorhang, Schaumstoff) |
+| immer sehr kleine Werte | Ziel näher als etwa 2 cm oder das Gehäuse reflektiert |
+| einzelne Ausreißer | Echo der vorigen Messung – mindestens 60 ms warten, **Median** bilden |
+
+**Median statt Mittelwert:** Man sortiert die Werte und nimmt den mittleren. Bei 30, 31, 400, 30, 31 cm liefert der Mittelwert 104 cm, der Median
+aber 31 cm – ein einzelner Ausreißer stört ihn nicht.
+
+**Pegel:** Das Modul arbeitet mit 5 V, das Echo-Signal also auch. Vor einen 3,3-V-Eingang gehört ein Spannungsteiler, zum Beispiel
+2,2 kΩ und 3,3 kΩ: $5\,\mathrm{V} \cdot 3{,}3/5{,}5 = 3{,}0\,\mathrm{V}$. Mit 1 kΩ und 2 kΩ wären es 3,33 V – bei 5,25 V Versorgung sogar 3,5 V und
+damit zu viel.
+
+➡ Wie aus einem Sensor, einem Verstärker und einem Umsetzer ein ganzes Messgerät wird, zeigt das Thema [Messkette entwerfen](/messkette/).

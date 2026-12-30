@@ -8,6 +8,7 @@ sidebar:
 
 import Abbildung from '../../../../components/Abbildung.astro';
 import Sprung from '../../../../assets/mtrs/sprungantworten.svg';
+import BBlockschaltbildRegeln from '../../../../assets/mtrs/blockschaltbild-regeln.svg';
 
 ## Wie beschreibt man ein Glied?
 
@@ -94,3 +95,30 @@ Sprungantworten und Bode-Diagramme zusammengesetzter Systeme lassen sich mit MAT
 (z. B. Python) oder sogar mit LTspice berechnen: Jedes Glied wird durch eine Ersatzschaltung (RC-Glied für PT1,
 Integrierer mit OPV für I) oder eine spannungsgesteuerte Quelle mit Laplace-Ausdruck nachgebildet.
 :::
+
+## Blockschaltbilder vereinfachen
+
+<Abbildung bild={BBlockschaltbildRegeln} unterschrift="Drei Regeln genügen für die meisten Blockschaltbilder" />
+
+So geht man vor: zuerst innere Schleifen zusammenfassen, dann Reihen und Parallelzweige, am Schluss den äußeren Kreis. Beispiel: Ein Motor mit
+$G_1 = 25/(1 + 0{,}0675\,s)$ hat eine Rückführung mit $G_2 = 0{,}2$. Der geschlossene Kreis ist dann
+
+$$
+G = \frac{25/(1 + 0{,}0675\,s)}{1 + 5/(1 + 0{,}0675\,s)} = \frac{25}{6 + 0{,}0675\,s} = \frac{4{,}17}{1 + 0{,}01125\,s}
+$$
+
+Die Rückführung hat die Zeitkonstante auf ein Sechstel verkleinert – und die Verstärkung auch. Das gilt allgemein: **Gegenkopplung macht ein PT1-Glied um den Faktor $1 + K_0$ schneller.**
+
+### Vollständiger Kreis
+
+Der Steller und das Messglied sind auch Blöcke. Vollständig gilt:
+
+$$
+G_0 = G_\mathrm{R} \cdot G_\mathrm{Steller} \cdot G_\mathrm{S} \cdot G_\mathrm{Mess}
+\qquad
+\frac{Y}{W} = \frac{G_\mathrm{R}\,G_\mathrm{Steller}\,G_\mathrm{S}}{1 + G_0}
+\qquad
+\frac{Y}{Z} = \frac{G_\mathrm{S}}{1 + G_0}
+$$
+
+Die rechte Formel gilt für eine Störung $Z$ am Eingang der Strecke. Auch sie wird durch $1 + G_0$ geteilt: Eine große Kreisverstärkung macht Störungen klein. Ein **Fehler des Messglieds** wird dagegen nicht ausgeregelt – der Regler regelt dann genau auf den falschen Wert.

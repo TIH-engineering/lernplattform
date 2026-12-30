@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Operationsverstärker
-description: "Praxisbeispiele: Mikrofonverstärker an 5 V · Lichtsensor mit Fotodiode · Taster entprellen mit Schmitt-Trigger · Datenblatt lesen: LM358."
+description: "Praxisbeispiele: Mikrofonverstärker an 5 V · Lichtsensor mit Fotodiode · Taster entprellen mit Schmitt-Trigger · Datenblatt lesen: LM358 · Fehlersuche: Das Signal ist oben abgeschnitten · Fehlersuche: Der Ausgang bleibt auf null · Fehlersuche: Der Ausgang klingelt."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -85,5 +85,58 @@ Slew-Rate ≈ 0,3 V/µs, Eingangsbereich bis 0 V, Ausgang bis ca. $U_\mathrm{B} 
 2. Slew-Rate prüfen: $2\pi \cdot 20\,\mathrm{kHz} \cdot 1\,\mathrm{V} \approx 0{,}13\,\mathrm{V}/\mu\mathrm{s} < 0{,}3\,\mathrm{V}/\mu\mathrm{s}$ ✔. Mit GBW 1 MHz geht eine Verstärkung bis
    etwa 50 bei 20 kHz. Für einfache Anwendungen reicht es, für HiFi gibt es rauschärmere OPVs.
 3. Sehr billig, einfache (unsymmetrische) Versorgung möglich, Eingänge bis 0 V – ideal für Sensorsignale an Mikrocontrollern.
+
+</Loesung>
+
+## Fehlersuche: Das Signal ist oben abgeschnitten
+
+<Stufe wert="standard" />
+
+Ein LM358 an 5 V soll das Signal eines Feuchtesensors (0 … 0,8 V) mit $V = 5$ auf 0 … 4 V verstärken. Ab etwa 70 % Feuchte zeigt der Mikrocontroller immer denselben Wert.
+
+1. Warum bleibt der Ausgang stehen?
+2. Bis zu welcher Eingangsspannung arbeitet die Schaltung richtig?
+3. Nenne zwei Abhilfen.
+
+<Loesung>
+
+1. Der Ausgang des LM358 reicht nur bis etwa 1,5 V **unter** die Versorgung: $5\,\mathrm{V} - 1{,}5\,\mathrm{V} = 3{,}5\,\mathrm{V}$. Mehr kann er nicht liefern – er ist in der Begrenzung.
+2. $3{,}5\,\mathrm{V}/5 = 0{,}7\,\mathrm{V}$
+3. Rail-to-Rail-OPV verwenden – oder die Verstärkung auf 4 senken (dann reichen 3,2 V), oder den LM358 mit einer höheren Spannung versorgen (dann den Mikrocontroller-Eingang schützen).
+
+</Loesung>
+
+## Fehlersuche: Der Ausgang bleibt auf null
+
+<Stufe wert="grundlagen" />
+
+Für einen Lichtsensor wird ein **invertierender** Verstärker mit $V = -10$ aufgebaut. Versorgung 0/5 V, der +-Eingang liegt an Masse, das Signal beträgt 0 … 0,3 V. Am Ausgang misst man immer 0 V. Die
+Schaltung ist richtig gelötet.
+
+1. Wo liegt der Denkfehler?
+2. Wie lässt er sich beheben, ohne eine negative Versorgung zu bauen?
+
+<Loesung>
+
+1. Ein positives Eingangssignal müsste eine **negative** Ausgangsspannung ergeben (bis −3 V). Mit einfacher Versorgung kann der OPV nicht unter 0 V.
+2. Einen **nichtinvertierenden** Verstärker verwenden ($V = 1 + R_2/R_1$, also z. B. 10 kΩ und 91 kΩ für etwa 10) – oder den +-Eingang auf eine Mittenspannung legen und die Verschiebung im Programm
+   abziehen.
+
+</Loesung>
+
+## Fehlersuche: Der Ausgang klingelt
+
+<Stufe wert="standard" />
+
+Ein Spannungsfolger treibt ein 10 m langes geschirmtes Kabel (rund 1 nF) zu einem Messgerät. Am Oszilloskop schwingt jede Flanke mehrmals über, ohne Kabel ist alles in Ordnung.
+
+1. Was passiert hier?
+2. Welches Bauteil hilft, und wohin gehört es?
+
+<Loesung>
+
+1. Das Kabel ist eine **kapazitive Last**. Sie dreht zusammen mit dem Ausgangswiderstand des OPV die Phase in der Gegenkopplung weiter – die Schaltung kommt nahe an die Schwinggrenze. Der Spannungsfolger ist besonders empfindlich,
+   weil hier die gesamte Ausgangsspannung zurückgeführt wird.
+2. Ein Widerstand von 47 … 100 Ω **in Reihe zum Ausgang**, nach dem Abgriff der Gegenkopplung. Er trennt den Kondensator vom OPV.
 
 </Loesung>

@@ -1,0 +1,89 @@
+---
+title: Transformatoren für hohe Frequenzen
+description: "Realer Transformator mit Haupt- und Streuinduktivität, Spannungszeitfläche und Windungszahl, Leerlauf- und Kurzschlussmessung, Auslegung eines HF-Transformators in Schritten."
+sidebar:
+  label: 3 · Transformatoren
+  order: 3
+---
+
+import Kasten from '../../../../components/Kasten.astro';
+import Abbildung from '../../../../components/Abbildung.astro';
+import BTrafoErsatzschaltbild from '../../../../assets/leistungselektronik/trafo-ersatzschaltbild.svg';
+
+Den idealen Transformator ($\ddot{u} = N_1/N_2$) kennst du aus den [Grundlagen](/grundlagen/induktion/). Hier geht es um den realen
+Transformator in einem Schaltnetzteil: klein, schnell und mit Eigenschaften, die man kennen muss.
+
+## Der reale Transformator
+
+Ein realer Transformator besteht nicht nur aus zwei ideal gekoppelten Wicklungen:
+
+| Größe | Bedeutung im Betrieb |
+| --- | --- |
+| Hauptinduktivität $L_\mathrm{M}$ | Magnetisierungsstrom, gespeicherte Energie (beim Sperrwandler gewollt!) |
+| Streuinduktivitäten $L_\mathrm{S1}$, $L_\mathrm{S2}$ | nicht gekoppelter Fluss → Spannungsspitzen beim Schalten |
+| Wicklungswiderstände $R_\mathrm{S1}$, $R_\mathrm{S2}$ | Kupferverluste, Erwärmung (steigen mit der Frequenz) |
+| Kernverlustwiderstand $R_\mathrm{M}$ | Kernverluste (abhängig von Frequenz, Flussdichte, Temperatur) |
+| Wicklungs- und Koppelkapazitäten | kapazitive Kopplung zwischen Primär und Sekundär → Gleichtaktstörungen (EMV) |
+| Übersetzungsverhältnis $\ddot{u} = N_1 / N_2$ | Spannungs- und Stromübersetzung |
+
+:::note[Transformatoren für Netzgeräte sind Expertensache]
+Bei Netzteil-Transformatoren entscheiden Luftspalt, Sättigung, Streuinduktivität, Verluste und vor allem die
+**Isolation** (Kriech- und Luftstrecken, Hochspannungsprüfung) über die Sicherheit. In der Praxis werden sie
+von spezialisierten Herstellern entwickelt, gefertigt und geprüft. Ein rechnerisch passendes Windungsverhältnis
+allein ist kein Sicherheitsnachweis.
+:::
+
+<Abbildung bild={BTrafoErsatzschaltbild} unterschrift="Ersatzschaltbild des realen Transformators (Kernverluste und Kapazitäten nicht gezeichnet)" />
+
+**Streuinduktivität:** Dieser Teil des Flusses durchsetzt nur eine der beiden Wicklungen. Beim Abschalten kann seine Energie nicht zur anderen Seite – sie erzeugt eine Spannungsspitze am Schalter, die ein [Snubber](/leistungselektronik/theorie/sperrwandler/#klemmbeschaltung-snubber) begrenzen muss. Klein wird die Streuung, wenn man die Wicklungen **verschachtelt** (halbe Primärwicklung – Sekundärwicklung – halbe Primärwicklung). Dem steht die Sicherheit entgegen: Eine verstärkte Isolierung braucht Abstand, und Abstand vergrößert die Streuung.
+
+## Die Spannung bestimmt den Fluss
+
+Bei einer Drossel gibt der **Strom** den Fluss vor, bei einem Transformator die **Spannung**. Nach dem [Induktionsgesetz](/grundlagen/induktion/) gehört zu jeder Spannungszeitfläche eine Flussänderung. In jeder Halbperiode muss der Kern die Fläche unter der Spannungskurve „aufnehmen“, ohne in die Sättigung zu geraten:
+
+<Kasten typ="formel" titel="Mindest-Windungszahl der Primärwicklung">
+
+$$
+N_1 \ge \frac{U}{4 \cdot f \cdot \hat{B} \cdot A_\mathrm{e}} \;\;\text{(Rechteck } \pm U\text{)}
+\qquad
+N_1 \ge \frac{U_\mathrm{eff}}{4{,}44 \cdot f \cdot \hat{B} \cdot A_\mathrm{e}} \;\;\text{(Sinus)}
+$$
+
+<span slot="gilt">symmetrische Aussteuerung ohne Gleichanteil; $A_\mathrm{e}$: Kernquerschnitt; immer aufrunden – weniger Windungen bedeuten mehr Flussdichte.</span>
+
+</Kasten>
+
+Daran sieht man, warum Ladegeräte so klein geworden sind: Die Frequenz steht im Nenner. Statt mit 50 Hz arbeiten sie mit rund 100 kHz – der HF-Transformator kommt trotz kleinerer Flussdichte mit einem Bruchteil an Windungen und Eisen aus.
+
+**Einseitige Sättigung (Flux Walking):** Sind die positive und die negative Halbwelle nicht genau gleich, bleibt pro Takt ein kleiner Fluss übrig. Er summiert sich, bis der Kern auf einer Seite sättigt und der Strom hochschießt. Abhilfe: ein Koppelkondensator in Reihe zur Primärwicklung oder eine Stromregelung, die beide Halbwellen angleicht.
+
+## Einen HF-Transformator auslegen
+
+1. **Übersetzung** aus kleinster Eingangsspannung, größtem Tastgrad und Ausgangsspannung.
+2. **Kern und Flussdichte:** bei Ferrit und 100 kHz meist $\hat{B} = 0{,}1 \ldots 0{,}2\,\mathrm{T}$. Die Grenze setzen hier die Kernverluste, nicht die Sättigung.
+3. **Primärwindungen** mit der Formel oben, dann so runden, dass auch $N_2$ eine ganze Zahl wird.
+4. **Draht** nach Effektivstrom und Skintiefe – meist HF-Litze oder mehrere dünne Drähte.
+5. **Wickelraum** und Isolationsabstände prüfen.
+6. **Nachmessen:** Haupt- und Streuinduktivität, Übersetzung, Eigenresonanz.
+
+## Transformatoren vermessen
+
+Gemessen wird mit dem LCR-Meter an der Primärseite – immer am Bauteil **ohne** Netzanschluss:
+
+| Messung | Ergebnis |
+| --- | --- |
+| Sekundärseite **offen** | $L_\mathrm{leer} \approx L_\mathrm{M} + L_\mathrm{S1}$, praktisch die Hauptinduktivität |
+| Sekundärseite **kurzgeschlossen** | $L_\mathrm{kurz} \approx$ gesamte Streuinduktivität, bezogen auf die Primärseite |
+| beide Spannungen im Leerlauf | $\ddot{u} = U_1/U_2$ |
+| Wicklungswiderstände mit Vierleitermessung | Kupferverluste |
+| Impedanz über der Frequenz | Eigenresonanz $f_0$ und Wicklungskapazität $C_\mathrm{W} = 1/\big((2\pi f_0)^2 L\big)$ |
+
+<Kasten typ="formel" titel="Kopplungsfaktor">
+
+$$
+k = \sqrt{1 - \frac{L_\mathrm{kurz}}{L_\mathrm{leer}}}
+$$
+
+</Kasten>
+
+Gute HF-Transformatoren erreichen $k = 0{,}99 \ldots 0{,}999$. Miss die Hauptinduktivität bei höchstens einem Zehntel der Eigenresonanz, sonst erscheint sie zu groß.

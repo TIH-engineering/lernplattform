@@ -52,112 +52,60 @@ fragen:
 
   - typ: zahl
     stufe: standard
-    frage: 'Ein P-Regler mit $K_\mathrm{P} = 4$ regelt eine Strecke mit $K_\mathrm{S} = 1{,}5$. Wie groß ist die bleibende Regelabweichung in % des Sollwertsprungs?'
-    loesung: 14.3
-    einheit: '%'
-    erklaerung: '$K_0 = 6$ → $e_\infty = 1/(1 + 6) \approx 0{,}143 = 14{,}3\,\%$'
+    frage: 'Ein Verstärker mit $G_1 = 100$ ist mit $G_2 = 0{,}09$ gegengekoppelt. Wie groß ist die Verstärkung des Kreises?'
+    loesung: 10
+    einheit: ''
+    toleranz: 1
+    erklaerung: '$\dfrac{100}{1 + 100 \cdot 0{,}09} = 10$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Der Istwert wird von einem Sensor gemessen, der immer 2 K zu viel anzeigt. Was macht ein PI-Regler?'
+    optionen:
+      - text: 'Er hält die Temperatur dauerhaft 2 K zu niedrig.'
+        richtig: true
+      - text: 'Er gleicht den Messfehler mit dem I-Anteil aus.'
+      - text: 'Er schwingt mit 2 K Amplitude.'
+      - text: 'Er hält die Temperatur dauerhaft 2 K zu hoch.'
+    erklaerung: 'Der Regler macht den **angezeigten** Wert gleich dem Sollwert. Fehler des Messglieds kann er nicht erkennen.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Der Betrag einer PT1-Strecke ist bei 2 Hz um 3 dB gefallen. Wie groß ist die Zeitkonstante in Millisekunden?'
+    loesung: 79.6
+    einheit: 'ms'
+    toleranz: 1
+    erklaerung: '$T = \dfrac{1}{2\pi \cdot 2\,\mathrm{Hz}} = 79{,}6\,\mathrm{ms}$'
 
   - typ: mc
     stufe: grundlagen
-    frage: Welcher Regleranteil beseitigt die bleibende Regelabweichung?
+    frage: 'Eine Strecke hat $T_\mathrm{g}/T_\mathrm{u} = 2$. Was bedeutet das?'
     optionen:
-      - text: der I-Anteil
+      - text: 'Sie ist schwer regelbar, weil sie im Verhältnis sehr spät reagiert.'
         richtig: true
-      - text: der P-Anteil
-      - text: der D-Anteil
-      - text: keiner, sie bleibt immer
-    erklaerung: 'Der I-Anteil wächst, solange eine Abweichung besteht, und bleibt erst bei $e = 0$ stehen.'
+      - text: 'Sie ist sehr gut regelbar.'
+      - text: 'Sie hat keine Totzeit.'
+      - text: 'Sie ist instabil.'
+    erklaerung: 'Unter 3 gilt eine Strecke als schwer, über 10 als gut regelbar.'
 
   - typ: mc
     stufe: standard
-    frage: Warum wird der D-Anteil eines Reglers in der Praxis oft weggelassen oder gefiltert?
+    frage: 'Warum misst man die Sprungantwort im späteren Arbeitspunkt?'
     optionen:
-      - text: Er verstärkt Messrauschen stark, weil er auf schnelle Änderungen reagiert.
+      - text: 'Viele Strecken sind nichtlinear, das Modell gilt nur in der Nähe des Messpunkts.'
         richtig: true
-      - text: Er erzeugt eine bleibende Regelabweichung.
-      - text: Er macht den Regler langsamer.
-      - text: Er funktioniert nur mit analogen Reglern.
-    erklaerung: 'Rauschen besteht aus schnellen Änderungen – die Ableitung macht daraus große Stellgrößenspitzen.'
-
-  - typ: mc
-    stufe: standard
-    frage: Woran erkennt man im Bode-Diagramm des offenen Kreises, dass der geschlossene Kreis stabil ist?
-    optionen:
-      - text: Bei der Durchtrittsfrequenz ($\lvert G_0 \rvert = 0\,\mathrm{dB}$) liegt die Phase noch über −180°.
-        richtig: true
-      - text: Der Betrag ist bei allen Frequenzen größer als 0 dB.
-      - text: Die Phase ist bei allen Frequenzen 0°.
-      - text: Die Durchtrittsfrequenz ist größer als 1 kHz.
-    erklaerung: 'Vereinfachtes Nyquist-Kriterium. Der Abstand zu −180° ist die Phasenreserve.'
-
-  - typ: zahl
-    stufe: standard
-    frage: 'Bei der Durchtrittsfrequenz hat der offene Kreis die Phase −125°. Wie groß ist die Phasenreserve in Grad?'
-    loesung: 55
-    einheit: '°'
-    erklaerung: '$\varphi_\mathrm{R} = 180° + (-125°) = 55°$ – ein gut gedämpfter Regelkreis.'
-
-  - typ: zahl
-    stufe: vertiefung
-    frage: 'Eine Strecke hat $K_\mathrm{S} = 4$, $T_1 = 1\,\mathrm{s}$ und $T_\sigma = 50\,\mathrm{ms}$. Wie groß ist $K_\mathrm{P}$ eines PI-Reglers nach dem Betragsoptimum?'
-    loesung: 2.5
-    erklaerung: '$K_\mathrm{P} = T_1/(2 K_\mathrm{S} T_\sigma) = 1/(2 \cdot 4 \cdot 0{,}05) = 2{,}5$, $T_\mathrm{N} = T_1 = 1\,\mathrm{s}$'
-
-  - typ: zahl
-    stufe: standard
-    frage: 'Beim Schwingversuch ergibt sich $K_\mathrm{krit} = 10$. Welches $K_\mathrm{P}$ empfiehlt Ziegler-Nichols für einen PI-Regler?'
-    loesung: 4.5
-    erklaerung: '$K_\mathrm{P} = 0{,}45 \cdot K_\mathrm{krit} = 4{,}5$'
-
-  - typ: mc
-    stufe: standard
-    frage: Was ist „Windup“ bei einem Regler mit I-Anteil?
-    optionen:
-      - text: Der I-Anteil wächst weiter, während die Stellgröße an ihrer Grenze ist – danach schießt die Regelgröße über.
-        richtig: true
-      - text: Der Regler wird beim Einschalten zu langsam.
-      - text: Der P-Anteil wird zu groß.
-      - text: Der Sensor driftet mit der Temperatur.
-    erklaerung: 'Anti-Windup: den I-Anteil anhalten, solange die Stellgröße begrenzt wird.'
+      - text: 'Weil die Strecke sonst instabil wird.'
+      - text: 'Weil der Regler dabei eingeschaltet sein muss.'
+      - text: 'Weil die Totzeit sonst null ist.'
+    erklaerung: 'Ein Heizblock kühlt mit Lüfter anders ab als ohne, ein Ventil reagiert fast geschlossen anders als halb offen.'
 
   - typ: mc
     stufe: vertiefung
-    frage: Warum verschlechtert eine zu große Abtastzeit die Stabilität eines digitalen Regelkreises?
+    frage: 'Ein PT1-Glied mit $K = 9$ und $T = 1\,\mathrm{s}$ bekommt eine Gegenkopplung mit dem Faktor 1. Wie ändert sich die Zeitkonstante?'
     optionen:
-      - text: Das Halten der Stellgröße wirkt wie eine Totzeit von etwa $T_\mathrm{s}/2$ und kostet Phasenreserve.
+      - text: 'Sie sinkt auf 0,1 s.'
         richtig: true
-      - text: Weil der A/D-Umsetzer dann weniger Bits hat.
-      - text: Weil der I-Anteil dann null wird.
-      - text: Die Abtastzeit hat keinen Einfluss auf die Stabilität.
-    erklaerung: 'Faustregel: $\omega_\mathrm{D} T_\mathrm{s} \leq 0{,}1 \dots 0{,}2$, damit der Phasenverlust klein bleibt.'
-
-  # ---------- Praxis: Laborregelkreis und Ball-on-Beam ----------
-  - typ: mc
-    stufe: standard
-    frage: Eine Helligkeitsregelung mit reinem P-Regler wird mit einer Taschenlampe gestört. Was passiert?
-    optionen:
-      - text: Die LED wird gedimmt, aber der Istwert bleibt etwas über dem Sollwert – eine bleibende Regelabweichung.
-        richtig: true
-      - text: Der Istwert erreicht exakt den Sollwert.
-      - text: Die LED wird heller.
-      - text: Der Regler schaltet sich ab.
-    erklaerung: Ein P-Regler ändert die Stellgröße nur, solange eine Abweichung besteht. Erst ein I-Anteil bringt die Abweichung auf null – solange die Stellgröße nicht an ihre Grenze (0 %) stößt.
-
-  - typ: mc
-    stufe: vertiefung
-    frage: Warum lässt sich die Kugel auf einem Ball-on-Beam mit einem reinen P-Regler nicht ruhig halten?
-    optionen:
-      - text: Die Strecke ist doppelt integrierend (Winkel → Beschleunigung → Position) und hat schon −180° Phase – der Kreis pendelt; erst ein D-Anteil dämpft.
-        richtig: true
-      - text: Weil der P-Regler zu langsam ist und die Kugel davonrollt, ohne dass er reagiert.
-      - text: Weil ein P-Regler immer eine bleibende Regelabweichung hat.
-      - text: Weil der Sensor die Kugel nicht erkennt.
-    erklaerung: Mit P-Regler entsteht ein ungedämpftes Feder-Masse-System. Der D-Anteil kippt den Balken schon gegen die Bewegung und wirkt wie eine Dämpfung.
-
-  - typ: zahl
-    stufe: vertiefung
-    frage: 'Ball-on-Beam mit $\ddot{x} = 7{,}0\,\mathrm{m/s^2} \cdot \alpha$ und PD-Regler $K_\mathrm{P} = 2\,\mathrm{rad/m}$. Wie groß ist die Kennkreisfrequenz $\omega_0 = \sqrt{7{,}0 \cdot K_\mathrm{P}}$ des geschlossenen Kreises (in 1/s)?'
-    loesung: 3.742
-    einheit: 1/s
-    toleranz: 2
-    erklaerung: '$\omega_0 = \sqrt{7{,}0 \cdot 2}\,\mathrm{s^{-1}} \approx 3{,}74\,\mathrm{s^{-1}}$. Vierfaches $K_\mathrm{P}$ verdoppelt $\omega_0$ – der Kreis wird schneller, braucht für dieselbe Dämpfung aber auch ein größeres $K_\mathrm{D}$.'
+      - text: 'Sie bleibt 1 s.'
+      - text: 'Sie steigt auf 10 s.'
+      - text: 'Sie sinkt auf 0,5 s.'
+    erklaerung: 'Gegenkopplung macht ein PT1-Glied um den Faktor $1 + K_0 = 10$ schneller.'

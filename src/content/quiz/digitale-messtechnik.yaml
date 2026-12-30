@@ -36,17 +36,6 @@ fragen:
 
   - typ: mc
     stufe: standard
-    frage: Wie arbeitet ein A/D-Umsetzer mit sukzessiver Approximation?
-    optionen:
-      - text: Er bestimmt die Bits nacheinander vom höchsten zum niedrigsten durch Vergleich mit einem D/A-Umsetzer.
-        richtig: true
-      - text: Er vergleicht gleichzeitig mit allen Stufen.
-      - text: Er zählt, wie lange ein Kondensator zum Entladen braucht.
-      - text: Er tastet mit einem Bit sehr schnell ab und filtert digital.
-    erklaerung: Nach n Schritten ist die Wandlung fertig. Gleichzeitig mit allen Stufen = Flash, Zeitmessung = Dual-Slope, 1-Bit + Filter = Sigma-Delta.
-
-  - typ: mc
-    stufe: standard
     frage: Was besagt das Abtasttheorem?
     optionen:
       - text: Die Abtastfrequenz muss größer als das Doppelte der höchsten Signalfrequenz sein.

@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Sensoren
-description: Sensor für Kühlschrank, Pizzaofen und Heizungsrohr auswählen, NTC als Einschaltstrombegrenzer, Varistor im Netzfilter, Küchenwaage mit DMS, Fahrradtacho mit Hall-Sensor, Pt100 in Zweileiterschaltung, Smartphone-Sensoren, NTC-Messkette mit ADC und Umrechnung.
+description: "Praxisbeispiele: Den passenden Temperatursensor wählen · Warum knallt es beim Einschalten nicht? · Varistor im Netzfilter · Messkette einer Küchenwaage · Fahrradtacho mit Hall-Sensor · Pt100 mit langen Zuleitungen · Vom NTC zum Messwert im Mikrocontroller · Vier Aufgaben, vier Sensormodule · Fehlersuche: 85 °C im Kühlraum · Fehlersuche: Der Abstandssensor sieht Gespenster."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -162,5 +162,69 @@ Umrechnung im Programm.
 
 **Überblick über die Messkette:** Sensor (Temperatur → Widerstand) → Signalaufbereitung (Spannungsteiler, Filter) → Digitalisierung (ADC) →
 Verarbeitung (Mitteln, Linearisieren mit der B-Formel) → Anzeige. Jeder Block trägt einen eigenen Fehler bei.
+
+</Loesung>
+
+## Vier Aufgaben, vier Sensormodule
+
+<Stufe wert="standard" />
+
+Du sollst für vier Projekte ein Sensormodul auswählen. Begründe jeweils mit Kennwerten.
+
+1. Wasserstand in einer 1,2 m hohen Regentonne
+2. Temperatur an fünf Stellen eines Komposthaufens (bis 75 °C)
+3. Stromaufnahme eines kleinen 12-V-Lüfters (0,2 A)
+4. Gewicht eines Bienenstocks (bis 80 kg) über ein ganzes Jahr
+
+<Loesung>
+
+1. **Ultraschallmodul** von oben: Messbereich 2 cm … 4 m, Auflösung einige mm. Der Sensor muss mindestens 2 cm über dem höchsten Wasserstand sitzen und
+   vor Kondenswasser geschützt sein.
+2. **DS18B20** (wasserdicht in Edelstahlhülse): fünf Sensoren an **einer** Datenleitung, ±0,5 °C reichen, der Messbereich passt.
+3. **Shunt mit Verstärker** (z. B. INA219): Ein Hall-Sensor mit ±75 mA Fehler wäre hier völlig ungenau.
+4. **Vier Wägezellen oder eine 100-kg-Plattformzelle mit HX711**. Achtung auf Temperaturdrift und Kriechen im Dauerbetrieb: regelmäßig mit einem
+   bekannten Gewicht kontrollieren und die Temperatur mit aufzeichnen.
+
+</Loesung>
+
+## Fehlersuche: 85 °C im Kühlraum
+
+<Stufe wert="grundlagen" />
+
+Ein Kühlraum wird mit drei DS18B20 überwacht. Direkt nach dem Einschalten meldet die Anlage Alarm: Alle drei Sensoren zeigen 85,0 °C. Nach einer Sekunde ist
+alles normal. Eine Woche später zeigt Sensor 2 dauernd −127 °C.
+
+1. Woher kommen die 85 °C?
+2. Was ist mit Sensor 2 los?
+3. Was sollte das Programm in beiden Fällen tun?
+
+<Loesung>
+
+1. 85 °C ist der **Startwert** im Speicher des Sensors. Das Programm hat ausgelesen, bevor die erste Wandlung (750 ms bei 12 Bit) fertig war.
+2. −127 °C ist kein Messwert, sondern der **Fehlercode** der Bibliothek: Leitung zu Sensor 2 unterbrochen oder Stecker korrodiert. (Fehlte der gemeinsame
+   Pull-up, wären alle drei Sensoren betroffen.)
+3. Den ersten Wert verwerfen bzw. die Wandlungszeit abwarten, die **Prüfsumme** (CRC) kontrollieren, und bei einem Fehlercode nicht weiterrechnen, sondern
+   einen Sensorfehler melden. Ein Kühlraum ohne gültigen Messwert ist ein eigener Alarm – nicht „−127 °C, also kalt genug“.
+
+</Loesung>
+
+## Fehlersuche: Der Abstandssensor sieht Gespenster
+
+<Stufe wert="standard" />
+
+Ein Roboter weicht Hindernissen mit einem HC-SR04 aus. Beim Testen treten drei Fehler auf:
+
+1. Alle paar Sekunden meldet er kurz „8 cm“, obwohl nichts da ist. Das Programm misst alle 15 ms.
+2. Einen Vorhang erkennt er nicht.
+3. Der 3,3-V-Mikrocontroller ist nach einer Woche am Echo-Eingang defekt.
+
+Finde jeweils die Ursache und eine Abhilfe.
+
+<Loesung>
+
+1. 15 ms Abstand sind zu kurz: Ein Echo aus 4 m Entfernung braucht 23 ms. Das **Echo der vorigen Messung** wird der nächsten zugeordnet. Abhilfe: mindestens
+   60 ms warten und den Median aus fünf Messungen verwenden.
+2. Weiche Stoffe **verschlucken** den Schall. Abhilfe: zusätzlich ein optischer Sensor oder ein Tastschalter an der Stoßstange.
+3. Das Echo-Signal hat **5 V**. Der Eingang verträgt nur 3,3 V. Abhilfe: Spannungsteiler (2,2 kΩ/3,3 kΩ → 3,0 V) oder Pegelwandler.
 
 </Loesung>

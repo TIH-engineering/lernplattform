@@ -1,0 +1,46 @@
+---
+title: "Umrichter und Energiefluss"
+description: "Halbbrücke, H-Brücke und Drehstrombrücke, Sinus-PWM und Raumzeiger, Frequenzumrichter mit Zwischenkreis und Bremschopper, Laden und Entladen von Akkus, Photovoltaik."
+sidebar:
+  label: Übersicht
+---
+
+import Kasten from '../../../components/Kasten.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Aus einer Steckdose kommen 50 Hz, aus einem Solarmodul Gleichspannung – ein Motor braucht aber Drehstrom mit genau der richtigen Frequenz. **Umrichter** übersetzen dazwischen. Ihr Grundbaustein ist immer derselbe: die **Halbbrücke**. Mit einer stellt man eine Gleichspannung, mit zweien die Polarität, mit dreien macht man Drehstrom. Und Energie kann auch rückwärts fließen: vom bremsenden Motor in den Akku.
+
+## Lernziele
+
+<Kasten typ="lernziele" titel="Nach diesem Thema kannst du …">
+
+- Schaltzustände von **Halbbrücke, H-Brücke und B6-Brücke** angeben und verbotene Zustände erkennen,
+- erklären, wie **Sinus-PWM** und **Raumzeigermodulation** aus Pulsen Drehstrom machen, und die erreichbare Spannung berechnen,
+- den Aufbau eines **Frequenzumrichters** beschreiben,
+- berechnen, wohin die **Bremsenergie** geht, und einen Bremschopper bemessen,
+- das Ladeverfahren **CC/CV** und die Aufgaben eines **Batteriemanagements** erklären,
+- den **Arbeitspunkt eines Solarmoduls** bestimmen und einen String auslegen.
+
+</Kasten>
+
+## Theorie
+
+<CardGrid>
+	<LinkCard title="1 · Halb- und H-Brücke" description="Schaltzustände, Totzeit, Antreiben, Bremsen, vier Quadranten" href="/umrichter/theorie/bruecken/" />
+	<LinkCard title="2 · Drehstrom aus Pulsen" description="B6-Brücke, Sinus-PWM, Raumzeigermodulation, erreichbare Spannung" href="/umrichter/theorie/modulation/" />
+	<LinkCard title="3 · Frequenzumrichter und Zwischenkreis" description="Aufbau, Bremschopper, Netzrückwirkungen, Fehlerströme, Restladung" href="/umrichter/theorie/zwischenkreis/" />
+	<LinkCard title="4 · Akkus laden und entladen" description="Energiefluss in zwei Richtungen, CC/CV, BMS, Akkupakete" href="/umrichter/theorie/akku-laden/" />
+	<LinkCard title="5 · Photovoltaik" description="Kennlinie, MPP-Tracking, String auslegen, Netzeinspeisung" href="/umrichter/theorie/photovoltaik/" />
+</CardGrid>
+
+## Üben
+
+<CardGrid>
+	<LinkCard title="Rechenbeispiele" description="H-Brücke, Drehstrombrücke, Bremschopper, Akkupaket, Solarstring" href="/umrichter/rechenbeispiele/" />
+	<LinkCard title="Praxisbeispiele" description="Motortreiber, E-Scooter, Balkonkraftwerk, Fehlersuche an Akku und Umrichter" href="/umrichter/praxisbeispiele/" />
+	<LinkCard title="Quiz" description="Teste dein Wissen" href="/umrichter/quiz/" />
+</CardGrid>
+
+:::tip[Voraussetzungen]
+[Leistungselektronik](/leistungselektronik/) (MOSFET als Schalter, Tiefsetzsteller), [Drehstrom](/drehstrom/) und [Aktuatoren](/aktuatoren/) (Motoren).
+:::

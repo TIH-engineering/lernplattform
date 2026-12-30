@@ -1,5 +1,5 @@
 ---
-title: Interaktiv – Regelungstechnik
+title: Interaktiv – Reglerentwurf
 description: "Regler-Labor: Sprungantwort mit P-, PI-, PD- und PID-Regler."
 ---
 
@@ -7,7 +7,7 @@ import Loesung from '../../../components/Loesung.astro';
 import ReglerLabor from '../../../components/ReglerLabor.astro';
 
 Verändere die Werte und beobachte, was passiert. Alles wird direkt im Browser gerechnet, es wird nichts gespeichert.
-Theorie dazu: [Reglertypen](/regelungstechnik/theorie/regler/) · [Stabilität und Entwurf](/regelungstechnik/theorie/stabilitaet-entwurf/)
+Theorie dazu: [Reglertypen](/reglerentwurf/theorie/regler/) · [Stabilität und Entwurf](/reglerentwurf/theorie/stabilitaet/)
 
 ## Regler-Labor
 
@@ -23,7 +23,7 @@ Der Sollwert springt bei $t = 0$ von 0 auf 1. Stelle Regler und Strecke ein und 
 
 Begrenzt wird die Stellgröße auf 0 … 1 (wie ein PWM-Tastgrad), bei der Strecke ohne Ausgleich auf −1 … +1. Der D-Anteil ist mit
 $T_\mathrm{V}/10$ geglättet und wirkt nur auf den Istwert. Die Störung greift am Eingang der Strecke an ($z = -0{,}25$). Was die
-**Phasenreserve** bedeutet, steht im Kapitel [Stabilität und Entwurf](/regelungstechnik/theorie/stabilitaet-entwurf/).
+**Phasenreserve** bedeutet, steht im Kapitel [Stabilität und Entwurf](/reglerentwurf/theorie/stabilitaet/).
 
 **Aufträge**
 

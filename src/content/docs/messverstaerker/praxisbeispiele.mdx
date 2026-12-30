@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Messverstärker und Schnittstellen
-description: Küchenwaage mit Wägezelle und 24-Bit-A/D-Umsetzer, Lade- und Entladestrom eines Akkus bidirektional messen, Low-Side-Messung mit Masseproblem, Strommessung im Wechselrichter mit Trennverstärker, Drucksensor mit 4–20 mA in der Anlage, Brummen durch Masseschleife.
+description: "Praxisbeispiele: Küchenwaage mit Mikrocontroller · Akkustrom in beide Richtungen · Low-Side-Messung mit Überraschung · Phasenstrom im Wechselrichter · Drucksensor in der Anlage · Brummen durch Masseschleife · Fehlersuche: Der Strom scheint nie über 12 A zu steigen."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -121,5 +121,24 @@ Es gibt zwei Verbindungen zur Erde → eine **Masseschleife**. Magnetische Wechs
 Spannung, und Ausgleichsströme über die Signalmasse erzeugen 50-Hz-Störspannungen. Abhilfe: Schleife auftrennen –
 Laptop im Akkubetrieb, USB-Isolator oder ein **Trennverstärker**; außerdem differentielle Messung und verdrillte
 Sensorleitungen.
+
+</Loesung>
+
+## Fehlersuche: Der Strom scheint nie über 12 A zu steigen
+
+<Stufe wert="standard" />
+
+Ein E-Scooter-Regler misst den Motorstrom mit 5 mΩ und einem Verstärker mit $V = 50$ an 3,3 V. Beim Anfahren zeigt das Programm höchstens 12,4 A an, obwohl der Motor beim Blockieren rund 25 A zieht. Der
+A/D-Umsetzer ist mit 3,3 V Referenz noch nicht am Anschlag.
+
+1. Warum bleibt die Anzeige bei 12,4 A stehen? (Der Verstärkerausgang reicht bis 0,2 V unter die Versorgung.)
+2. Warum ist das gefährlicher als ein offensichtlich falscher Wert?
+3. Wie änderst du die Schaltung und das Programm?
+
+<Loesung>
+
+1. Der **Verstärker** ist am Anschlag: $3{,}1\,\mathrm{V}/(50 \cdot 5\,\mathrm{m\Omega}) = 12{,}4\,\mathrm{A}$. Der Umsetzer sieht 3,1 V – einen scheinbar gültigen Wert.
+2. Der Wert **sieht plausibel aus**. Das Programm merkt nicht, dass der Strom doppelt so hoch ist, und schaltet nicht ab.
+3. Kleinerer Shunt (2 mΩ → 31 A) oder kleinere Verstärkung; im Programm ab etwa 3,0 V „Messbereich überschritten“ melden; die Abschaltung einem eigenen Komparator überlassen.
 
 </Loesung>

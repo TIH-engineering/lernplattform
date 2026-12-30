@@ -1,0 +1,175 @@
+---
+title: Rechenbeispiele – Reglerentwurf
+description: "Rechenbeispiele: Bleibende Regelabweichung beim P-Regler · PI-Regler nach dem Betragsoptimum · Einstellung nach der Wendetangente · Schwingversuch · Totzeit kostet Phasenreserve · Stabilitätsgrenze und Amplitudenreserve · PI-Regler mit OPV bemessen · PID-Regler für eine Strecke mit drei Verzögerungen · Zweipunktregler: Wie weit schwankt es?."
+---
+
+import Stufe from '../../../components/Stufe.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+## Bleibende Regelabweichung beim P-Regler
+
+<Stufe wert="grundlagen" />
+
+Eine Strecke mit Ausgleich hat $K_\mathrm{S} = 2$. Sie wird mit einem P-Regler $K_\mathrm{P} = 2$ geregelt, der Sollwert springt
+von 0 auf 1.
+
+1. Welcher Endwert stellt sich ein, wie groß ist die bleibende Regelabweichung?
+2. Wie groß muss $K_\mathrm{P}$ mindestens sein, damit die Abweichung höchstens 5 % beträgt?
+
+<Loesung>
+
+1. $K_0 = K_\mathrm{P} K_\mathrm{S} = 4$ → $y_\infty = \dfrac{4}{5} = 0{,}8$ · $e_\infty = \dfrac{1}{1 + 4} = 0{,}2$ (20 %)
+2. $\dfrac{1}{1 + K_0} \leq 0{,}05$ → $K_0 \geq 19$ → $K_\mathrm{P} \geq 9{,}5$. Ob der Kreis damit noch stabil und gut gedämpft
+   ist, hängt von den Zeitkonstanten ab – oft nicht. Besser: PI-Regler.
+
+</Loesung>
+
+## PI-Regler nach dem Betragsoptimum
+
+<Stufe wert="vertiefung" />
+
+Eine Strecke besteht aus zwei PT1-Gliedern: $K_\mathrm{S} = 2$, $T_1 = 2\,\mathrm{s}$, $T_2 = 0{,}5\,\mathrm{s}$.
+
+1. Bemesse einen PI-Regler nach dem Betragsoptimum.
+2. Berechne Durchtrittsfrequenz und Phasenreserve des offenen Kreises.
+
+<Loesung>
+
+1. $T_\mathrm{N} = T_1 = 2\,\mathrm{s}$ · $K_\mathrm{P} = \dfrac{T_1}{2 K_\mathrm{S} T_2} = \dfrac{2\,\mathrm{s}}{2 \cdot 2 \cdot 0{,}5\,\mathrm{s}} = 1$
+2. Offener Kreis nach der Kompensation:
+   $G_0 = \dfrac{K_\mathrm{P} K_\mathrm{S}}{T_\mathrm{N} s (1 + T_2 s)} = \dfrac{1}{s\,(1 + 0{,}5\,\mathrm{s} \cdot s)}$ (mit $s$ in 1/s)
+   Betrag 1: $\omega \sqrt{1 + (0{,}5\,\omega)^2} = 1$ → $0{,}25\,\omega^4 + \omega^2 - 1 = 0$ → $\omega^2 = 0{,}828$ →
+   $\omega_\mathrm{D} \approx 0{,}91\,\mathrm{s^{-1}}$
+   Phase: $-90° - \arctan(0{,}5 \cdot 0{,}91) \approx -114{,}5°$ → $\varphi_\mathrm{R} \approx 65{,}5°$
+
+Eine Simulation des geschlossenen Kreises zeigt 4,3 % Überschwingen und eine Ausregelzeit (±2 %) von etwa 4,2 s.
+
+</Loesung>
+
+## Einstellung nach der Wendetangente
+
+<Stufe wert="standard" />
+
+Am Heizkreis eines Trockenofens wird die Stellgröße von 40 % auf 60 % erhöht. Die Temperatur steigt von 80 °C auf 140 °C. Aus
+der Wendetangente liest man $T_\mathrm{u} = 12\,\mathrm{s}$ und $T_\mathrm{g} = 90\,\mathrm{s}$ ab.
+
+1. Wie gut ist die Strecke regelbar?
+2. Berechne einen PI-Regler nach Ziegler und Nichols.
+
+<Loesung>
+
+1. $T_\mathrm{g}/T_\mathrm{u} = 7{,}5$ → noch gut regelbar.
+2. $K_\mathrm{S} = \dfrac{60\,\mathrm{K}}{20\,\%} = 3\,\mathrm{K}/\%$ ·
+   $K_\mathrm{P} = 0{,}9 \cdot \dfrac{T_\mathrm{g}}{K_\mathrm{S} T_\mathrm{u}} = 0{,}9 \cdot \dfrac{90}{3 \cdot 12}\,\%/\mathrm{K} = 2{,}25\,\%/\mathrm{K}$ ·
+   $T_\mathrm{N} = 3{,}33 \cdot 12\,\mathrm{s} = 40\,\mathrm{s}$
+
+Bei 1 K Abweichung erhöht der P-Anteil die Heizleistung also um 2,25 Prozentpunkte. Die Einheit von $K_\mathrm{P}$ ergibt sich
+aus Stellgröße durch Regelgröße.
+
+</Loesung>
+
+## Schwingversuch
+
+<Stufe wert="standard" />
+
+Eine Drehzahlregelung schwingt mit einem reinen P-Regler bei $K_\mathrm{P} = 8$ dauerhaft mit einer Periodendauer von 0,4 s.
+Berechne die Parameter eines PID-Reglers nach Ziegler und Nichols.
+
+<Loesung>
+
+$K_\mathrm{P} = 0{,}6 \cdot 8 = 4{,}8$ · $T_\mathrm{N} = 0{,}5 \cdot 0{,}4\,\mathrm{s} = 0{,}2\,\mathrm{s}$ · $T_\mathrm{V} = 0{,}12 \cdot 0{,}4\,\mathrm{s} = 48\,\mathrm{ms}$
+
+</Loesung>
+
+## Totzeit kostet Phasenreserve
+
+<Stufe wert="vertiefung" />
+
+Im Regelkreis aus dem Beispiel zum Betragsoptimum ($\omega_\mathrm{D} = 0{,}91\,\mathrm{s^{-1}}$, $\varphi_\mathrm{R} = 65{,}5°$) kommt eine
+Totzeit von 0,5 s hinzu (z. B. eine Transportstrecke). Wie groß ist die Phasenreserve jetzt?
+
+<Loesung>
+
+Die Totzeit ändert den Betrag nicht, $\omega_\mathrm{D}$ bleibt. Zusätzliche Phase:
+$\omega_\mathrm{D} T_\mathrm{t} = 0{,}91 \cdot 0{,}5 = 0{,}455\,\mathrm{rad} \approx 26°$ → $\varphi_\mathrm{R} \approx 65{,}5° - 26° \approx 39{,}5°$
+
+Der Kreis ist noch stabil, schwingt aber deutlich über – eine Simulation ergibt rund 33 % statt 4 %. Um wieder 60° zu erreichen, muss $K_\mathrm{P}$
+verkleinert werden – der Kreis wird langsamer.
+
+</Loesung>
+
+## Stabilitätsgrenze und Amplitudenreserve
+
+<Stufe wert="standard" />
+
+Ein offener Kreis hat $G_0(s) = \dfrac{K}{s\,(1 + 0{,}25\,s)(1 + 0{,}05\,s)}$.
+
+1. Bei welcher Kreisfrequenz ist die Phase −180°?
+2. Wie groß ist die kritische Verstärkung?
+3. Mit welcher Periodendauer schwingt der Kreis dann?
+4. Welche Verstärkung ergibt 10 dB Amplitudenreserve?
+
+<Loesung>
+
+1. Die beiden Arcustangens müssen zusammen 90° ergeben → $0{,}25\,\omega \cdot 0{,}05\,\omega = 1$ → $\omega_{180} = 8{,}94\,\mathrm{s^{-1}}$
+2. $K_\mathrm{krit} = \omega_{180} \sqrt{1 + (0{,}25\,\omega_{180})^2} \cdot \sqrt{1 + (0{,}05\,\omega_{180})^2} = 24$. Kürzer: $K_\mathrm{krit} = \dfrac{T_1 + T_2}{T_1 T_2} = \dfrac{0{,}3}{0{,}0125} = 24$
+3. $T_\mathrm{krit} = 2\pi/8{,}94\,\mathrm{s^{-1}} = 0{,}70\,\mathrm{s}$
+4. 10 dB sind der Faktor 3,16 → $K = 24/3{,}16 = 7{,}6$
+
+</Loesung>
+
+## PI-Regler mit OPV bemessen
+
+<Stufe wert="standard" />
+
+Ein analoger PI-Regler soll $K_\mathrm{P} = 2{,}2$ und $T_\mathrm{N} = 0{,}7\,\mathrm{s}$ haben. Gewählt wird $R_1 = 150\,\mathrm{k\Omega}$.
+
+1. Berechne $R_2$ und $C$ und wähle Normwerte.
+2. Am Eingang liegt ein Sprung von 0,5 V. Beschreibe den Ausgang.
+3. Statt des Folienkondensators wird ein Elko mit 2 µA Leckstrom bei 10 V eingebaut, $R_1$ ist jetzt 100 kΩ. Wie groß wird die bleibende Regelabweichung an einer Strecke mit $K_\mathrm{S} = 1{,}5$?
+
+<Loesung>
+
+1. $R_2 = 2{,}2 \cdot 150\,\mathrm{k\Omega} = 330\,\mathrm{k\Omega}$ · $C = 0{,}7\,\mathrm{s}/330\,\mathrm{k\Omega} = 2{,}12\,\mathrm{\mu F}$ → 2,2 µF Folie, damit $T_\mathrm{N} = 0{,}73\,\mathrm{s}$
+2. Er springt auf −1,1 V und läuft dann mit −1,1 V je 0,73 s weiter, also −1,5 V/s, bis zur Begrenzung.
+3. Der Leckstrom wirkt wie ein Widerstand $10\,\mathrm{V}/2\,\mathrm{\mu A} = 5\,\mathrm{M\Omega}$ parallel zu $C$. Die Gleichverstärkung ist nur noch $5\,\mathrm{M\Omega}/100\,\mathrm{k\Omega} = 50$ statt unendlich → $e_\infty = \dfrac{1}{1 + 50 \cdot 1{,}5} = 1{,}3\,\%$
+
+</Loesung>
+
+## PID-Regler für eine Strecke mit drei Verzögerungen
+
+<Stufe wert="vertiefung" />
+
+Eine Strecke hat $K_\mathrm{S} = 0{,}8$ und die Zeitkonstanten 6 s, 1,5 s und 0,3 s.
+
+1. Bemesse einen PID-Regler durch Kompensation und Betragsoptimum.
+2. Zum Vergleich ein PI-Regler. Wie groß ist jeweils $K_\mathrm{P}$?
+3. Der D-Anteil wird mit $T_\mathrm{f} = T_\mathrm{V}/10$ gefiltert. Wie groß ist die Stellgröße im ersten Moment nach einem Sollwertsprung von 1?
+4. Was folgt daraus?
+
+<Loesung>
+
+1. $T_\mathrm{N} = 6 + 1{,}5 = 7{,}5\,\mathrm{s}$ · $T_\mathrm{V} = \dfrac{6 \cdot 1{,}5}{7{,}5} = 1{,}2\,\mathrm{s}$ · $K_\mathrm{P} = \dfrac{7{,}5}{2 \cdot 0{,}8 \cdot 0{,}3} = 15{,}6$
+2. PI: $T_\mathrm{N} = 6\,\mathrm{s}$, $T_\sigma = 1{,}8\,\mathrm{s}$ → $K_\mathrm{P} = \dfrac{6}{2 \cdot 0{,}8 \cdot 1{,}8} = 2{,}1$
+3. P-Anteil 15,6 + D-Anteil $15{,}6 \cdot 10 = 156$ → rund 172
+4. Für den Endwert 1 braucht die Strecke nur $1/0{,}8 = 1{,}25$. Kein Stellglied liefert kurz das 140-Fache. Der Regler ist bei Sollwertsprüngen lange begrenzt. Abhilfe: Sollwertrampe, D-Anteil nur auf den Istwert, kleineres $K_\mathrm{P}$.
+
+</Loesung>
+
+## Zweipunktregler: Wie weit schwankt es?
+
+<Stufe wert="grundlagen" />
+
+Ein Wärmeschrank ($T = 15\,\mathrm{min}$, Endtemperatur bei Dauerheizen 110 °C, Umgebung 20 °C) wird mit einem Zweipunktregler auf 60 °C ± 0,5 K gehalten. Die Totzeit beträgt 20 s.
+
+1. Wie schnell steigt und fällt die Temperatur in der Nähe von 60 °C?
+2. Zwischen welchen Werten schwankt sie?
+3. Bringt eine kleinere Hysterese viel?
+
+<Loesung>
+
+1. Heizen: $\dfrac{110 - 60}{15} = 3{,}3\,\mathrm{K/min}$ · Abkühlen: $\dfrac{60 - 20}{15} = 2{,}7\,\mathrm{K/min}$
+2. In 20 s: +1,1 K und −0,9 K → rund 58,6 °C bis 61,6 °C
+3. Kaum. Von den 3 K Schwankung kommen 2 K aus der Totzeit. Es würde nur öfter geschaltet.
+
+</Loesung>

@@ -110,3 +110,14 @@ fragen:
       - text: Weil das Messgerät sonst überlastet wird.
       - text: Um die Phase messen zu können.
     erklaerung: 'Zwei Leitungen führen den Strom, zwei andere greifen die Spannung direkt am Prüfling ab. Durch die Spannungsleitungen fließt praktisch kein Strom – also fällt dort keine Spannung ab.'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Bei welcher Last wirkt sich ein Zeitversatz zwischen Strom- und Spannungskanal am stärksten aus?'
+    optionen:
+      - text: 'Drossel mit φ ≈ 88°'
+        richtig: true
+      - text: 'Heizwiderstand'
+      - text: 'Glühlampe'
+      - text: 'Motor mit cos φ = 0,95'
+    erklaerung: 'Der Fehler wächst mit $\tan\varphi$ – nahe 90° wird er riesig.'

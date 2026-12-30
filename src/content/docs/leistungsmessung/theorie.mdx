@@ -6,6 +6,7 @@ description: Augenblicksleistung und Wirkleistung als Mittelwert, Leistungen bei
 import Abbildung from '../../../components/Abbildung.astro';
 import Zeitverlauf from '../../../assets/mtrs/leistung-zeitverlauf.svg';
 import Kondensator from '../../../assets/mtrs/kondensator-impedanz.svg';
+import Kasten from '../../../components/Kasten.astro';
 
 ## 1 · Augenblicksleistung und Wirkleistung
 
@@ -113,6 +114,39 @@ mit zugelassenem Differenztastkopf – nur unter Aufsicht. Nie die Masseklemme e
 netzführenden Punkt (siehe [Digitale Messtechnik – Praxis](/digitale-messtechnik/praxisbeispiele/)).
 :::
 
+### Zeitversatz: wenige Nanosekunden, viel Fehler
+
+Tastkopf und Stromzange brauchen unterschiedlich lange, bis das Signal am Oszilloskop ankommt. Das wirkt wie ein falscher Phasenwinkel:
+
+<Kasten typ="formel" titel="Fehler durch Zeitversatz">
+
+$$
+\Delta\varphi = 360° \cdot f \cdot \Delta t \qquad
+\frac{\Delta P}{P} \approx \mp \tan\varphi \cdot \Delta\varphi_\mathrm{rad}
+$$
+
+<span slot="gilt">Für kleine $\Delta\varphi$. Minus: Der Strom kommt bei induktiver Last verspätet an. Umrechnung: 1° = 0,0175 rad.</span>
+
+</Kasten>
+
+Bei einer fast ohmschen Last stört der Versatz kaum. Bei einer Drossel ($\varphi$ nahe 90°) kann schon ein Unterschied von 10 ns das Ergebnis unbrauchbar machen. Abhilfe ist der **Deskew**-Abgleich: beide Tastköpfe an dasselbe Signal legen und
+den Versatz am Oszilloskop einstellen. Zeigt die Messung einer Drossel eine **negative** Wirkleistung, ist nicht die Physik falsch, sondern der Zeitversatz oder die Polung der Stromzange.
+
+### Wie genau ist ein Wirkungsgrad?
+
+Bei Produkten und Quotienten addieren sich im ungünstigsten Fall die **relativen** Fehler, bei Differenzen die **absoluten**. Der Wirkungsgrad selbst ist deshalb noch recht genau, die Verluste $P_\mathrm{V} = P_\mathrm{ein} - P_\mathrm{aus}$ sind es
+nicht: Sie sind die kleine Differenz zweier großer Zahlen. Bei sehr guten Geräten misst man besser die Verluste direkt, zum Beispiel über die Erwärmung.
+
+### Bandbreite, Abtastrate, Speichertiefe
+
+| Angabe | begrenzt | Faustregel |
+| --- | --- | --- |
+| **Analogbandbreite** | wie schnelle Flanken durchkommen: $t_\mathrm{r} \approx 0{,}35/B$ | eigene Anstiegszeit höchstens ein Drittel der gemessenen |
+| **Abtastrate** | den Abstand der Messpunkte | mindestens das Fünffache der Bandbreite |
+| **Speichertiefe** | wie lange man aufzeichnen kann: $T = N/f_\mathrm{A}$ | mehrere ganze Perioden |
+
+Die langsamste Stufe bestimmt das Ergebnis: Ein 500-MHz-Oszilloskop nützt nichts, wenn die Stromzange bei 50 MHz endet.
+
 ## 4 · Impedanzmessung
 
 Die Impedanz $\underline{Z} = \underline{U}/\underline{I}$ hat einen **Betrag** $Z = U/I$ und einen **Phasenwinkel**
@@ -165,17 +199,8 @@ die **parasitären Elemente**. Bei niedrigen Frequenzen merkt man sie nicht, bei
 
 <Abbildung bild={Kondensator} unterschrift="Realer Kondensator: Ersatzschaltbild und Betrag der Impedanz über der Frequenz (doppelt logarithmisch)" />
 
-Beim Kondensator bilden $C$ und ESL einen **Reihenschwingkreis**. Bei der **Eigenresonanzfrequenz**
+Beim Kondensator bilden $C$ und ESL einen Reihenschwingkreis. Bei der **Eigenresonanz** ist die Impedanz am kleinsten und gleich dem ESR.
+Das LCR-Meter zeigt genau das: Wer einen Elko mit 100 kHz statt mit 100 Hz misst, bekommt kaum noch die Kapazität, dafür aber den ESR. Er steigt
+beim Austrocknen – ein ESR-Messgerät erkennt defekte Elkos oft, bevor die Kapazität merklich sinkt.
 
-$$
-f_0 = \frac{1}{2\pi\sqrt{L_\mathrm{ESL} \cdot C}}
-$$
-
-heben sich die Blindwiderstände auf, und es bleibt nur der ESR übrig – die Impedanz ist minimal. Darunter fällt $Z$ mit
-$1/f$ (kapazitiv), darüber steigt sie mit $f$ (induktiv). Deshalb setzt man zum Abblocken einer Versorgung oft mehrere
-Kondensatoren verschiedener Größe parallel und platziert sie mit kurzen Leitungen direkt am IC (siehe
-[Leistungselektronik – Layout](/leistungselektronik/theorie/layout-emv/)).
-
-Der **ESR** verursacht Verluste: $P = I_\mathrm{eff}^2 \cdot R_\mathrm{ESR}$ mit dem Effektivwert des Rippelstroms. Er wird
-mit dem Alter eines Elektrolytkondensators (Austrocknen) größer – ein ESR-Messgerät erkennt defekte Elkos oft, bevor die
-Kapazität merklich sinkt.
+Formeln, Bauarten und Auswahl: [Kondensatoren in der Leistungselektronik](/leistungselektronik/theorie/passive-bauelemente/).

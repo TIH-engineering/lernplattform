@@ -1,0 +1,36 @@
+---
+title: "Lernpfad 2: Wie wird aus einem Signal ein brauchbarer digitaler Messwert?"
+description: "Lernpfad durch die Messelektronik: Operationsverstärker, Filter und Bode-Diagramm, Komparator, Messverstärker, A/D-Umsetzer und der Entwurf einer vollständigen Messkette."
+sidebar:
+  label: 2 · Signal wird Messwert
+  order: 2
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Ein Sensor liefert vielleicht 3 mV – dazu Netzbrummen, Rauschen und Störungen vom Motor nebenan. Der Mikrocontroller will 0 bis 3,3 V, sauber und zum richtigen Zeitpunkt. Alles dazwischen heißt **Messkette**, und sie ist nur so gut wie ihr schwächstes Glied.
+
+**Das solltest du schon können:** [Lernpfad 1](/lernpfade/richtig-messen/) oder zumindest [Messfehler](/messfehler/) und [Sensoren](/sensoren/), dazu [Wechselstromrechnung](/grundlagen/wechselstrom/).
+
+## Die Schritte
+
+| Schritt | Seite | Kontrollfrage |
+| --- | --- | --- |
+| 1 | [Operationsverstärker](/operationsverstaerker/) | Welche zwei Regeln gelten für einen idealen, gegengekoppelten OPV? |
+| 2 | [Filter](/filter/theorie/) | Um wie viel dB dämpft ein Tiefpass 1. Ordnung bei der zehnfachen Grenzfrequenz? |
+| 3 | [Bode-Diagramme zusammensetzen](/filter/theorie/bode-systeme/) | Wie zeichnest du zwei hintereinandergeschaltete Glieder in ein Diagramm? |
+| 4 | [Signale und Spektren](/filter/theorie/spektren/) | Wie entsteht Aliasing, und warum hilft dagegen kein Programm? |
+| 5 | [Komparator und Frequenzmessung](/frequenzmessung/) | Wozu braucht ein Komparator eine Hysterese? |
+| 6 | [Messverstärker und Schnittstellen](/messverstaerker/) | Was macht ein Instrumentenverstärker mit einer Gleichtaktspannung? |
+| 7 | [A/D- und D/A-Umsetzer](/ad-da-umsetzer/) | Warum hat ein 12-Bit-Umsetzer oft nur 10 brauchbare Bits? |
+| 8 | [Messkette entwerfen](/messkette/) | Welche vier Fragen stellst du vor dem ersten Bauteil? |
+
+## Ziel erreicht?
+
+Du bist fertig, wenn du eine Messkette vom Sensor bis zur Zahl im Programm **auf einem Blatt** entwerfen und für jeden Block Bereich, Bandbreite und Fehler angeben kannst.
+
+**Zum Ausprobieren:** [Filter- und Abtast-Labor](/filter/interaktiv/) · [Schmitt-Trigger-Labor](/operationsverstaerker/interaktiv/)
+
+**Projekte dazu:** [Motorstrom messen](/projekte/motorstrom/) · [Lüftersteuerung](/projekte/lueftersteuerung/)
+
+<LinkCard title="Weiter mit Lernpfad 3" description="Wie stellt ein Leistungsteil Energie und Bewegung bereit?" href="/lernpfade/energie-und-bewegung/" />

@@ -1,0 +1,44 @@
+---
+title: "Projekte"
+description: "Fünf durchgerechnete Projekte, die mehrere Themen verbinden: Lüftersteuerung, Motorstrommessung, Abwärtswandler, Drehzahlregelung und Heizblock."
+sidebar:
+  label: Übersicht
+---
+
+import Kasten from '../../../components/Kasten.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+In den Themen lernst du einzelne Bausteine. In einem echten Gerät müssen sie **zusammenpassen**: Der Sensor bestimmt das Filter, das Filter die Abtastzeit, die Abtastzeit den Regler. Hier entstehen fünf kleine Geräte Schritt für Schritt – vom Blockschaltbild bis zum Prüfplan.
+
+## Fünf Projekte
+
+<CardGrid>
+	<LinkCard title="Lüftersteuerung" description="Schaltschrank kühlen: NTC, Filter, PWM, Tacho, Übertemperatur-Alarm" href="/projekte/lueftersteuerung/" />
+	<LinkCard title="Motorstrom messen" description="Shunt, Strommessverstärker, A/D-Umsetzer, schneller Überstromschutz" href="/projekte/motorstrom/" />
+	<LinkCard title="Abwärtswandler" description="24 V auf 5 V, 4 A: Drossel, MOSFETs, Kondensatoren, Inbetriebnahme" href="/projekte/abwaertswandler/" />
+	<LinkCard title="Drehzahlregelung" description="Gleichstrommotor mit Strom- und Drehzahlregler, Bremsen, Schutz" href="/projekte/drehzahlregelung/" />
+	<LinkCard title="Heizblock" description="45 °C genau halten: Modell, PI-Regler, C-Programm, Sicherheit" href="/projekte/heizblock/" />
+</CardGrid>
+
+| Projekt | Hier brauchst du … |
+| --- | --- |
+| Lüftersteuerung | [Sensoren](/sensoren/), [Filter](/filter/), [Komparator und Frequenzmessung](/frequenzmessung/) |
+| Motorstrom messen | [Messverstärker](/messverstaerker/), [A/D-Umsetzer](/ad-da-umsetzer/), [Messkette](/messkette/), [Messfehler](/messfehler/) |
+| Abwärtswandler | [Spulen und Transformatoren](/spulen-transformatoren/), [Leistungselektronik](/leistungselektronik/), [Thermische Auslegung](/thermische-auslegung/) |
+| Drehzahlregelung | [Aktuatoren](/aktuatoren/), [Umrichter](/umrichter/), [Reglerentwurf](/reglerentwurf/) |
+| Heizblock | [Regelungstechnik](/regelungstechnik/), [Reglerentwurf](/reglerentwurf/), [Digitale Regelung](/digitale-regelung/), [Programmierung in C](/programmierung/) |
+
+## So arbeitest du damit
+
+1. Lies die **Aufgabe** und zeichne selbst ein Blockschaltbild, bevor du unseres ansiehst.
+2. Rechne jeden Schritt zuerst **selbst**. Die Lösung ist zum Aufklappen.
+3. Notiere zu jedem Block **eine Zahl**, die du berechnet hast – daraus wird später dein Prüfprotokoll.
+4. Willst du das Gerät bauen, setze die Daten **deiner** Bauteile ein. Die Rechenwege bleiben gleich.
+
+<Kasten typ="achtung" titel="Gerechnet, nicht gebaut">
+
+Die Projekte sind berechnet und zum Teil simuliert, aber **nicht aufgebaut**. Vor einem Nachbau braucht es einen vollständigen Schaltplan und die Freigabe deiner Lehrkraft. Alle Projekte arbeiten mit Kleinspannung. Heiße Teile, geladene Kondensatoren und drehende Motoren sind trotzdem gefährlich: Strombegrenzung einstellen, Schutzbrille tragen, nichts unbeaufsichtigt laufen lassen.
+
+</Kasten>
+
+Wie man ein Projekt **organisiert** – Pflichtenheft, Zeitplan, Risiken –, steht bei [Projektmanagement](/projektmanagement/).

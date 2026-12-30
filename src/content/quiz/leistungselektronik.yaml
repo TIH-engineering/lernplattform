@@ -71,47 +71,6 @@ fragen:
       = 120\,\mathrm{W} \cdot 10^{-7}\,\mathrm{s} \cdot 10^{5}\,\mathrm{s^{-1}} = 1{,}2\,\mathrm{W}$
 
   - typ: mc
-    stufe: grundlagen
-    frage: Welche Schaltzustände einer Halbbrücke sind erlaubt?
-    optionen:
-      - text: Oben EIN, unten AUS
-        richtig: true
-      - text: Oben AUS, unten EIN
-        richtig: true
-      - text: Beide AUS (Totzeit)
-        richtig: true
-      - text: Beide EIN
-    erklaerung: >-
-      Sind beide MOSFETs gleichzeitig eingeschaltet, fließt ein **Querstrom**, der die Versorgung kurzschließt.
-      Deshalb fügt man beim Umschalten eine kurze **Totzeit** ein, in der beide aus sind – dann übernimmt die Body-Diode den Strom.
-
-  - typ: mc
-    stufe: standard
-    frage: Eine H-Brücke treibt einen Motor vorwärts mit S1 (oben links) und S4 (unten rechts). Welche Schalter müssen für den Rückwärtsbetrieb eingeschaltet werden?
-    optionen:
-      - text: S2 (unten links) und S3 (oben rechts)
-        richtig: true
-      - text: S1 und S2
-      - text: S3 und S4
-      - text: S2 und S4
-    erklaerung: >-
-      Für das Antreiben werden immer die **diagonalen** Schalter eingeschaltet. S1+S2 oder S3+S4 wären ein Kurzschluss,
-      S2+S4 schließt den Motor kurz (Bremsen).
-
-  - typ: mc
-    stufe: standard
-    frage: Was ist das Problem, wenn ein Motor generatorisch bremst und das Netzteil keine Energie aufnehmen kann?
-    optionen:
-      - text: Die Versorgungsspannung steigt an und kann Bauteile zerstören.
-        richtig: true
-      - text: Der Motor dreht sich plötzlich rückwärts.
-      - text: Die Versorgungsspannung bricht zusammen.
-      - text: Es passiert nichts, die Energie verschwindet.
-    erklaerung: >-
-      Die zurückgespeiste Energie lädt die Kondensatoren an der Versorgung auf – die Spannung steigt.
-      Abhilfe: Bremswiderstand, TVS-Diode oder eine rückspeisefähige Quelle (z. B. Akku).
-
-  - typ: mc
     stufe: standard
     frage: Warum funktioniert eine Bootstrap-Schaltung nicht bei 100 % Tastverhältnis?
     optionen:
@@ -216,21 +175,6 @@ fragen:
     erklaerung: 'Oberhalb von $f_0 = 1/(2\pi\sqrt{\mathrm{ESL} \cdot C})$ überwiegt der induktive Anteil $\omega \cdot \mathrm{ESL}$.'
 
   - typ: mc
-    stufe: standard
-    frage: Welche Angaben musst du bei der Auswahl einer Speicherdrossel für einen Schaltwandler prüfen?
-    optionen:
-      - text: Sättigungsstrom $I_\mathrm{sat}$ größer als der Spitzenstrom
-        richtig: true
-      - text: thermischer Strom $I_\mathrm{rms}$ größer als der Effektivstrom
-        richtig: true
-      - text: 'Gleichstromwiderstand $R_\mathrm{DC}$ (Kupferverluste)'
-        richtig: true
-      - text: Je größer die Induktivität, desto besser – sonst nichts
-    erklaerung: >-
-      Eine Drossel muss zum Betriebspunkt passen: Sie darf nicht sättigen ($I_\mathrm{sat}$), nicht zu heiß werden ($I_\mathrm{rms}$)
-      und soll wenig Verluste haben ($R_\mathrm{DC}$). Eine zu große Induktivität hat oft kleinere Ströme und passt nicht zum Regler.
-
-  - typ: mc
     stufe: vertiefung
     frage: Warum darf ein X2-Kondensator nicht anstelle eines Y2-Kondensators eingesetzt werden?
     optionen:
@@ -262,29 +206,52 @@ fragen:
       konstanten Strom und gehört **nicht** dazu. Darum muss der Eingangskondensator so nah wie möglich an Schalter und Diode.
 
   # ---------- Ferritkern, AL-Wert, Sättigung ----------
+
   - typ: zahl
     stufe: grundlagen
-    frage: 'Ein Ferritkern hat $A_\mathrm{L} = 160\,\mathrm{nH}$. Welche Induktivität hat eine Wicklung mit 25 Windungen (in µH)?'
-    loesung: 100
-    einheit: µH
-    toleranz: 2
-    erklaerung: '$L = A_\mathrm{L} N^2 = 160\,\mathrm{nH} \cdot 625 = 100\,\mu\mathrm{H}$. Typischer Fehler: mit $N$ statt $N^2$ rechnen (4 µH).'
+    frage: 'Ein Timer mit 48 MHz Takt zählt flankenorientiert. Welcher Wert (Endwert + 1) ergibt 20 kHz?'
+    loesung: 2400
+    einheit: ''
+    toleranz: 0
+    erklaerung: '$48\,\mathrm{MHz}/20\,\mathrm{kHz} = 2400$ Takte pro Periode, der Endwert ist also 2399.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum misst man den Motorstrom bei mittenzentrierter PWM an der Zählerumkehr?'
+    optionen:
+      - text: 'Dort ist der Strom gleich dem Mittelwert, und keine Schaltflanke stört.'
+        richtig: true
+      - text: 'Dort ist der Strom am größten.'
+      - text: 'Dort ist der Strom null.'
+      - text: 'Dort ist der A/D-Umsetzer am schnellsten.'
+    erklaerung: 'Die Umkehr liegt genau in der Mitte zwischen zwei Schaltflanken.'
 
   - typ: zahl
     stufe: standard
-    frage: 'Eine Drossel mit $L = 47\,\mu\mathrm{H}$ und $N = 15$ Windungen auf einem Kern mit $A_\mathrm{e} = 40\,\mathrm{mm^2}$ führt den Spitzenstrom 3 A. Wie groß ist die Spitzenflussdichte (in T)?'
-    loesung: 0.235
-    einheit: T
-    toleranz: 2
-    erklaerung: '$\hat{B} = \dfrac{L I}{N A_\mathrm{e}} = \dfrac{47\,\mu\mathrm{H} \cdot 3\,\mathrm{A}}{15 \cdot 40 \cdot 10^{-6}\,\mathrm{m^2}} \approx 0{,}235\,\mathrm{T}$ – für Ferrit noch zulässig (Grenze etwa 0,3 T).'
+    frage: 'Eine Halbbrücke an 48 V schaltet mit 50 kHz, die Totzeit beträgt 400 ns. Wie groß ist der Spannungsfehler ungefähr (in V)?'
+    loesung: 0.96
+    einheit: 'V'
+    toleranz: 3
+    erklaerung: '$48\,\mathrm{V} \cdot 400\,\mathrm{ns} \cdot 50\,\mathrm{kHz} = 0{,}96\,\mathrm{V}$'
 
   - typ: mc
     stufe: vertiefung
-    frage: Beim Messen des Stromanstiegs in einer Drossel knickt die Kurve ab 2,8 A steil nach oben. Was bedeutet das?
+    frage: 'Warum schwingt ein Tiefsetzsteller mit schnellem PI-Spannungsregler leicht?'
     optionen:
-      - text: Der Kern beginnt zu sättigen – die Induktivität bricht ein, der Strom steigt immer schneller.
+      - text: 'Das LC-Filter dreht die Phase oberhalb seiner Kennfrequenz um fast −180°.'
         richtig: true
-      - text: Die Freilaufdiode leitet.
-      - text: Der Shunt ist zu groß.
-      - text: Die Induktivität steigt mit dem Strom.
-    erklaerung: Aus $\mathrm{d}i/\mathrm{d}t = U/L$ folgt – wird $L$ kleiner, wird der Anstieg steiler. Den Sättigungsstrom liest man dort ab, wo die Steigung um 10 … 30 % gewachsen ist.
+      - text: 'Weil die Diode zu langsam ist.'
+      - text: 'Weil der Ausgangskondensator keine Gleichspannung verträgt.'
+      - text: 'Weil PI-Regler grundsätzlich instabil sind.'
+    erklaerung: 'Zusammen mit der Phasendrehung des Reglers bleibt keine Phasenreserve. Abhilfe: langsamer regeln, Vorhalt oder innere Stromregelung.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein MOSFET hat eine Schwellspannung von 2 V. Was bedeutet das?'
+    optionen:
+      - text: 'Ab 2 V beginnt er gerade erst zu leiten, voll eingeschaltet ist er noch nicht.'
+        richtig: true
+      - text: 'Er ist bei 2 V voll eingeschaltet.'
+      - text: 'Er verträgt am Gate höchstens 2 V.'
+      - text: 'Zwischen Drain und Source fallen immer 2 V ab.'
+    erklaerung: 'Die Schwellspannung gilt für einen winzigen Strom (meist 250 µA). Entscheidend ist, bei welcher Gate-Spannung $R_\mathrm{DS(on)}$ garantiert wird.'

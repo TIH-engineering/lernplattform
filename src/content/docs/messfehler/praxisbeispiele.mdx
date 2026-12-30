@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Messfehler und Messunsicherheit
-description: Körpergrößen der Klasse als Normalverteilung, Ablesefehler und Parallaxe, hat sich die Position verschoben, Messgerät für eine Kontrolle auswählen, Messkategorien CAT II bis CAT IV.
+description: "Praxisbeispiele: Die Körpergröße der Klasse · Ablesefehler am Zeigerinstrument · Hat sich die Position verschoben? · Welches Messgerät für die Prüfung? · Messkategorien · Fehlersuche: Ein Wert tanzt aus der Reihe · Fehlersuche: Kleine Differenz, großer Fehler."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -98,5 +98,44 @@ Auf Multimetern steht z. B. „CAT III 600 V“ oder „CAT IV 300 V“.
    - **CAT IV:** Hausanschluss, Zähler, Freileitung
 2. Je näher am Netzeinspeisepunkt, desto energiereicher sind Überspannungsspitzen (mehrere kV). Ein CAT-II-Gerät kann dabei innen überschlagen
    und explodieren (Lichtbogen) – **Lebensgefahr**. Auch die Messleitungen müssen die passende Kategorie haben.
+
+</Loesung>
+
+## Fehlersuche: Ein Wert tanzt aus der Reihe
+
+<Stufe wert="standard" />
+
+Eine Schülerin misst sechsmal den Widerstand einer Heizpatrone: 48,1 · 48,3 · 48,2 · 4,82 · 48,0 · 48,2 (Ω). Der Taschenrechner liefert den Mittelwert 40,9 Ω.
+
+1. Was stimmt nicht? Um welche Fehlerart handelt es sich?
+2. Wie geht sie richtig vor, und welcher Mittelwert ergibt sich?
+3. Darf man jeden unpassenden Wert einfach streichen?
+
+<Loesung>
+
+1. 4,82 ist offensichtlich ein **Kommafehler** (48,2) – ein **grober Fehler**. Er verschiebt den Mittelwert um 7 Ω, obwohl alle anderen Werte auf 0,3 Ω zusammenliegen.
+2. Messung wiederholen oder den Wert begründet weglassen: $\bar{R} = (48{,}1 + 48{,}3 + 48{,}2 + 48{,}0 + 48{,}2)\,\Omega/5 = 48{,}16\,\Omega$
+3. Nein. Ein Wert darf nur weg, wenn man die **Ursache** kennt oder die Wiederholung zeigt, dass er falsch war – und das gehört ins Protokoll. Wer nur streicht, was
+   nicht passt, fälscht sein Ergebnis.
+
+</Loesung>
+
+## Fehlersuche: Kleine Differenz, großer Fehler
+
+<Stufe wert="standard" />
+
+Der Spannungsabfall an einem Sperrdiodenmodul einer Photovoltaikanlage soll bestimmt werden. Gemessen wird vor der Diode $(24{,}0 \pm 0{,}2)\,\mathrm{V}$ und dahinter
+$(23{,}5 \pm 0{,}2)\,\mathrm{V}$.
+
+1. Gib die Differenz mit Größtfehler an.
+2. Wie groß ist der relative Fehler, was sagst du zum Ergebnis?
+3. Wie misst man besser?
+
+<Loesung>
+
+1. $\Delta U = (0{,}5 \pm 0{,}4)\,\mathrm{V}$
+2. $\pm 80\,\%$ – das Ergebnis ist praktisch wertlos: Es könnte ein 0,1-V- oder ein 0,9-V-Abfall sein.
+3. **Direkt messen:** Voltmeter parallel zur Diode, im 2-V-Bereich. Dann ist der Fehler wenige Millivolt. Faustregel: Kleine Differenzen nie aus zwei großen
+   Messwerten berechnen.
 
 </Loesung>

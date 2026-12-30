@@ -1,0 +1,86 @@
+---
+title: "Frequenzumrichter und Zwischenkreis"
+description: "Aufbau eines Frequenzumrichters, Vorladung, Probleme durch steile Flanken, Bremsenergie und Bremschopper, Netzrückwirkungen und Leistungsfaktorkorrektur, FI-Schutzschalter Typ A, F und B, Restladung."
+sidebar:
+  label: 3 · Frequenzumrichter
+  order: 3
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import Netzsicherheit from '../../../../components/Netzsicherheit.astro';
+import BUmrichterAufbau from '../../../../assets/leistungselektronik/umrichter-aufbau.svg';
+
+## Aufbau
+
+<Abbildung bild={BUmrichterAufbau} unterschrift="Frequenzumrichter: Aus dem Netz wird Gleichspannung, daraus Drehstrom mit einstellbarer Frequenz" />
+
+| Stufe | Aufgabe |
+| --- | --- |
+| **Netzfilter** | hält Störungen vom Netz fern – und umgekehrt |
+| **Gleichrichter** | meist B6-Diodenbrücke: 400 V Drehstrom → bis zu 565 V Gleichspannung |
+| **Zwischenkreis** | Kondensatoren puffern die Energie; ein Vorladewiderstand begrenzt den Einschaltstrom und wird danach überbrückt |
+| **Wechselrichter** | [Drehstrombrücke](/umrichter/theorie/modulation/) mit IGBTs oder SiC-MOSFETs |
+| **Regelung und Schutz** | U/f oder [feldorientiert](/aktuatoren/theorie/antriebsregelung/); Überstrom, Überspannung, Übertemperatur, Erdschluss |
+
+**Folgen der steilen Flanken:** Die Ausgangsspannung springt in weit unter einer Mikrosekunde um Hunderte Volt.
+
+| Problem | Abhilfe |
+| --- | --- |
+| Reflexionen auf langen Motorkabeln: Spannungsspitzen an der Wicklung | kurze Kabel, du/dt- oder Sinusfilter |
+| Ströme durch die Motorlager | isolierte Lager, Erdungsbürste |
+| Störung von Nachbarleitungen | geschirmtes Motorkabel, Schirm beidseitig großflächig auflegen |
+| Ableitströme gegen Erde | passendes Filter, kurze Kabel |
+
+<Netzsicherheit />
+
+## Wohin mit der Bremsenergie?
+
+Bremst der Umrichter einen Motor, arbeitet dieser als **Generator**. Die Energie landet im Zwischenkreis. Ein Diodengleichrichter kann sie nicht ins Netz zurückgeben – also steigt die Spannung:
+
+<Kasten typ="formel" titel="Energie im Zwischenkreis">
+
+$$
+W = \tfrac{1}{2} C \left(U_2^2 - U_1^2\right)
+\qquad\Rightarrow\qquad
+U_2 = \sqrt{U_1^2 + \frac{2W}{C}}
+$$
+
+<span slot="gilt">$W$: Bremsenergie, die im Zwischenkreis ankommt. Bewegungsenergie: $\tfrac{1}{2} m v^2$ bzw. $\tfrac{1}{2} J \omega^2$. Ohne Verluste gerechnet: ungünstigster Fall.</span>
+
+</Kasten>
+
+| Lösung | Eigenschaften |
+| --- | --- |
+| **Bremschopper** | Ein Transistor schaltet ab einer Schwelle einen Widerstand zu: einfach, aber die Energie wird zu Wärme |
+| **Rückspeiseeinheit** | zweite B6-Brücke am Netz: teurer, lohnt sich bei Aufzügen und Kränen |
+| **Akku oder Superkondensator** | nimmt die Energie direkt auf: E-Auto, E-Scooter |
+| **sanfter bremsen** | längere Rampe: Verluste im Motor nehmen mehr Energie auf |
+
+Das Problem gibt es auch im Kleinen: Ein Labornetzgerät nimmt keinen Strom zurück. Schon wenige Joule aus einer Schwungscheibe treiben die 24-V-Versorgung über die Spannungsfestigkeit des Motortreibers.
+
+## Rückwirkungen auf das Netz
+
+Ein Gleichrichter mit Kondensator lädt nur in den Spannungsspitzen nach. Der Netzstrom besteht aus kurzen, hohen Pulsen mit vielen [Oberschwingungen](/filter/theorie/spektren/) – der [Leistungsfaktor](/leistungsmessung/theorie/) sinkt, obwohl der Strom kaum verschoben ist. In Drehstromnetzen addieren sich die 150-Hz-Anteile einphasiger Netzteile im **Neutralleiter**, statt sich aufzuheben.
+
+| Maßnahme | Wirkung |
+| --- | --- |
+| Netz- oder Zwischenkreisdrossel | macht die Pulse breiter und niedriger; einfach und robust |
+| aktive Leistungsfaktorkorrektur (**PFC**) | ein Hochsetzsteller nach dem Gleichrichter formt einen sinusförmigen Strom: $\lambda > 0{,}95$ |
+| aktiver Gleichrichter | sinusförmiger Strom **und** Rückspeisung |
+
+Kompensationskondensatoren helfen hier **nicht**: Sie wirken nur gegen die Verschiebung der Grundschwingung.
+
+## Fehlerströme und Restladung
+
+Ein Isolationsfehler hinter dem Gleichrichter kann einen **glatten Gleichstrom** gegen Erde treiben. Ein gewöhnlicher FI-Schutzschalter erkennt ihn nicht – schlimmer noch, er kann davon unempfindlich werden:
+
+| Typ | erfasst |
+| --- | --- |
+| A | Wechselstrom und pulsierenden Gleichstrom |
+| F | zusätzlich gemischte Frequenzen mancher einphasiger Umrichter |
+| B | zusätzlich **glatten** Gleichstrom – bei Umrichtern mit B6-Gleichrichter oft nötig |
+
+Welcher Typ passt, legt eine Elektrofachkraft nach Herstellerangabe und geltenden Vorschriften fest.
+
+**Restladung:** Nach dem Abschalten bleiben die Kondensatoren geladen. Ein Entladewiderstand $R$ senkt die Spannung mit $\tau = RC$ – das dauert Minuten, und wenn er defekt ist, noch viel länger. Darum steht am Gerät eine Wartezeit, und danach muss man die **Spannungsfreiheit nachmessen**.

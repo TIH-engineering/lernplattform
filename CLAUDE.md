@@ -72,12 +72,14 @@ und eine Platzhalterseite.
 - Jedes Thema hat **mindestens 3 Rechenbeispiele**; fehlen welche, neue fiktive Aufgaben ergänzen (nachrechnen).
 - Seitenbeschreibungen (`description`) der Beispielseiten listen die Überschriften auf.
 
+- **Fehlersuche:** Aufgaben zu defekten oder falsch bemessenen Schaltungen stehen bei den Praxisbeispielen, Überschrift „Fehlersuche: …“.
+
 ### Rechenbeispiele
 
 Schema: **Angabe** (sichtbar) → **Gegeben / Gesucht** → **Lösung** Schritt für Schritt
 in einem aufklappbaren `<details>`-Block („Lösung anzeigen“). Schwierigkeits-Badge im Titel.
 
-### Gliederung der Seitenleiste (Stand 22.11.2026)
+### Gliederung der Seitenleiste (Stand 30.12.2026)
 
 - **Grundlagen der Elektrotechnik** – Schulbuchthemen ohne eigene Theorie (siehe unten).
 - **Elektronik** – kein Lehrbuch, daher mit ausführlicher Theorieseite: Dioden, Transistoren, Operationsverstärker,
@@ -88,18 +90,21 @@ in einem aufklappbaren `<details>`-Block („Lösung anzeigen“). Schwierigkeit
   (Beispiele ATmega328P) – laut Lehrer **abgeschlossen, nicht erweitern** (keine weiteren Sprachen/Vertiefungen).
   Auf der Startseite nur ein kurzer Hinweis, keine eigene Karte. Quelle: `Quellen/SOTE2` (Abgaben, WebUntis,
   Leistungsbeurteilung, Zusatzprüfungen nicht verwenden). C-Beispiele vor dem Veröffentlichen kompilieren (Visual Studio `cl`).
-- **Energietechnik** – Drehstrom, Leistungselektronik (Theorie in Unterordner `theorie/`; Zusatzseite „Datenblätter“ =
-  `literatur.mdx`, nur Datenblätter und Application Notes – keine Bücher, keine Quellenangaben).
-- **Projektmanagement** – Sonderaufbau: Übersicht, Theorie, **Fallbeispiele**, Quiz (Seite „Diplomarbeit planen“ auf Wunsch entfernt – gehört in den Unterricht)
-  (keine Rechenbeispiele; eigener Eintrag in `astro.config.mjs`).
-- **Mess- und Regelungstechnik (MTRS)** – kein eigenes Lehrbuch, daher mit Theorie (Quellen: `Quellen/MTRS/MTRS2`,
-  Teile auch in GET1/GET2 – im Übersichtstext darauf verweisen): Grundlagen der Messtechnik (`messtechnik`), Messfehler,
-  Signalkennwerte, Sensoren, Messwerke und Messbereiche, Messbrücken, Digitale Messtechnik. Ab dem 3. Jahrgang gibt es
-  keine Unterlagen – diese Themen sind eigenständig nach `Quellen/MTRS - weitere Themen` (Grobplanung/Lehrplan) erstellt:
-  Leistungs- und Impedanzmessung (`leistungsmessung`), Komparator und Frequenzmessung (`frequenzmessung`),
-  Messverstärker und Schnittstellen (`messverstaerker`), A/D- und D/A-Umsetzer (`ad-da-umsetzer`), Aktuatoren und
-  Regelungstechnik (beide mit Theorie im Unterordner `theorie/`). Was es schon gibt (OPV, Filter/Bode, Leistungselektronik,
-  Drehstrom) nicht doppeln, sondern verlinken. Schaltbilder in `src/assets/mtrs/`.
+- **Messtechnik** – `messtechnik`, `messfehler`, `signalkennwerte`, `messwerke`, `messbruecken`, `sensoren` (Theorie im Ordner, mit
+  `sensormodule`), `digitale-messtechnik`, `leistungsmessung`.
+- **Messelektronik** – `frequenzmessung` (Komparator), `messverstaerker`, `ad-da-umsetzer` (alle A/D-Verfahren, auch SAR),
+  `messkette` (Entwurf der ganzen Kette, Fehlerbudget). Bode-Diagramme von Systemen stehen bei `filter/theorie/bode-systeme`.
+- **Leistungselektronik und Antriebe** – `drehstrom`, `spulen-transformatoren`, `leistungselektronik` (Zusatzseite „Datenblätter“ =
+  `literatur.mdx`, nur Datenblätter und Application Notes), `aktuatoren` (Motoren, `antriebsregelung`), `umrichter` (Brücken, Modulation,
+  Zwischenkreis, Akkus laden, Photovoltaik).
+- **Regelungstechnik** – drei Themen: `regelungstechnik` (Regelkreis und Strecken), `reglerentwurf` (Regler, Stabilität, Ortskurve,
+  Einstellregeln, OPV-Regler, Windup), `digitale-regelung` (Abtastung, z-Transformation, Umsetzung in C, Dead-Beat).
+- **Projekte** (`projekte`) – fünf durchgerechnete Geräte: Aufgabe → Blockschaltbild → Schritte („Deine Aufgabe“ + `<Loesung>`) → Prüfplan.
+- **Projektmanagement** – Sonderaufbau: Übersicht, Theorie, **Fallbeispiele**, Quiz (keine Rechenbeispiele; eigener Eintrag in
+  `astro.config.mjs`; Seite „Diplomarbeit planen“ auf Wunsch entfernt).
+- **Lernpfade** (`lernpfade`, ganz oben) – roter Faden mit vier Leitfragen; kommt ein Thema dazu, den passenden Pfad ergänzen.
+- Jeder Inhalt steht **genau einmal**, sonst verlinken. Quellen: `Quellen/MTRS`, `Quellen/HWE`, MRT-Unterlagen des Lehrers (30.12.2026).
+  Aufgaben daraus nur mit **anderen Zahlenwerten** und voller Lösung; das Original-Lösungsheft wird nie veröffentlicht.
 - MTRS-Unterlagen mit Schülernamen (z. B. Referats-/Themenvergaben, Leistungsbeurteilung, WebUntis) nicht verwenden.
 - Grenzfall Grundlagen/Elektronik: Was im Schulbuch GET1/GET2 steht → Grundlagen; Bauteile, Schaltungen und
   Auslegung (Halbleiter, OPV, aktive Filter, Oszillatoren, Wärme) → Elektronik. Wechselstrom-Praxisaufgaben aus
@@ -208,12 +213,21 @@ in einem aufklappbaren `<details>`-Block („Lösung anzeigen“). Schwierigkeit
 - Der Name `Symbol` ist für Komponenten tabu (kollidiert mit JavaScript-`Symbol` in MDX).
 - In Bildunterschriften „farbig“ statt „blau“ (Akzentfarbe ist Petrol).
 
+## Umbau 30.12.2026 (MRT-Unterlagen)
+
+- Alte Adressen verschobener Seiten stehen in `astro.config.mjs` unter `redirects` – nicht löschen.
+- Schaltbilder: neuer Abschnitt „MRT-Erweiterung“ am Ende von `werkzeuge/schaltbilder.mjs` mit Helfern für Diagramme und Blockschaltbilder
+  (`kurve`, `feld`, `legende`, `kette`, `kasten`). Projektbilder in `src/assets/projekte/`.
+- Startseite: Anker `#mess-und-regelungstechnik` und `#energietechnik` bleiben, obwohl die Bereiche jetzt „Messtechnik“ und
+  „Leistungselektronik und Antriebe“ heißen.
+- Projektwerte wurden in Python simuliert, C-Beispiele mit `cl` übersetzt und am PC getestet; **nicht aufgebaut**.
+
 ## Interaktive Labore (29.12.2026)
 
 - Labore stehen auf einer **eigenen Seite „Interaktiv“** (`interaktiv.mdx`) zwischen Praxisbeispiele und Quiz – Wunsch des Lehrers, nicht
   in der Theorie. In der Theorie steht nur ein `:::tip[Probiere es aus]` mit Link. Seitenleiste: Option `interaktiv: true` bei `thema(...)`
   bzw. Liste `mitInteraktiv` bei den Grundlagen. Dazu Karte/Link auf der Übersicht des Themas.
-- Vorhanden: Fourier, Filter (auch Gemisch aus drei Sinussignalen), Abtastung (`filter`), Regler, Zeiger (Komplexe Rechnung, Resonanz),
+- Vorhanden: Fourier, Filter (auch Gemisch aus drei Sinussignalen), Abtastung (`filter`), Regler (`reglerentwurf`), Zeiger (Komplexe Rechnung, Resonanz),
   Spannungsteiler, RC, Gleichrichter, Arbeitspunkt, Schmitt-Trigger, Drehstrom, Tiefsetzsteller, Messreihe.
 - Aufbau je Labor: `## …-Labor`, kurze Erklärung mit den Annahmen, Komponente, **Aufträge** (2–5) mit aufklappbarer `<Loesung>`.
   Startwerte = Werte aus dem passenden Rechenbeispiel; beides gemeinsam ändern.

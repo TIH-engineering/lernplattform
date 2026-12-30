@@ -7,6 +7,8 @@ import Abbildung from '../../../components/Abbildung.astro';
 import R2R from '../../../assets/mtrs/r2r.svg';
 import DualSlope from '../../../assets/mtrs/dual-slope.svg';
 import Fehler from '../../../assets/mtrs/adc-fehler.svg';
+import Kasten from '../../../components/Kasten.astro';
+import BAdcEingang from '../../../assets/mtrs/adc-eingang.svg';
 
 ## 1 · D/A-Umsetzer
 
@@ -61,14 +63,23 @@ $U = D \cdot U_\mathrm{H}$. Ein Tiefpass glättet es zu einer Gleichspannung.
 | **Dual-Slope** | Integration, Zeitmessung | 12 … 20 Bit | langsam (einige Messungen/s) | Digitalmultimeter, Schalttafelinstrumente |
 | **Sigma-Delta** | 1-Bit-Umsetzer, Überabtastung, Digitalfilter | 16 … 24 Bit | langsam bis mittel | Waage, Audio, Temperatur |
 
-Die SAR-Wandlung ist bei der [Digitalen Messtechnik](/digitale-messtechnik/theorie/) Schritt für Schritt erklärt.
-
 ### Flash-Umsetzer
 
 Ein Widerstandsteiler erzeugt $2^n - 1$ Vergleichsspannungen, und genauso viele Komparatoren vergleichen gleichzeitig mit
 dem Eingang. Ein Dekoder macht aus dem „Thermometercode“ (alle Komparatoren unterhalb der Eingangsspannung sind High) die
 Binärzahl. Die Wandlung braucht nur einen Schritt. Für 8 Bit braucht man aber schon 255 Komparatoren, für 10 Bit 1023 – der
 Aufwand und der Stromverbrauch verdoppeln sich mit jedem Bit.
+
+### Sukzessive Approximation (SAR)
+
+Wie beim Zahlenraten mit „höher/tiefer“: Der Umsetzer setzt zuerst das höchste Bit (halber Bereich) und vergleicht mit dem Komparator.
+
+1. MSB auf 1 setzen → D/A-Umsetzer liefert $U_\mathrm{ref}/2$.
+2. Ist $U_\mathrm{e} \geq U_\mathrm{DAC}$, bleibt das Bit **1**, sonst wird es auf **0** zurückgesetzt.
+3. Nächstes Bit auf 1 setzen, vergleichen … bis zum LSB.
+
+Nach genau $n$ Schritten steht das Ergebnis fest. Während der Wandlung darf sich $U_\mathrm{e}$ nicht ändern – davor sitzt eine **Abtast-Halte-Schaltung**
+(*Sample & Hold*), die den Wert in einem Kondensator „einfriert“.
 
 ### Dual-Slope-Umsetzer (Zweirampenverfahren)
 
@@ -151,6 +162,24 @@ einen kleinen Kondensator (wenige pF) auf die Eingangsspannung und trennt ihn da
   den Kondensator in der Abtastzeit genau zu laden – der Messwert ist zu klein.
 - Abhilfe: niederohmige Quelle, **Pufferkondensator** direkt am Eingang (viel größer als der interne, z. B. 10 … 100 nF) oder
   ein OPV als Treiber. Das Datenblatt nennt den maximal zulässigen Quellwiderstand.
+
+<Abbildung bild={BAdcEingang} unterschrift="Was der Umsetzer beim Abtasten sieht: Der Abtastkondensator lädt sich über Quell- und Schalterwiderstand" />
+
+Ob die Zeit reicht, lässt sich nachrechnen. Der Fehler soll höchstens ½ LSB sein:
+
+<Kasten typ="formel" titel="Abtastzeit und Kondensator am Eingang">
+
+$$
+t_\mathrm{S} \geq (n + 1) \cdot \ln 2 \cdot (R_\mathrm{Q} + R_\mathrm{SW}) \cdot C_\mathrm{S}
+\qquad\text{oder}\qquad
+C_\mathrm{F} \geq (2^{n+1} - 1) \cdot C_\mathrm{S}
+$$
+
+<span slot="gilt">$n$: Bitzahl. Links ohne, rechts mit Kondensator $C_\mathrm{F}$ am Eingang, wenn die Quelle während des Abtastens nicht nachlädt.</span>
+
+</Kasten>
+
+Zuerst verlängert man die **Abtastzeit** (kostet nichts, nur eine Einstellung im Mikrocontroller). Erst wenn das nicht reicht, kommt ein Kondensator oder ein Spannungsfolger dazu. Der Kondensator macht das Signal langsam: Mit dem Quellwiderstand bildet er einen Tiefpass.
 
 ### Überabtastung und Mittelwertbildung
 

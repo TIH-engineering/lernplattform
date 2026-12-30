@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Messwerke und Messbereiche
-description: "Rechenbeispiele: Drehmoment eines Drehspulmesswerks · Skala eines Dreheisenmesswerks · Drehspul oder Dreheisen? · Vorwiderstände für drei Spannungsbereiche · Shunt für einen Strommesser · Belastungsfehler am Spannungsteiler · Stromrichtige Widerstandsmessung · Spannungsrichtige Messung eines großen Widerstands · Widerstand über einen Spannungsteiler · Innenwiderstand eines Akkus · Hochohmige Schaltung messen."
+description: "Rechenbeispiele: Drehmoment eines Drehspulmesswerks · Skala eines Dreheisenmesswerks · Drehspul oder Dreheisen? · Vorwiderstände für drei Spannungsbereiche · Shunt für einen Strommesser · Belastungsfehler am Spannungsteiler · Stromrichtige Widerstandsmessung · Spannungsrichtige Messung eines großen Widerstands · Widerstand über einen Spannungsteiler · Innenwiderstand eines Akkus · Hochohmige Schaltung messen · Innenwiderstand eines Voltmeters bestimmen."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -202,5 +202,24 @@ $12\,\mathrm{V}$. Das alte Analogmultimeter (20 kΩ/V, 3-V-Bereich) zeigt 1,1 V,
 1. Unbelastet: $12\,\mathrm{V} \cdot \dfrac{100}{570} \approx 2{,}11\,\mathrm{V}$ – das **Digitalmultimeter** liegt fast richtig (der Basisstrom senkt die Spannung zusätzlich etwas).
 2. Im 3-V-Bereich hat das Analoggerät nur $60\,\mathrm{k\Omega}$ – das liegt parallel zu den 100 kΩ und belastet den hochohmigen Teiler (Innenwiderstand ≈ 83 kΩ) stark.
    Rechnerisch: $100 \parallel 60 = 37{,}5\,\mathrm{k\Omega}$ → $12\,\mathrm{V} \cdot 37{,}5/507{,}5 \approx 0{,}89\,\mathrm{V}$ – die Größenordnung der gemessenen 1,1 V.
+
+</Loesung>
+
+## Innenwiderstand eines Voltmeters bestimmen
+
+<Stufe wert="vertiefung" />
+
+Zwei Widerstände mit je $470\,\mathrm{k\Omega}$ liegen in Reihe an genau 12,00 V. Ein Digitalvoltmeter zeigt am unteren Widerstand 5,86 V statt 6,00 V.
+
+1. Wie groß ist die Parallelschaltung aus unterem Widerstand und Voltmeter?
+2. Berechne den Innenwiderstand des Voltmeters.
+3. Welche Anzeige erwartest du, wenn beide Widerstände nur $47\,\mathrm{k\Omega}$ haben?
+
+<Loesung>
+
+1. $R_\parallel = 470\,\mathrm{k\Omega} \cdot \dfrac{5{,}86}{12{,}00 - 5{,}86} \approx 448{,}6\,\mathrm{k\Omega}$
+2. $\dfrac{1}{R_\mathrm{V}} = \dfrac{1}{448{,}6\,\mathrm{k\Omega}} - \dfrac{1}{470\,\mathrm{k\Omega}}$ → $R_\mathrm{V} \approx 9{,}8\,\mathrm{M\Omega}$. Das passt zu den üblichen
+   10 MΩ – weil hier zwei fast gleiche Zahlen voneinander abgezogen werden, wirkt sich schon die letzte Stelle der Anzeige stark aus.
+3. $47\,\mathrm{k\Omega} \parallel 10\,\mathrm{M\Omega} = 46{,}8\,\mathrm{k\Omega}$ → $U = 12\,\mathrm{V} \cdot 46{,}8/93{,}8 \approx 5{,}99\,\mathrm{V}$ – der Fehler ist kaum mehr sichtbar.
 
 </Loesung>

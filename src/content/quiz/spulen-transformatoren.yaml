@@ -1,0 +1,132 @@
+titel: Spulen und Transformatoren
+fragen:
+  - typ: mc
+    stufe: grundlagen
+    frage: Warum bestimmt in einem Magnetkreis meist der Luftspalt den Fluss?
+    optionen:
+      - text: Luft hat $\mu_\mathrm{r} = 1$, Eisen einige Tausend – schon 1 mm Luft hat einen viel größeren magnetischen Widerstand als viele Zentimeter Eisen.
+        richtig: true
+      - text: Im Luftspalt ist die Flussdichte null.
+      - text: Der Luftspalt leitet den Fluss besser als Eisen.
+      - text: Der Luftspalt hat keinen Einfluss.
+    erklaerung: '$R_\mathrm{m} = l/(\mu_0\mu_\mathrm{r}A)$ – bei $\mu_\mathrm{r} = 1$ ist der Widerstand pro Millimeter Tausende Male größer als im Eisen.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Eine Spule mit 200 Windungen sitzt auf einem Kern mit $R_\mathrm{m} = 4 \cdot 10^6\,\mathrm{A/(Vs)}$. Wie groß ist ihre Induktivität in mH?'
+    loesung: 10
+    einheit: mH
+    erklaerung: '$L = N^2/R_\mathrm{m} = 40\,000/(4 \cdot 10^6)\,\mathrm{H} = 10\,\mathrm{mH}$'
+
+  - typ: mc
+    stufe: standard
+    frage: Ein Eisenkreis bekommt einen kleinen Luftspalt. Was passiert mit der Induktivität und dem Strom, bei dem das Eisen sättigt?
+    optionen:
+      - text: Die Induktivität sinkt, der Sättigungsstrom steigt deutlich – die Kennlinie wird flacher und linearer.
+        richtig: true
+      - text: Beides steigt.
+      - text: Beides sinkt.
+      - text: Nichts ändert sich, der Luftspalt ist zu klein.
+    erklaerung: Der Luftspalt hat einen großen magnetischen Widerstand. Für dieselbe Flussdichte braucht man mehr Durchflutung – daher kleinere Induktivität, aber Sättigung erst bei größerem Strom.
+
+  - typ: mc
+    stufe: standard
+    frage: Warum bestehen Transformatorkerne für 50 Hz aus dünnen, isolierten Blechen und Hochfrequenzkerne aus Ferrit?
+    optionen:
+      - text: Um Wirbelströme zu verhindern – sie wachsen etwa mit dem Quadrat der Frequenz; Ferrit leitet kaum.
+        richtig: true
+      - text: Um die Hystereseschleife zu verbreitern.
+      - text: Weil Bleche und Ferrit eine höhere Sättigungsflussdichte haben als massives Eisen.
+      - text: Damit der Kern leichter wird.
+    erklaerung: Isolierte Bleche unterbrechen die Strombahnen der Wirbelströme. Bei kHz bis MHz reicht das nicht mehr – Ferrit hat einen sehr großen spezifischen Widerstand. Seine Sättigungsflussdichte ist allerdings kleiner (≈ 0,4 T).
+
+  - typ: zahl
+    stufe: vertiefung
+    frage: 'Ein Eisenkreis ($l_\mathrm{Fe} = 0{,}2\,\mathrm{m}$, Luftspalt $\delta = 0{,}5\,\mathrm{mm}$, $N = 400$) soll $B = 1{,}2\,\mathrm{T}$ führen. Laut Kennlinie ist dafür $H_\mathrm{Fe} = 200\,\mathrm{A/m}$ nötig. Welcher Strom ist erforderlich?'
+    loesung: 1.294
+    einheit: A
+    toleranz: 2
+    erklaerung: '$N I = H_\mathrm{Fe} l_\mathrm{Fe} + \dfrac{B}{\mu_0}\delta = 40\,\mathrm{A} + 477{,}5\,\mathrm{A} = 517{,}5\,\mathrm{A}$ → $I \approx 1{,}29\,\mathrm{A}$. Der halbe Millimeter Luft braucht zwölfmal so viel Durchflutung wie 20 cm Eisen.'
+
+  - typ: mc
+    stufe: standard
+    frage: Welche Angaben musst du bei der Auswahl einer Speicherdrossel für einen Schaltwandler prüfen?
+    optionen:
+      - text: Sättigungsstrom $I_\mathrm{sat}$ größer als der Spitzenstrom
+        richtig: true
+      - text: thermischer Strom $I_\mathrm{rms}$ größer als der Effektivstrom
+        richtig: true
+      - text: 'Gleichstromwiderstand $R_\mathrm{DC}$ (Kupferverluste)'
+        richtig: true
+      - text: Je größer die Induktivität, desto besser – sonst nichts
+    erklaerung: >-
+      Eine Drossel muss zum Betriebspunkt passen: Sie darf nicht sättigen ($I_\mathrm{sat}$), nicht zu heiß werden ($I_\mathrm{rms}$)
+      und soll wenig Verluste haben ($R_\mathrm{DC}$). Eine zu große Induktivität hat oft kleinere Ströme und passt nicht zum Regler.
+
+  - typ: zahl
+    stufe: grundlagen
+    frage: 'Ein Ferritkern hat $A_\mathrm{L} = 160\,\mathrm{nH}$. Welche Induktivität hat eine Wicklung mit 25 Windungen (in µH)?'
+    loesung: 100
+    einheit: µH
+    toleranz: 2
+    erklaerung: '$L = A_\mathrm{L} N^2 = 160\,\mathrm{nH} \cdot 625 = 100\,\mu\mathrm{H}$. Typischer Fehler: mit $N$ statt $N^2$ rechnen (4 µH).'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Eine Drossel mit $L = 47\,\mu\mathrm{H}$ und $N = 15$ Windungen auf einem Kern mit $A_\mathrm{e} = 40\,\mathrm{mm^2}$ führt den Spitzenstrom 3 A. Wie groß ist die Spitzenflussdichte (in T)?'
+    loesung: 0.235
+    einheit: T
+    toleranz: 2
+    erklaerung: '$\hat{B} = \dfrac{L I}{N A_\mathrm{e}} = \dfrac{47\,\mu\mathrm{H} \cdot 3\,\mathrm{A}}{15 \cdot 40 \cdot 10^{-6}\,\mathrm{m^2}} \approx 0{,}235\,\mathrm{T}$ – für Ferrit noch zulässig (Grenze etwa 0,3 T).'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: Beim Messen des Stromanstiegs in einer Drossel knickt die Kurve ab 2,8 A steil nach oben. Was bedeutet das?
+    optionen:
+      - text: Der Kern beginnt zu sättigen – die Induktivität bricht ein, der Strom steigt immer schneller.
+        richtig: true
+      - text: Die Freilaufdiode leitet.
+      - text: Der Shunt ist zu groß.
+      - text: Die Induktivität steigt mit dem Strom.
+    erklaerung: Aus $\mathrm{d}i/\mathrm{d}t = U/L$ folgt – wird $L$ kleiner, wird der Anstieg steiler. Den Sättigungsstrom liest man dort ab, wo die Steigung um 10 … 30 % gewachsen ist.
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum bricht die differentielle Induktivität früher ein als die statische?'
+    optionen:
+      - text: 'Sie ist die Steigung der Kennlinie, und die Steigung nimmt in der Sättigung zuerst ab.'
+        richtig: true
+      - text: 'Sie enthält zusätzlich den Wicklungswiderstand.'
+      - text: 'Sie wird nur bei hohen Frequenzen gemessen.'
+      - text: 'Sie hängt vom Drahtdurchmesser ab.'
+    erklaerung: '$L_\mathrm{diff}$ bestimmt den Stromanstieg. Der gesamte Fluss (und damit $L_\mathrm{stat}$) wächst noch weiter, nur immer langsamer.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Was bestimmt beim Transformator die Flussdichte im Kern?'
+    optionen:
+      - text: 'Spannung, Frequenz und Windungszahl'
+        richtig: true
+      - text: 'der Laststrom der Sekundärseite'
+      - text: 'der Drahtquerschnitt'
+      - text: 'die Umgebungstemperatur'
+    erklaerung: 'Die Spannungszeitfläche einer Halbperiode muss durch die Flussänderung aufgebracht werden: $\hat{B} = U/(4 f N A_\mathrm{e})$ bei Rechteckspannung.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'An einem Transformator misst du 1,0 mH bei offener und 19 µH bei kurzgeschlossener Sekundärseite. Wie groß ist der Kopplungsfaktor?'
+    loesung: 0.990
+    einheit: ''
+    toleranz:  0.3
+    erklaerung: '$k = \sqrt{1 - 19\,\mathrm{\mu H}/1\,\mathrm{mH}} = 0{,}990$'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Welche Messung zeigt den Sättigungsstrom einer Drossel?'
+    optionen:
+      - text: 'ein kurzer Spannungspuls, bei dem man den Stromanstieg beobachtet'
+        richtig: true
+      - text: 'das LCR-Meter bei 1 kHz'
+      - text: 'das Multimeter im Widerstandsbereich'
+      - text: 'die Resonanzmessung mit einem Kondensator'
+    erklaerung: 'LCR-Meter und Resonanzmessung arbeiten mit sehr kleinem Strom. Die Sättigung sieht man nur beim echten Betriebsstrom.'

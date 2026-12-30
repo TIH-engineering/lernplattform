@@ -12,6 +12,7 @@ import Differenz from '../../../assets/elektronik/opv-differenz.svg';
 import Integrator from '../../../assets/elektronik/opv-integrator.svg';
 import Transimpedanz from '../../../assets/elektronik/opv-transimpedanz.svg';
 import Schmitt from '../../../assets/elektronik/opv-schmitt-trigger.svg';
+import BPegelanpassung from '../../../assets/mtrs/pegelanpassung.svg';
 
 ## 1 · Was ist ein Operationsverstärker?
 
@@ -155,6 +156,21 @@ Nur die **Differenz** wird verstärkt, eine gemeinsame Spannung beider Eingänge
 wird unterdrückt – vorausgesetzt, die Widerstandsverhältnisse stimmen genau. Der **Instrumentenverstärker** (drei OPVs) verbessert
 das und hat sehr hohe Eingangswiderstände: $V = 1 + \dfrac{2R}{R_\mathrm{G}}$ (Messbrücken, Dehnungsmessstreifen, EKG).
 
+### Pegelanpassung für den A/D-Umsetzer
+
+Ein Signal von −10 … +10 V soll an einen Umsetzer mit 0 … 3 V. Man muss es also **verkleinern und verschieben**: $u_\mathrm{a} = 0{,}15 \cdot u_\mathrm{e} + 1{,}5\,\mathrm{V}$.
+
+<Abbildung bild={BPegelanpassung} unterschrift="Drei Widerstände verkleinern und verschieben das Signal, der Spannungsfolger entkoppelt es" />
+
+Am Knoten addieren sich die Ströme. Mit $R_\mathrm{p} = R_1 \parallel R_2 \parallel R_3$ gilt:
+
+$$
+u_\mathrm{a} = R_\mathrm{p} \left( \frac{u_\mathrm{e}}{R_1} + \frac{U_\mathrm{ref}}{R_2} \right)
+$$
+
+Kontrolle mit den Grenzfällen: $R_\mathrm{p} = 15\,\mathrm{k\Omega}$; bei $+10\,\mathrm{V}$ ergibt sich $15\,\mathrm{k\Omega} \cdot (0{,}1 + 0{,}1)\,\mathrm{mA} = 3\,\mathrm{V}$, bei
+$-10\,\mathrm{V}$ genau 0 V. Kommt $U_\mathrm{ref}$ aus derselben Referenz wie der Umsetzer, kürzen sich deren Fehler weitgehend heraus.
+
 ### Integrierer und Differenzierer
 
 <Abbildung bild={Integrator} unterschrift="Integrierer: Kondensator im Rückkopplungszweig" />
@@ -193,7 +209,8 @@ Die Fotodiode „sieht“ 0 V Spannung – sie arbeitet sehr linear und schnell.
 
 Ohne Rückkopplung vergleicht der OPV zwei Spannungen: Ist $U_+ > U_-$, geht der Ausgang an die positive, sonst an die negative
 Sättigungsgrenze. Das Ergebnis ist ein **digitales** Signal. Problem: Bei verrauschten oder langsamen Signalen nahe der Schwelle
-schaltet der Ausgang mehrmals hin und her („Flattern“). Für Komparatoraufgaben gibt es eigene, schnellere ICs (z. B. LM393).
+schaltet der Ausgang mehrmals hin und her („Flattern“). Eigene Komparator-ICs, ihre Kennwerte und der Fensterkomparator stehen bei
+[Komparator und Frequenzmessung](/frequenzmessung/theorie/).
 
 ### Schmitt-Trigger (Komparator mit Hysterese)
 
@@ -254,6 +271,22 @@ $$
 Wegen kleiner Unsymmetrien liefert ein realer OPV auch bei $U_\mathrm{d} = 0$ eine kleine Ausgangsspannung – sie entspricht einer
 **Offsetspannung** am Eingang (µV … mV), die mit der Verstärkung mitverstärkt wird. Präzisionsschaltungen verwenden Offset-arme OPVs
 oder einen Abgleich.
+
+Drei Kennwerte gehören zusammen:
+
+| Kennwert | Wirkung | wichtig bei |
+| --- | --- | --- |
+| **Offsetspannung** $U_\mathrm{OS}$ | wird immer mit $1 + R_2/R_1$ verstärkt – auch beim invertierenden Verstärker | Signalen im Millivoltbereich |
+| **Eingangsruhestrom** $I_\mathrm{B}$ | erzeugt am Quellwiderstand den Fehler $I_\mathrm{B} \cdot R_\mathrm{Q}$ | hochohmigen Quellen (pH-Sonde, Fotodiode) |
+| **Drift** | Offset ändert sich mit der Temperatur (µV/K) | großen Temperaturschwankungen |
+
+Bipolare Typen (LM358) haben Ruheströme im nA-Bereich, JFET- und CMOS-Typen im pA-Bereich. Einen „besten“ OPV gibt es nicht: Auswählen heißt, zuerst Versorgung und Ein-/Ausgangsbereich
+zu prüfen, dann Offset, Ruhestrom, GBW und Slew-Rate mit den **Maximalwerten** nachzurechnen.
+
+### Kapazitive Last
+
+Lange Kabel, große Kondensatoren oder der Eingang eines A/D-Umsetzers wirken wie ein Kondensator am Ausgang. Zusammen mit dem Ausgangswiderstand des OPV dreht er die Phase weiter – die Schaltung schwingt
+über („klingelt“) oder schwingt dauernd. Abhilfe: ein kleiner Widerstand (47 … 100 Ω) **in Reihe zum Ausgang**, außerhalb der Gegenkopplung.
 
 ### Versorgung
 

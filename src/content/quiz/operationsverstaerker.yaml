@@ -147,3 +147,25 @@ fragen:
     loesung: 4
     einheit: V
     erklaerung: '$U_\mathrm{T\pm} = \pm 0{,}2 \cdot 10\,\mathrm{V} = \pm 2\,\mathrm{V}$ → Hysterese 4 V.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein Spannungsfolger mit langem Kabel am Ausgang schwingt über. Was hilft?'
+    optionen:
+      - text: 'ein kleiner Widerstand in Reihe zum Ausgang, außerhalb der Gegenkopplung'
+        richtig: true
+      - text: 'ein Kondensator direkt am Ausgang nach Masse'
+      - text: 'eine größere Verstärkung einstellen und die Versorgung senken'
+      - text: 'den Abblockkondensator entfernen'
+    erklaerung: 'Das Kabel ist eine kapazitive Last. 47 … 100 Ω in Reihe trennen sie vom OPV; ein zusätzlicher Kondensator macht es schlimmer.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein LM358 an 5 V soll 4,2 V ausgeben. Was passiert?'
+    optionen:
+      - text: 'Der Ausgang bleibt bei etwa 3,5 V stehen.'
+        richtig: true
+      - text: 'Es funktioniert, solange der Strom klein ist.'
+      - text: 'Der Ausgang geht auf 5 V.'
+      - text: 'Der OPV wird zerstört.'
+    erklaerung: 'Sein Ausgang reicht nur bis etwa 1,5 V unter die Versorgung. Dafür braucht man einen Rail-to-Rail-Typ.'

@@ -1,0 +1,110 @@
+titel: Digitale Regelung
+fragen:
+  - typ: mc
+    stufe: vertiefung
+    frage: Warum verschlechtert eine zu große Abtastzeit die Stabilität eines digitalen Regelkreises?
+    optionen:
+      - text: Das Halten der Stellgröße wirkt wie eine Totzeit von etwa $T_\mathrm{s}/2$ und kostet Phasenreserve.
+        richtig: true
+      - text: Weil der A/D-Umsetzer dann weniger Bits hat.
+      - text: Weil der I-Anteil dann null wird.
+      - text: Die Abtastzeit hat keinen Einfluss auf die Stabilität.
+    erklaerung: 'Faustregel: $\omega_\mathrm{D} T_\mathrm{s} \leq 0{,}1 \dots 0{,}2$, damit der Phasenverlust klein bleibt.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein Regler mit $T_\mathrm{s} = 2\,\mathrm{ms}$ gibt die Stellgröße erst im nächsten Takt aus. Wie groß ist die gesamte Verzögerung in ms?'
+    loesung: 3
+    einheit: 'ms'
+    toleranz: 1
+    erklaerung: 'Halteglied $T_\mathrm{s}/2 = 1\,\mathrm{ms}$ plus ein Takt = $1{,}5\,T_\mathrm{s} = 3\,\mathrm{ms}$'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Die Durchtrittsfrequenz ist $\omega_\mathrm{D} = 100\,\mathrm{s^{-1}}$, die Verzögerung 3 ms. Wie viel Grad Phasenreserve gehen verloren?'
+    loesung: 17.2
+    einheit: '°'
+    toleranz: 2
+    erklaerung: '$100 \cdot 0{,}003\,\mathrm{rad} = 0{,}3\,\mathrm{rad} = 17{,}2°$'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein PT1-Glied mit $T = 1\,\mathrm{s}$ wird mit $T_\mathrm{s} = 0{,}1\,\mathrm{s}$ abgetastet. Wo liegt der Pol in der z-Ebene?'
+    loesung: 0.905
+    einheit: ''
+    toleranz: 1
+    erklaerung: '$a = e^{-0{,}1} = 0{,}905$'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Wann ist ein digitales System stabil?'
+    optionen:
+      - text: 'wenn alle Pole im Einheitskreis liegen'
+        richtig: true
+      - text: 'wenn alle Pole links der imaginären Achse der z-Ebene liegen'
+      - text: 'wenn alle Pole reell sind'
+      - text: 'wenn alle Pole außerhalb des Einheitskreises liegen'
+    erklaerung: 'Der Betrag jedes Pols muss kleiner als 1 sein. Die Regel „linke Halbebene“ gehört zur s-Ebene.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum gehört der Regler in einen Timer-Interrupt und nicht in die Hauptschleife?'
+    optionen:
+      - text: 'Nur so ist die Abtastzeit konstant.'
+        richtig: true
+      - text: 'Weil Interrupts schneller rechnen.'
+      - text: 'Weil der A/D-Umsetzer in der Hauptschleife nicht funktioniert.'
+      - text: 'Weil sonst keine Gleitkommazahlen erlaubt sind.'
+    erklaerung: 'I-Anteil und Verzögerung hängen von $T_\mathrm{s}$ ab. Schwankt der Takt, schwankt das Verhalten.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein Istwert pendelt gleichmäßig, die PWM springt immer zwischen denselben zwei Werten. $K_\mathrm{P}$ zu halbieren ändert daran nichts. Was ist es?'
+    optionen:
+      - text: 'ein Grenzzyklus durch zu grobe Stufen der Stellgröße'
+        richtig: true
+      - text: 'ein instabiler Regelkreis'
+      - text: 'Rauschen des Sensors'
+      - text: 'ein Windup des I-Anteils'
+    erklaerung: 'Der nötige Stellwert liegt zwischen zwei Stufen. Abhilfe: feinere PWM oder eine passend bemessene Totzone.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Zwei `int16_t`-Werte (30 000 und 10 000) werden addiert und in einem `int16_t` gespeichert. Was ist richtig?'
+    optionen:
+      - text: 'mit int32_t addieren, auf den erlaubten Bereich begrenzen, dann zurückwandeln'
+        richtig: true
+      - text: 'einfach addieren, der Compiler begrenzt automatisch'
+      - text: 'nach dem Speichern prüfen, ob das Ergebnis negativ ist'
+      - text: 'beide Werte vorher auf 0 setzen'
+    erklaerung: 'Die Summe 40 000 passt nicht in 16 Bit mit Vorzeichen (höchstens 32 767). Nach dem Überlauf ist es zu spät.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Eine PT1-Strecke hat $b = 0{,}25$ in der Differenzengleichung. Welche erste Stellgröße braucht ein Dead-Beat-Regler für einen Sollwertsprung von 1?'
+    loesung: 4
+    einheit: ''
+    toleranz: 1
+    erklaerung: '$u_0 = 1/b = 4$'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Ein Dead-Beat-Regler wurde ohne Rechenverzögerung entworfen, die Stellgröße kommt aber einen Takt später. Was passiert?'
+    optionen:
+      - text: 'Der Kreis schwingt dauernd.'
+        richtig: true
+      - text: 'Er braucht nur einen Takt länger.'
+      - text: 'Er wird genauer.'
+      - text: 'Es bleibt eine kleine Regelabweichung.'
+    erklaerung: 'Die Pole liegen dann genau auf dem Einheitskreis. Die Verzögerung muss im Entwurf berücksichtigt werden.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Der Fühler einer Heizung rutscht aus der Halterung und misst Raumtemperatur. Welche Prüfung im Programm erkennt das?'
+    optionen:
+      - text: 'volle Heizleistung, aber die Temperatur steigt nicht'
+        richtig: true
+      - text: 'Messwert außerhalb des Bereichs'
+      - text: 'Messwert ändert sich zu schnell'
+      - text: 'Der A/D-Umsetzer liefert 4095'
+    erklaerung: 'Der Wert ist plausibel, nur falsch. Darum prüft man die **Wirkung** und baut zusätzlich einen Übertemperaturschalter ein.'

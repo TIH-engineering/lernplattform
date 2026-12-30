@@ -2,8 +2,8 @@
 title: Reglertypen
 description: Unstetige Regler (Zweipunktregler mit Hysterese), stetige Regler P, I, PI, PD und PID mit Gleichungen und Sprungantworten, bleibende Regelabweichung beim P-Regler, Wirkung der Anteile, Stellgrößenbegrenzung, analoge Realisierung mit Operationsverstärker, Kaskadenregelung.
 sidebar:
-  label: 4 · Reglertypen
-  order: 4
+  label: 1 · Reglertypen
+  order: 1
 ---
 
 import Abbildung from '../../../../components/Abbildung.astro';
@@ -17,7 +17,8 @@ er nicht ständig umschaltet, hat er eine **Hysterese** (Schaltdifferenz) – wi
 - Beispiele: Bügeleisen, Kühlschrank, Wasserkocher, einfache Heizungsthermostate.
 - Die Regelgröße **pendelt** dauernd um den Sollwert. Die Schwankungsbreite ist größer als die Hysterese, weil die Strecke
   verzögert reagiert und nach dem Umschalten noch weiterläuft.
-- Kleine Hysterese → kleine Schwankung, aber häufiges Schalten (Verschleiß von Relais und Verdichtern).
+- Kleine Hysterese → kleine Schwankung, aber häufiges Schalten (Verschleiß von Relais und Verdichtern). Ein durchgerechnetes Beispiel steht
+  bei [Reale Grenzen](/reglerentwurf/theorie/nichtlinear/#zweipunktregler-berechnen).
 
 Für genauere Regelungen braucht man **stetige** Regler, deren Stellgröße beliebige Werte annehmen kann.
 
@@ -68,10 +69,10 @@ bleibende Abweichung – die Strecke integriert selbst.
 Jedes Stellglied hat Grenzen: Ein Ventil ist maximal ganz offen, ein PWM-Tastgrad maximal 100 %. Fordert der Regler mehr, wird
 die Stellgröße begrenzt, und der Kreis ist vorübergehend „offen“. Der I-Anteil wächst dann trotzdem weiter
 (**Windup**) und führt später zu großem Überschwingen. Gute Regler stoppen in diesem Fall den I-Anteil
-(**Anti-Windup**, siehe [Digitale Regelung](/regelungstechnik/theorie/digitale-regelung/)).
+(**Anti-Windup**, siehe [Reale Grenzen](/reglerentwurf/theorie/nichtlinear/#windup)).
 
 :::tip[Probiere es aus]
-Stelle Regler, Strecke, Störung und Begrenzung ein und beobachte die Sprungantwort. → [Regler-Labor](/regelungstechnik/interaktiv/#regler-labor)
+Stelle Regler, Strecke, Störung und Begrenzung ein und beobachte die Sprungantwort. → [Regler-Labor](/reglerentwurf/interaktiv/#regler-labor)
 :::
 
 ## Analoge Regler mit Operationsverstärker
@@ -83,9 +84,8 @@ Regler lassen sich mit OPV-Schaltungen aufbauen (Grundschaltungen siehe [Operati
 - **PI-Regler:** invertierender Verstärker mit $R_2$ **in Reihe** mit $C$ in der Rückführung: $K_\mathrm{P} = R_2/R_1$,
   $T_\mathrm{N} = R_2 C$.
 
-Ein Subtrahierer bildet vorher die Regelabweichung $e = w - r$. Analoge Regler sind sehr schnell (z. B. in Schaltnetzteilen,
-siehe [Leistungselektronik](/leistungselektronik/)), heute werden aber die meisten Regler digital in einem Mikrocontroller
-gerechnet.
+Schaltung, Bemessung und Fehlerquellen stehen bei [Analoge Regler mit OPV](/reglerentwurf/theorie/analoge-regler/). Heute werden die
+meisten Regler [digital](/digitale-regelung/) in einem Mikrocontroller gerechnet.
 
 ## Kaskadenregelung
 

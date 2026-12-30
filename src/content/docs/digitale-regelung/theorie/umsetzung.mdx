@@ -1,0 +1,136 @@
+---
+title: "Vom Entwurf zum Programm"
+description: "Euler und Tustin im Vergleich, PI-Regler in Geschwindigkeitsform, Programmstruktur mit Timer-Interrupt, Skalierung, Rechenzeit und Jitter, Festkomma und Überlauf, Grenzzyklen und Totzone, Sensorprüfung, Regler testen."
+sidebar:
+  label: 3 · Umsetzung
+  order: 3
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BHalteglied from '../../../../assets/mtrs/halteglied.svg';
+import BGrenzzyklus from '../../../../assets/mtrs/grenzzyklus.svg';
+
+Ein richtig berechneter Regler kann an seiner Umsetzung scheitern: falsche Skalierung, schwankender Takt, zu grobe Zahlen. Diese Seite geht den Weg vom Entwurf bis zum geprüften Programm.
+
+## Integral ist nicht gleich Integral
+
+| Verfahren | Ersatz für das Integral | Eigenschaft |
+| --- | --- | --- |
+| Euler vorwärts | $S_k = S_{k-1} + T_\mathrm{s}\,e_{k-1}$ | einfach, kann bei großem $T_\mathrm{s}$ instabil werden |
+| Euler rückwärts | $S_k = S_{k-1} + T_\mathrm{s}\,e_k$ | bleibt stabil, der Standard in einfachen Programmen |
+| Tustin (Trapez) | $S_k = S_{k-1} + T_\mathrm{s}\,\dfrac{e_k + e_{k-1}}{2}$ | am genauesten bei glatten Verläufen |
+
+Bei kleiner Abtastzeit ($\omega_\mathrm{D} T_\mathrm{s} < 0{,}2$) ist der Unterschied winzig. Die **Verzögerung** durch Halteglied und Rechenzeit ist fast immer der größere Effekt.
+
+## PI-Regler in Geschwindigkeitsform
+
+Statt $u$ jedes Mal neu zu berechnen, addiert man nur die **Änderung**:
+
+$$
+u_k = u_{k-1} + q_0\,e_k + q_1\,e_{k-1}
+$$
+
+| Verfahren | $q_0$ | $q_1$ |
+| --- | --- | --- |
+| Euler rückwärts | $K_\mathrm{P}\left(1 + \dfrac{T_\mathrm{s}}{T_\mathrm{N}}\right)$ | $-K_\mathrm{P}$ |
+| Tustin | $K_\mathrm{P}\left(1 + \dfrac{T_\mathrm{s}}{2 T_\mathrm{N}}\right)$ | $-K_\mathrm{P}\left(1 - \dfrac{T_\mathrm{s}}{2 T_\mathrm{N}}\right)$ |
+
+<Kasten typ="achtung" titel="Nicht runden!">
+
+Der ganze I-Anteil steckt in der kleinen Summe $q_0 + q_1 = K_\mathrm{P} \cdot T_\mathrm{s}/T_\mathrm{N}$. Wer $q_0$ und $q_1$ auf zwei Nachkommastellen rundet, verändert die Nachstellzeit stark.
+
+</Kasten>
+
+Der Vorteil: Speichert man das **begrenzte** $u_k$, ist das Anti-Windup schon eingebaut. Die Form mit getrenntem I-Anteil steht auf der Seite [Digitaler Regelkreis](/digitale-regelung/theorie/abtastregelkreis/#pi-regler-in-c-mit-anti-windup).
+
+## Fester Takt
+
+```c
+volatile float sollwert = 0.0f;      // kommt aus der Hauptschleife
+
+void timer_isr(void)                 // genau alle TS Sekunden
+{
+    float x = adc_lesen() * K_ADC;   // 1. messen, in Einheiten umrechnen
+    float u = pi_regler(sollwert, x);// 2. rechnen
+    pwm_setzen(u);                   // 3. sofort ausgeben
+}
+```
+
+- **Alles andere** (Display, Taster, UART) läuft in der Hauptschleife.
+- Keine Wartezeiten in der Interrupt-Routine. Ziel: Rechenzeit unter 50 % von $T_\mathrm{s}$.
+- **Jitter** (schwankender Takt) ist schlimmer als eine feste Verzögerung, denn er lässt sich nicht einrechnen.
+- Messen kostet eine Zeile: Am Anfang der Routine einen Pin auf 1, am Ende auf 0 setzen. Das Oszilloskop zeigt Rechenzeit **und** Abtastzeit.
+
+**Verzögerung zusammenzählen:** Halteglied $T_\mathrm{s}/2$ + Umsetzung + Rechnung + Ausgabe + Filter im Sensor. Wird erst im nächsten Takt ausgegeben, sind es $1{,}5\,T_\mathrm{s}$. Der Phasenverlust ist $\omega_\mathrm{D} \cdot T_\mathrm{t}$ (in rad, mal 57,3 in Grad).
+
+<Abbildung bild={BHalteglied} unterschrift="Halten verzögert im Mittel um eine halbe Abtastzeit" />
+
+## Zahlen mit begrenzter Länge
+
+Mit Gleitkommaeinheit nimmst du `float`. Ohne sie rechnet man oft in **Festkomma**: Eine 16-Bit-Zahl wird als Bruch gelesen.
+
+- **Q15:** Ganzzahl geteilt durch $2^{15} = 32\,768$. Bereich −1 bis 0,99997. Beispiel: 0,25 ist als 8192 gespeichert.
+- Multiplizieren: $0{,}25 \cdot 0{,}6 \rightarrow 8192 \cdot 19\,661 = 161\,062\,912$ (32 Bit!), dann um 15 Bit nach rechts → 4915 = 0,15.
+
+```c
+int16_t sat16(int32_t v)
+{
+    if (v > INT16_MAX) return INT16_MAX;
+    if (v < INT16_MIN) return INT16_MIN;
+    return (int16_t)v;
+}
+
+int16_t mul_q15(int16_t a, int16_t b)
+{
+    int32_t p = (int32_t)a * b;              // breiter rechnen
+    return sat16((p + (1 << 14)) >> 15);     // runden, schieben, begrenzen
+}
+```
+
+<Kasten typ="merke" titel="Reihenfolge beim Rechnen mit ganzen Zahlen">
+
+Zuerst **breiter** rechnen, dann **begrenzen**, dann erst in den schmalen Typ zurück. Nach dem Überlauf ist es zu spät: Aus Vollgas wird Vollbremsung.
+
+</Kasten>
+
+**Pole nahe 1 brauchen viele Bits.** Ein Filter mit $T = 5\,\mathrm{s}$ und $T_\mathrm{s} = 2\,\mathrm{ms}$ hat $a = 0{,}9996$. In Q15 gerundet wird daraus $T = 5{,}04\,\mathrm{s}$ – gut. Mit nur 8 Nachkommabits wird $a$ zu genau 1: Das Filter **friert ein**.
+
+## Grenzzyklen
+
+Liegt der nötige Stellwert zwischen zwei PWM-Stufen, kann ihn der I-Anteil nie treffen. Er wechselt dauernd hin und her – hörbar als Pfeifen oder sichtbar als Zittern.
+
+<Abbildung bild={BGrenzzyklus} unterschrift="PI-Regler mit grober Stellgröße (Stufen von 0,1) und Sollwert 0,35" />
+
+| Beobachtung | Grenzzyklus | Rauschen | instabiler Kreis |
+| --- | --- | --- | --- |
+| Verlauf | gleichmäßig, feste Periode | zufällig | wächst bis zur Begrenzung |
+| Stellgröße | springt zwischen 2 Stufen | zittert | volle Ausschläge |
+| $K_\mathrm{P}$ halbieren | bleibt | wird kleiner | verschwindet |
+
+**Vorbeugen:** Eine PWM-Stufe soll am Istwert **weniger** bewirken als eine Stufe des A/D-Umsetzers. Den Integrator mit mehr Bits führen als die Ausgabe.
+
+**Totzone:** Man setzt $e = 0$, solange $\lvert e \rvert$ kleiner als $e_0$ ist. Sie hilft nur, wenn ein erreichbarer Ruhepunkt in ihr liegt: $e_0 > K_\mathrm{S} \cdot \Delta u/2$. Im Bild ist die Grenze 0,05. Mit 0,02 wird die Schwingung sogar **größer**, mit 0,06 herrscht Ruhe – mit 0,05 bleibender Abweichung.
+
+## Dem Sensor nicht blind vertrauen
+
+Der gefährlichste Messwert ist nicht der unsinnige, sondern der **falsche, der plausibel aussieht**. Vier Prüfungen kosten fast nichts:
+
+1. **Bereich:** Werte nahe 0 oder am Endwert bedeuten Kurzschluss oder Kabelbruch.
+2. **Änderung:** schneller, als es physikalisch möglich ist?
+3. **Wirkung:** volle Stellgröße, aber der Istwert reagiert nicht → Fühler gelöst.
+4. **Lebenszeichen:** Kommt wirklich ein **neuer** Wert? Dazu ein Watchdog für das Programm.
+
+Bei einem Fehler: Ausgang in den sicheren Zustand und **verriegeln**. Wo es gefährlich werden kann, braucht es zusätzlich eine Abschaltung **ohne** Software.
+
+## Prüfen, bevor es warm wird
+
+| Schritt | Was? |
+| --- | --- |
+| 1 | Regler allein: Testfolge (z. B. $e = 1, 1, 1 \dots$) am PC und mit der Handrechnung vergleichen |
+| 2 | Regler-Code am PC gegen das Streckenmodell laufen lassen (Software-in-the-Loop) |
+| 3 | Takt und Rechenzeit am Pin messen |
+| 4 | Kreis schließen: kleine Verstärkung, enge Begrenzung, Aus-Schalter griffbereit |
+| 5 | Grenzfälle: große Sprünge, Störung, Sensor abziehen |
+
+Weichen Messung und Simulation voneinander ab, ist entweder das Modell oder das Programm falsch. Beides muss geklärt werden, bevor es weitergeht.

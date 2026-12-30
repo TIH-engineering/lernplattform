@@ -1,11 +1,13 @@
 ---
 title: Praxisbeispiele – Digitale Messtechnik und Laborgeräte
-description: Mikrocontroller misst Akkuspannung, Tastkopf abgleichen, Netzspannung sicher am Oszilloskop darstellen, Aliasing im Video und am Oszilloskop, Frequenzspektrum mit dem Smartphone, Funktionsgenerator am Verstärker.
+description: "Praxisbeispiele: Akkuspannung mit dem Mikrocontroller messen · Tastkopf abgleichen · Netzspannung am Oszilloskop · Aliasing sichtbar machen · Frequenzspektrum mit dem Smartphone · Verstärker mit dem Funktionsgenerator prüfen · Fehlersuche: Der Mikrocontroller startet immer wieder neu · Zwei Kanäle, eine Masse."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
 import Loesung from '../../../components/Loesung.astro';
 import Netzsicherheit from '../../../components/Netzsicherheit.astro';
+import Abbildung from '../../../components/Abbildung.astro';
+import BSpannungseinbruch from '../../../assets/mtrs/spannungseinbruch.svg';
 
 ## Akkuspannung mit dem Mikrocontroller messen
 
@@ -114,5 +116,48 @@ Ein Audioverstärker (Eingangswiderstand 10 kΩ) soll mit 100 mV Effektivwert be
 1. $U_\mathrm{ss} = 2\sqrt{2} \cdot 100\,\mathrm{mV} \approx 283\,\mathrm{mV}$. Weil der Verstärker hochohmig ist (≈ Leerlauf), verdoppelt sich die Spannung gegenüber der Anzeige →
    am Generator **141 mVpp** einstellen (oder auf „High Z“ umstellen und 283 mVpp einstellen).
 2. Mit dem Oszilloskop direkt am Verstärkereingang messen (Vpp bzw. RMS-Messfunktion) – nicht der Anzeige des Generators blind vertrauen.
+
+</Loesung>
+
+## Fehlersuche: Der Mikrocontroller startet immer wieder neu
+
+<Stufe wert="standard" />
+
+<Abbildung bild={BSpannungseinbruch} unterschrift="Versorgung des Mikrocontrollers am Oszilloskop: 1 V/Div, 2 ms/Div" />
+
+Ein Mikrocontroller braucht mindestens 4,3 V. Das Multimeter zeigt 4,9 V, trotzdem startet er immer wieder neu. Das Oszilloskopbild zeigt seine Versorgung
+(1 V/Div, 2 ms/Div, Nulllinie am unteren Rand).
+
+1. Warum bemerkt das Multimeter nichts?
+2. Lies den kleinsten Wert und den Abstand der Einbrüche ab.
+3. Mit welcher Trigger-Einstellung fängt man auch einen **einzelnen** Einbruch ein?
+4. Was könnte die Ursache sein, was hilft?
+
+<Loesung>
+
+1. Es zeigt den **Mittelwert** über viele Millisekunden. Kurze Einbrüche verändern ihn kaum.
+2. Kleinster Wert etwa 3,4 V (3,4 Kästchen), Abstand 2 Kästchen = 4 ms.
+3. **Fallende Flanke**, Triggerpegel etwa 4,3 V, Modus **Single** (oder Normal). Bei „Auto“ zeichnet das Gerät ständig neu, und der Einbruch huscht vorbei.
+4. Alle 4 ms schaltet ein Verbraucher ein (Funkmodul, Motor, LED-Multiplexer). Hilfe: großer Stützkondensator direkt am Mikrocontroller, getrennte oder
+   dickere Zuleitung, stärkeres Netzteil.
+
+</Loesung>
+
+## Zwei Kanäle, eine Masse
+
+<Stufe wert="grundlagen" />
+
+Zwei Widerstände $R_1$ (oben) und $R_2$ (unten) liegen in Reihe an 12 V, der Minuspol des Netzgeräts ist geerdet. Ein Schüler will mit einem Oszilloskop die Spannung
+an $R_1$ messen und klemmt die Masse des Tastkopfs zwischen $R_1$ und $R_2$.
+
+1. Was passiert?
+2. Wie misst man die Spannung an $R_1$ richtig?
+
+<Loesung>
+
+1. Die Masseklemme ist über den Schutzleiter mit dem geerdeten Minuspol verbunden: $R_2$ wird **kurzgeschlossen**. An $R_1$ liegen plötzlich die vollen 12 V – die
+   Schaltung verhält sich falsch, im schlimmsten Fall brennt $R_1$ durch.
+2. Beide Tastköpfe mit der Masse an den Minuspol, Kanal 1 oben an $R_1$, Kanal 2 zwischen $R_1$ und $R_2$. Dann mit der Funktion **Math: CH1 − CH2** die Differenz
+   anzeigen. Oder einen Differenztastkopf verwenden.
 
 </Loesung>

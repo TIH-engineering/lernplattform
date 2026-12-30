@@ -96,3 +96,33 @@ fragen:
     loesung: 150
     einheit: mV
     erklaerung: '$U_\mathrm{H} = \beta \cdot \Delta U_\mathrm{a} = 0{,}03 \cdot 5\,\mathrm{V} = 150\,\mathrm{mV}$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein LM393 arbeitet an 3,3 V. Welche Schaltschwelle ist zulässig?'
+    optionen:
+      - text: '1,2 V'
+        richtig: true
+      - text: '2,4 V'
+      - text: '3,0 V'
+      - text: '3,3 V'
+    erklaerung: 'Der Eingangsbereich reicht nur bis etwa 1,5 V unter die Versorgung, also bis 1,8 V.'
+
+  - typ: zahl
+    stufe: grundlagen
+    frage: 'Ein Dreieck läuft von 0 V bis 4 V. Welcher Tastgrad (in %) ergibt sich mit einem Sollwert von 1 V?'
+    loesung: 25
+    einheit: '%'
+    toleranz: 1
+    erklaerung: '$D = (1 - 0)/(4 - 0) = 25\,\%$'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Was macht ein Fensterkomparator?'
+    optionen:
+      - text: 'Er meldet, ob eine Spannung zwischen zwei Grenzen liegt.'
+        richtig: true
+      - text: 'Er misst die Breite eines Pulses.'
+      - text: 'Er verstärkt nur Spannungen in einem Bereich.'
+      - text: 'Er erzeugt ein Dreiecksignal.'
+    erklaerung: 'Zwei Komparatoren prüfen die obere und die untere Grenze – zum Beispiel bei einer Akkuüberwachung.'

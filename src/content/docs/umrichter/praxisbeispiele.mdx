@@ -1,0 +1,158 @@
+---
+title: Praxisbeispiele – Umrichter und Energiefluss
+description: "Praxisbeispiele: Integrierte H-Brücke: DRV8212P · Rekuperation beim E-Scooter · Fehlersuche: Das Netzgerät schaltet beim Bremsen ab · Fehlersuche: Der Akku lädt nur bis 80 % · Wie lange warten? · Fehlersuche: Der FI löst aus, wenn der Umrichter startet · Balkonkraftwerk im Tagesverlauf."
+---
+
+import Stufe from '../../../components/Stufe.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+## Integrierte H-Brücke: DRV8212P
+
+<Stufe wert="standard" />
+
+Der **DRV8212P** von Texas Instruments ist eine komplette [H-Brücke](/umrichter/theorie/bruecken/) in einem Chip –
+für kleine Gleichstrommotoren, z. B. in Spielzeug, Schlössern oder Ventilen.
+
+**Im Chip stecken:** vier N-Kanal-Leistungs-MOSFETs, zwei Gate-Treiber, eine **Ladungspumpe**,
+Steuerlogik und Schutzschaltungen.
+
+| Kennwert | Wert (laut Datenblatt) |
+| --- | --- |
+| Motorversorgung VM | 0 … 11 V |
+| Logikversorgung VCC | 1,65 … 5,5 V |
+| Durchlasswiderstand High-Side + Low-Side | typ. 280 mΩ |
+| Spitzenstrom | 4 A (Überstromgrenze, **kein** Dauerstrom) |
+| Schutz | Unterspannung (UVLO), Überstrom, Übertemperatur |
+
+**So liest du das Blockdiagramm:** Links kommen Versorgung (VM, VCC), Schlafmodus (nSLEEP) und die
+Steuereingänge IN1/IN2 hinein. Die Logik steuert die beiden Halbbrücken an OUT1/OUT2, an denen der Motor hängt.
+
+**Aufgaben**
+
+1. Warum kann der DRV8212P den Motor auch mit 100 % Tastverhältnis betreiben, eine Bootstrap-Schaltung aber nicht?
+2. Der Motor zieht dauerhaft 1 A. Wie groß sind die Verluste in den beiden leitenden MOSFETs?
+3. Was bedeutet „4 A Spitzenstrom (kein Dauerstrom)“ für die Auswahl eines Motors?
+
+<Loesung>
+
+1. Er hat eine **Ladungspumpe**, die dauerhaft eine Gate-Spannung oberhalb von VM erzeugt. Ein Bootstrap-Kondensator
+   wird dagegen nur nachgeladen, wenn der Low-Side-Schalter leitet.
+2. Es leiten immer ein High-Side- und ein Low-Side-MOSFET in Reihe: $P = I^2 \cdot R = (1\,\mathrm{A})^2 \cdot 0{,}28\,\Omega = 0{,}28\,\mathrm{W}$.
+3. Bei 4 A schaltet der Überstromschutz ab. Der **Anlaufstrom** des Motors (Motor steht, nur Wicklungswiderstand
+   begrenzt) muss darunter liegen – und der Dauerstrom wird durch die Erwärmung des Chips begrenzt, nicht durch die 4 A.
+
+</Loesung>
+
+## Rekuperation beim E-Scooter
+
+<Stufe wert="standard" />
+
+Ein E-Scooter mit Fahrer (95 kg) bremst von 20 km/h auf null. Der Akku hat 280 Wh, 60 % der Bewegungsenergie kommen im Akku an.
+
+1. Wie viel Energie wird pro Bremsung zurückgewonnen?
+2. Wie viele Bremsungen wären nötig, um den Akku um 5 % zu laden?
+3. Warum darf mit vollem Akku nicht elektrisch gebremst werden?
+
+<Loesung>
+
+1. $W = \tfrac{1}{2} \cdot 95\,\mathrm{kg} \cdot (5{,}56\,\mathrm{m/s})^2 = 1{,}47\,\mathrm{kJ} = 0{,}41\,\mathrm{Wh}$, davon 60 %: $0{,}24\,\mathrm{Wh}$
+2. $0{,}05 \cdot 280\,\mathrm{Wh}/0{,}24\,\mathrm{Wh} \approx 57$ Bremsungen – bei kleinen Fahrzeugen bringt Rekuperation wenig Reichweite, schont aber die Bremsen.
+3. Der Akku kann nichts mehr aufnehmen, die Zellspannung stiege über den Ladeschluss. Das BMS sperrt das Laden, und die Zwischenkreisspannung schösse hoch. Darum braucht jeder Scooter zusätzlich eine mechanische Bremse.
+
+</Loesung>
+
+## Fehlersuche: Das Netzgerät schaltet beim Bremsen ab
+
+<Stufe wert="grundlagen" />
+
+Ein 24-V-Motor mit Schwungscheibe ($J = 2 \cdot 10^{-4}\,\mathrm{kg\,m^2}$) läuft mit 3000 min⁻¹ am Labornetzgerät. Beim Umkehren der Drehrichtung geht das Netzgerät auf Störung. Am Motortreiber sitzt ein Elko mit 1000 µF, der Treiber verträgt 45 V.
+
+1. Wie viel Energie steckt in der Schwungscheibe?
+2. Wie hoch stiege die Spannung am Elko im ungünstigsten Fall?
+3. Hilft eine Diode in der Zuleitung zum Netzgerät?
+4. Welche Lösungen sind sinnvoll?
+
+<Loesung>
+
+1. $\omega = 314\,\mathrm{s^{-1}}$ → $W = \tfrac{1}{2} J \omega^2 = 9{,}9\,\mathrm{J}$
+2. $U_2 = \sqrt{(24\,\mathrm{V})^2 + \dfrac{2 \cdot 9{,}9\,\mathrm{J}}{1000\,\mathrm{\mu F}}} = 143\,\mathrm{V}$. In Wirklichkeit geht viel im Ankerwiderstand verloren, aber 45 V sind schnell überschritten.
+3. Sie schützt das Netzgerät – die Spannung am Treiber steigt dadurch aber **noch höher**.
+4. Langsamer bremsen (Rampe), den Motor über die unteren Schalter kurzschließen (Energie wird im Motor zu Wärme), einen Bremschopper einbauen oder einen Akku als Versorgung verwenden. Ein größerer Elko allein müsste über 13 mF haben.
+
+</Loesung>
+
+## Fehlersuche: Der Akku lädt nur bis 80 %
+
+<Stufe wert="standard" />
+
+Ein E-Bike-Akku (10S) beendet das Laden bei 40,3 V statt 42 V. Die Anzeige bleibt bei rund 80 % stehen. Das BMS-Protokoll zeigt am Ladeende neun Zellgruppen mit 4,01 … 4,03 V und eine mit 4,20 V.
+
+1. Warum bricht das Ladegerät ab?
+2. Was kann das BMS tun?
+3. Nach mehreren Ausgleichsladungen sind alle Zellen gleich voll. Beim Entladen bricht dieselbe Zellgruppe jetzt als Erste ein. Was bedeutet das?
+
+<Loesung>
+
+1. Eine Zellgruppe hat 4,20 V erreicht. Das BMS muss abschalten, sonst würde sie überladen – obwohl die anderen noch Platz haben.
+2. **Balancing:** Es entlädt die volle Zellgruppe über einen Widerstand, bis die anderen aufgeholt haben. Mit wenigen 10 mA kann das viele Stunden dauern; das Ladegerät muss so lange angesteckt bleiben.
+3. Diese Gruppe hat **weniger Kapazität** oder mehr Innenwiderstand – sie ist gealtert. Sie wird beim Laden zuerst voll und beim Entladen zuerst leer. Balancing hilft dagegen nicht; das Paket gehört zum Fachbetrieb.
+
+Zellen einzeln tauschen oder das BMS überbrücken ist gefährlich.
+
+</Loesung>
+
+## Wie lange warten?
+
+<Stufe wert="grundlagen" />
+
+Auf einem Umrichter steht: „Nach dem Abschalten 5 Minuten warten“. Im Zwischenkreis sitzen 680 µF, sie waren auf 560 V geladen. Der Entladewiderstand hat 68 kΩ.
+
+1. Nach welcher Zeit ist die Spannung auf 60 V gefallen?
+2. Warum ist die Wartezeit auf dem Schild länger?
+3. Reicht Warten allein?
+
+<Loesung>
+
+1. $\tau = 68\,\mathrm{k\Omega} \cdot 680\,\mathrm{\mu F} = 46\,\mathrm{s}$ · $t = \tau \cdot \ln\dfrac{560}{60} = 103\,\mathrm{s}$
+2. Toleranzen von Kondensator und Widerstand, höhere Startspannung nach dem Bremsen, Sicherheitsreserve.
+3. Nein. Ist der Entladewiderstand unterbrochen, bleibt die Spannung sehr lange stehen. Fachkräfte stellen die Spannungsfreiheit deshalb immer mit einem geeigneten Prüfgerät fest.
+
+</Loesung>
+
+## Fehlersuche: Der FI löst aus, wenn der Umrichter startet
+
+<Stufe wert="standard" />
+
+In einer Werkstatt löst der FI-Schutzschalter immer dann aus, wenn ein neuer Frequenzumrichter eingeschaltet wird. Ein Kollege schlägt vor, den FI „probeweise“ zu überbrücken.
+
+1. Welche zwei grundsätzlichen Ursachen kommen in Frage?
+2. In welcher Reihenfolge geht man vor?
+3. Was hältst du vom Vorschlag des Kollegen?
+
+<Loesung>
+
+1. Ein **echter Isolationsfehler** (Motor, Kabel, Umrichter) oder **betriebsbedingte Ableitströme**: Netzfilter und lange geschirmte Motorkabel führen über ihre Kapazitäten Strom gegen Erde.
+2. Es gilt zuerst als echter Fehler: abschalten, Isolation von einer Elektrofachkraft messen lassen. Erst wenn sie in Ordnung ist, klärt man Filter, Kabellänge und den passenden FI-Typ (bei B6-Gleichrichtern oft Typ B) nach Herstellerangabe.
+3. Niemals überbrücken. Liegt wirklich ein Isolationsfehler vor, stünde das Maschinengehäuse unter Spannung – und niemand würde mehr geschützt.
+
+</Loesung>
+
+## Balkonkraftwerk im Tagesverlauf
+
+<Stufe wert="standard" />
+
+Zwei Module mit je 405 W speisen über einen Wechselrichter (höchstens 800 W, Wirkungsgrad 96 %) ins Hausnetz. Um 13 Uhr liefern die Module zusammen 620 W, der Haushalt braucht gerade 250 W.
+
+1. Welche Leistung und welcher Strom gehen ins Hausnetz (230 V, $\lambda = 1$)?
+2. Wohin fließt der Überschuss?
+3. Eine Wolke halbiert die Einstrahlung. Was ändert sich am Arbeitspunkt der Module?
+4. Warum schaltet das Gerät ab, wenn man den Stecker zieht?
+
+<Loesung>
+
+1. $0{,}96 \cdot 620\,\mathrm{W} = 595\,\mathrm{W}$ → $I = 595\,\mathrm{W}/230\,\mathrm{V} = 2{,}6\,\mathrm{A}$
+2. $595\,\mathrm{W} - 250\,\mathrm{W} = 345\,\mathrm{W}$ fließen ins öffentliche Netz.
+3. Der Strom halbiert sich ungefähr, die MPP-Spannung bleibt fast gleich. Das MPP-Tracking sucht den neuen Punkt in Bruchteilen von Sekunden bis Sekunden.
+4. Die Netzüberwachung erkennt, dass die Netzspannung fehlt, und stoppt die Brücke. Sonst stünden die Steckerstifte unter Spannung.
+
+</Loesung>

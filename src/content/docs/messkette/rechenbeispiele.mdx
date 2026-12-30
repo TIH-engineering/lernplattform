@@ -1,0 +1,79 @@
+---
+title: Rechenbeispiele – Messkette
+description: "Rechenbeispiele: Skalierung einer Strommessung · Fehlerbudget aufstellen · Welches Filter passt? · Schutzschwelle mit Toleranzen."
+---
+
+import Stufe from '../../../components/Stufe.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+## Skalierung einer Strommessung
+
+<Stufe wert="grundlagen" />
+
+Ein Shunt mit 2 mΩ misst Ströme von 0 bis 50 A. Der Strommessverstärker hat $V = 20$, der Umsetzer 10 Bit und 2,5 V Referenz.
+
+1. Welche Spannung liegt bei 50 A am Umsetzer, welcher Digitalwert ergibt sich?
+2. Welcher Strom entspricht einem Schritt?
+3. Bis zu welchem Strom reicht der Umsetzer?
+
+<Loesung>
+
+1. $50\,\mathrm{A} \cdot 2\,\mathrm{m\Omega} \cdot 20 = 2{,}0\,\mathrm{V}$ → $N = 2{,}0/2{,}5 \cdot 1024 = 819$
+2. Empfindlichkeit $40\,\mathrm{mV/A}$; $\dfrac{2{,}5\,\mathrm{V}/1024}{40\,\mathrm{mV/A}} = 61\,\mathrm{mA}$
+3. $2{,}5\,\mathrm{V}/40\,\mathrm{mV/A} = 62{,}5\,\mathrm{A}$ – 25 % Reserve, sofern der Verstärker so weit aussteuern kann.
+
+</Loesung>
+
+## Fehlerbudget aufstellen
+
+<Stufe wert="standard" />
+
+Eine Messkette hat folgende Fehlergrenzen, alle in Prozent vom Endwert: Shunt 1,0 · Verstärkung 0,5 · Offset 0,2 · Referenz 0,4 · Nichtlinearität 0,1.
+
+1. Berechne den ungünstigsten Fall und die Messunsicherheit $U$ (Erweiterungsfaktor 2).
+2. Du darfst **ein** Bauteil verbessern. Welches bringt am meisten?
+3. Was bleibt nach einer Zweipunktkalibrierung im Wesentlichen übrig?
+
+<Loesung>
+
+1. $F = 2{,}2\,\%$ · $U = 2 \cdot \sqrt{1{,}0^2 + 0{,}5^2 + 0{,}2^2 + 0{,}4^2 + 0{,}1^2}\,\%/\sqrt 3 = 2 \cdot 1{,}208\,\%/1{,}732 = 1{,}4\,\%$
+2. Den **Shunt**: Mit 0,1 % statt 1,0 % sinkt der ungünstigste Fall auf 1,3 %.
+3. Nur die Nichtlinearität (0,1 %) – dazu kommen Rauschen, Temperaturdrift und die Unsicherheit des Kalibriergeräts.
+
+</Loesung>
+
+## Welches Filter passt?
+
+<Stufe wert="vertiefung" />
+
+Ein Kraftsensor liefert Signale bis 20 Hz. Ein Umrichter streut 200 mV mit 10 kHz ein. Erlaubt sind höchstens 1 mV Reststörung und 1 % Fehler beim Nutzsignal.
+
+1. Welche Dämpfung in dB ist bei 10 kHz nötig?
+2. Welche Grenzfrequenz dürfte ein Tiefpass 1. Ordnung höchstens haben? Erfüllt er auch die Forderung beim Nutzsignal?
+3. Prüfe einen Butterworth-Tiefpass 2. Ordnung mit $f_\mathrm{g} = 100\,\mathrm{Hz}$: $\lvert \underline{H} \rvert = 1/\sqrt{1 + (f/f_\mathrm{g})^4}$.
+
+<Loesung>
+
+1. $20 \lg 200 = 46\,\mathrm{dB}$
+2. $f_\mathrm{g} \leq 10\,\mathrm{kHz}/200 = 50\,\mathrm{Hz}$. Bei 20 Hz: $1/\sqrt{1 + 0{,}4^2} = 0{,}928$ → 7 % Fehler – **nicht erfüllt**.
+3. 10 kHz: $(100)^{-2} = 10^{-4}$ → 0,02 mV ✓ · 20 Hz: $1/\sqrt{1 + 0{,}2^4} = 0{,}9992$ → 0,08 % ✓
+
+</Loesung>
+
+## Schutzschwelle mit Toleranzen
+
+<Stufe wert="vertiefung" />
+
+Eine Strommessung liefert 0,1 V/A (±1,5 %). Der Schutzkomparator hat eine Schwelle von 2,40 V aus einem Teiler (±1 %) an der Versorgung (±2 %) und ±5 mV Offset. Der Betrieb geht bis 20 A, der Verstärker steuert sicher bis 2,9 V aus.
+
+1. In welchem Bereich liegt die Schwelle in Volt?
+2. Bei welchen Strömen schaltet der Schutz frühestens und spätestens?
+3. Ist die Auslegung in Ordnung?
+
+<Loesung>
+
+1. $U_\mathrm{min} = 2{,}40\,\mathrm{V} \cdot 0{,}98 \cdot 0{,}99 - 5\,\mathrm{mV} = 2{,}32\,\mathrm{V}$ · $U_\mathrm{max} = 2{,}40\,\mathrm{V} \cdot 1{,}02 \cdot 1{,}01 + 5\,\mathrm{mV} = 2{,}48\,\mathrm{V}$
+2. $I_\mathrm{min} = 2{,}32\,\mathrm{V}/(0{,}1015\,\mathrm{V/A}) = 22{,}9\,\mathrm{A}$ · $I_\mathrm{max} = 2{,}48\,\mathrm{V}/(0{,}0985\,\mathrm{V/A}) = 25{,}2\,\mathrm{A}$
+3. Ja: immer über 20 A (keine Fehlauslösung) und die Schwelle immer unter 2,9 V (der Verstärker kommt sicher so weit).
+
+</Loesung>

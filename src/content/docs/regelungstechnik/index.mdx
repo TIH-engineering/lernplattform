@@ -1,53 +1,52 @@
 ---
-title: Regelungstechnik
-description: "Übersicht: Regelkreis und Blockschaltbild, Übertragungsglieder mit Sprungantwort und Bode-Diagramm, Streckenmodellierung, P-, I-, PI- und PID-Regler, Stabilität und Reglerentwurf, digitale Regelung mit Mikrocontroller."
+title: "Regelkreis und Strecken"
+description: "Übersicht: Steuerung und Regelung, Blockschaltbild, Übertragungsglieder mit Sprungantwort und Bode-Diagramm, Modell einer Regelstrecke aus Physik und Messung."
 sidebar:
   label: Übersicht
 ---
 
-import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Kasten from '../../../components/Kasten.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Der Backofen hält 180 °C, das Netzteil liefert genau 5 V, egal wie viel Strom gebraucht wird, der Tempomat hält die
-Geschwindigkeit auch am Berg: Hinter all dem steckt ein **Regelkreis**. Er misst ständig, wie weit der Istwert vom Sollwert
-entfernt ist, und greift so ein, dass die Abweichung verschwindet. Die Regelungstechnik verbindet alles, was es auf dieser
-Seite gibt: [Sensoren](/sensoren/) messen, [Aktuatoren](/aktuatoren/) stellen, [Operationsverstärker](/operationsverstaerker/)
-oder [Mikrocontroller](/programmierung/) rechnen.
+Der Backofen hält 180 °C, das Netzteil liefert genau 5 V, egal wie viel Strom gebraucht wird, der Tempomat hält die Geschwindigkeit auch am Berg: Hinter all dem steckt ein **Regelkreis**. Er misst ständig, wie weit der Istwert vom Sollwert entfernt ist, und greift so ein, dass die Abweichung verschwindet. Die Regelungstechnik verbindet fast alles auf dieser Seite: [Sensoren](/sensoren/) messen, [Aktuatoren](/aktuatoren/) stellen, [Operationsverstärker](/operationsverstaerker/) oder [Mikrocontroller](/programmierung/) rechnen.
+
+Bevor man einen Regler entwirft, muss man die **Strecke** verstehen. Darum geht es in diesem ersten Thema.
 
 ## Lernziele
 
-<Kasten typ="lernziele" titel="Nach diesem Themenbereich kannst du …">
+<Kasten typ="lernziele" titel="Nach diesem Thema kannst du …">
 
-- Steuerung und Regelung unterscheiden und einen Regelkreis als **Blockschaltbild** darstellen,
-- die wichtigsten **Übertragungsglieder** (P, I, D, PT1, PT2, Totzeit) an Sprungantwort und Bode-Diagramm erkennen,
+- Steuerung und Regelung unterscheiden und die Größen im Regelkreis benennen,
+- die **Übertragungsglieder** P, I, D, PT1, PT2 und Totzeit an Sprungantwort und Bode-Diagramm erkennen,
+- **Blockschaltbilder** zusammenfassen,
 - eine Regelstrecke **modellieren** – aus der Physik oder aus einer gemessenen Sprungantwort,
-- das Verhalten von **P-, I-, PI- und PID-Reglern** beschreiben und die bleibende Regelabweichung berechnen,
-- die **Stabilität** eines Regelkreises mit der Phasenreserve beurteilen und einen Regler mit Einstellregeln bemessen,
-- einen **digitalen Regler** auf einem Mikrocontroller umsetzen und die Abtastzeit sinnvoll wählen.
+- beurteilen, wie gut sich eine Strecke regeln lässt.
 
 </Kasten>
 
 ## Theorie
 
 <CardGrid>
-	<LinkCard title="1 · Grundbegriffe" description="Steuerung und Regelung, Blockschaltbild, Führungs- und Störverhalten, Gütekriterien" href="/regelungstechnik/theorie/grundbegriffe/" />
-	<LinkCard title="2 · Übertragungsglieder" description="P, I, D, PT1, PT2, Totzeit – Sprungantwort, Bode, Zusammenschalten" href="/regelungstechnik/theorie/uebertragungsglieder/" />
-	<LinkCard title="3 · Streckenmodellierung" description="Top-down aus der Physik, Bottom-up aus der Messung, Wendetangente, Simulation" href="/regelungstechnik/theorie/streckenmodellierung/" />
-	<LinkCard title="4 · Reglertypen" description="Zweipunkt, P, I, PI, PD, PID, bleibende Regelabweichung, Kaskade" href="/regelungstechnik/theorie/regler/" />
-	<LinkCard title="5 · Stabilität und Reglerentwurf" description="Offener Kreis, Phasenreserve, Betragsoptimum, Ziegler-Nichols" href="/regelungstechnik/theorie/stabilitaet-entwurf/" />
-	<LinkCard title="6 · Digitale Regelung" description="Abtastzeit, Diskretisierung, PI-Regler in C, Anti-Windup, Datenformate" href="/regelungstechnik/theorie/digitale-regelung/" />
+	<LinkCard title="1 · Grundbegriffe" description="Steuerung und Regelung, Blockschaltbild, Führungs- und Störverhalten, Kennwerte" href="/regelungstechnik/theorie/grundbegriffe/" />
+	<LinkCard title="2 · Übertragungsglieder" description="P, I, D, PT1, PT2, Totzeit, Blockschaltbilder vereinfachen" href="/regelungstechnik/theorie/uebertragungsglieder/" />
+	<LinkCard title="3 · Streckenmodellierung" description="Physik, Sprungversuch, Wendetangente, Identifikation, Arbeitspunkt, Stellglied" href="/regelungstechnik/theorie/streckenmodellierung/" />
 </CardGrid>
 
 ## Üben
 
 <CardGrid>
-	<LinkCard title="Rechenbeispiele" description="Bleibende Regelabweichung, PT1 aus Messung, Phasenreserve, Einstellregeln, Abtastzeit" href="/regelungstechnik/rechenbeispiele/" />
-	<LinkCard title="Praxisbeispiele" description="Lötstation, Drehzahlregelung, Raumheizung, Akku-Laderegler, Simulation" href="/regelungstechnik/praxisbeispiele/" />
-	<LinkCard title="Interaktiv" description="Regler-Labor: Sprungantwort mit P-, PI-, PD- und PID-Regler" href="/regelungstechnik/interaktiv/" />
+	<LinkCard title="Rechenbeispiele" description="Strecke aus dem Sprungversuch, Blockschaltbild, Bode-Diagramm, Totzeit" href="/regelungstechnik/rechenbeispiele/" />
+	<LinkCard title="Praxisbeispiele" description="Raumheizung, Tempomat, Fußbodenheizung, Fehlersuche" href="/regelungstechnik/praxisbeispiele/" />
 	<LinkCard title="Quiz" description="Teste dein Wissen" href="/regelungstechnik/quiz/" />
 </CardGrid>
 
+## So geht es weiter
+
+<CardGrid>
+	<LinkCard title="Reglerentwurf" description="P bis PID, Stabilität, Einstellregeln, OPV-Regler, Windup" href="/reglerentwurf/" />
+	<LinkCard title="Digitale Regelung" description="Abtastzeit, z-Transformation, Regler in C, Dead-Beat" href="/digitale-regelung/" />
+</CardGrid>
+
 :::tip[Voraussetzungen]
-[Filter](/filter/theorie/) (Bode-Diagramm, Tiefpass), Grundlagen-Thema [Kondensator](/grundlagen/kondensator/) (Lade- und
-Entladekurven), [Aktuatoren](/aktuatoren/) (Gleichstrommotor). Für die digitale Regelung: [Programmierung in C](/programmierung/).
+[Bode-Diagramme für Systeme](/filter/theorie/bode-systeme/), Grundlagen-Thema [Kondensator](/grundlagen/kondensator/) (Lade- und Entladekurven), [Gleichstrommotor](/aktuatoren/theorie/gleichstrommotor/).
 :::

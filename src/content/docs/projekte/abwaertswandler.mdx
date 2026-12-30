@@ -1,0 +1,116 @@
+---
+title: "Projekt Abwärtswandler"
+description: "Synchroner Abwärtswandler 24 V auf 5 V mit 4 A: Tastgrad, Drossel auswählen, Kondensatoren und Lastsprung, MOSFET-Verluste und Wirkungsgrad, Spannungsteiler, Inbetriebnahme und Abnahmeprotokoll."
+sidebar:
+  label: Abwärtswandler
+  order: 3
+---
+
+import Loesung from '../../../components/Loesung.astro';
+import Abbildung from '../../../components/Abbildung.astro';
+import Kasten from '../../../components/Kasten.astro';
+import BAbwaertswandler from '../../../assets/projekte/abwaertswandler.svg';
+
+**Aufgabe:** Aus einer 24-V-Versorgung soll ein Einplatinencomputer mit 5 V und bis zu 4 A gespeist werden. Vorgaben: Drosselrippel etwa 30 % des Nennstroms, Schaltfrequenz 250 kHz, Einbruch bei einem Lastsprung von 2 A höchstens 150 mV.
+
+<Abbildung bild={BAbwaertswandler} unterschrift="Synchroner Abwärtswandler mit Spannungsregelung" />
+
+## Schritt 1: Warum kein Linearregler?
+
+**Deine Aufgabe:** Wie viel Wärme entstünde? Welchen Tastgrad braucht der Schaltregler (ohne Verluste)?
+
+<Loesung>
+
+$P_\mathrm{V} = (24 - 5)\,\mathrm{V} \cdot 4\,\mathrm{A} = 76\,\mathrm{W}$ für 20 W Nutzleistung – unmöglich. · $D = 5/24 = 0{,}208$
+
+</Loesung>
+
+## Schritt 2: Die Drossel
+
+**Deine Aufgabe:** Berechne die Induktivität für 1,2 A Rippel, wähle einen Normwert und bestimme Spitzenstrom, Effektivstrom und den nötigen Sättigungsstrom (30 % Reserve).
+
+<Loesung>
+
+1. $L = \dfrac{(24 - 5)\,\mathrm{V} \cdot 0{,}208}{1{,}2\,\mathrm{A} \cdot 250\,\mathrm{kHz}} = 13{,}2\,\mathrm{\mu H}$ → **15 µH**, damit $\Delta I_L = 1{,}06\,\mathrm{A}$
+2. $\hat{\imath} = 4\,\mathrm{A} + 0{,}53\,\mathrm{A} = 4{,}53\,\mathrm{A}$ · $I_\mathrm{eff} = \sqrt{4^2 + 1{,}06^2/12}\,\mathrm{A} = 4{,}01\,\mathrm{A}$
+3. $I_\mathrm{sat} \geq 1{,}3 \cdot 4{,}53\,\mathrm{A} = 5{,}9\,\mathrm{A}$
+
+Im Datenblatt zusätzlich beachten: Bei welchem Abfall der Induktivität ist $I_\mathrm{sat}$ angegeben (10 %, 30 %)? Wie warm wird die Drossel bei 4 A? Geschirmte Bauform wählen.
+
+</Loesung>
+
+## Schritt 3: Kondensatoren
+
+Am Ausgang liegen 2 × 100 µF Keramik. Unter 5 V Gleichspannung bleiben davon zusammen nur etwa 120 µF (Annahme, Datenblatt prüfen!), ESR 2 mΩ.
+
+**Deine Aufgabe:** Berechne den Ausgangsrippel und den Einbruch beim Lastsprung von 2 A, wenn der Regler eine Durchtrittsfrequenz von 25 kHz hat. Welcher Effektivstrom fließt im Eingangskondensator?
+
+<Loesung>
+
+1. $\Delta U \approx \dfrac{1{,}06\,\mathrm{A}}{8 \cdot 250\,\mathrm{kHz} \cdot 120\,\mathrm{\mu F}} + 1{,}06\,\mathrm{A} \cdot 2\,\mathrm{m\Omega} = 4{,}4\,\mathrm{mV} + 2{,}1\,\mathrm{mV} \approx 7\,\mathrm{mV}$
+2. $\Delta U \approx \dfrac{\Delta I}{2\pi f_\mathrm{D} C} = \dfrac{2\,\mathrm{A}}{2\pi \cdot 25\,\mathrm{kHz} \cdot 120\,\mathrm{\mu F}} = 106\,\mathrm{mV}$ ✓ (unter 150 mV)
+3. $I_\mathrm{C,eff} \approx 4\,\mathrm{A} \cdot \sqrt{0{,}208 \cdot 0{,}792} = 1{,}6\,\mathrm{A}$ → mehrere Keramikkondensatoren direkt an der Halbbrücke, dazu ein Elko zur Dämpfung
+
+Nicht der Rippel bestimmt die Größe des Kondensators, sondern der **Lastsprung**.
+
+</Loesung>
+
+## Schritt 4: MOSFETs und Wirkungsgrad
+
+Zwei 40-V-MOSFETs mit 12 mΩ (heiß). Annahmen: Strom- und Spannungsflanken zusammen 20 ns, Totzeit 2 × 40 ns, Drosselwiderstand 15 mΩ, Regler und Rest 0,25 W.
+
+**Deine Aufgabe:** Stelle die Verluste zusammen und berechne den Wirkungsgrad.
+
+<Loesung>
+
+| Verlust | Rechnung | Ergebnis |
+| --- | --- | --- |
+| oberer MOSFET leitet | $16 \cdot 0{,}208 \cdot 12\,\mathrm{m\Omega}$ | 0,04 W |
+| oberer MOSFET schaltet | $\tfrac{1}{2} \cdot 24\,\mathrm{V} \cdot 4\,\mathrm{A} \cdot 20\,\mathrm{ns} \cdot 250\,\mathrm{kHz}$ | 0,24 W |
+| unterer MOSFET leitet | $16 \cdot 0{,}792 \cdot 12\,\mathrm{m\Omega}$ | 0,15 W |
+| Body-Diode in der Totzeit | $80\,\mathrm{ns} \cdot 250\,\mathrm{kHz} \cdot 4\,\mathrm{A} \cdot 0{,}8\,\mathrm{V}$ | 0,06 W |
+| Drossel (Kupfer) | $16 \cdot 15\,\mathrm{m\Omega}$ | 0,24 W |
+| Regler, Gate-Ladung, Rest | Annahme | 0,25 W |
+
+Summe 0,98 W → $\eta = \dfrac{20}{20{,}98} = 95\,\%$. Kernverluste und Rückwärtserholung der Body-Diode fehlen noch – gemessen werden es eher ein paar Prozent weniger.
+
+</Loesung>
+
+## Schritt 5: Ausgangsspannung einstellen
+
+**Deine Aufgabe:** Der Regler-IC vergleicht mit 0,8 V. Wähle den Teiler ($R_2 = 10\,\mathrm{k\Omega}$ nach Masse).
+
+<Loesung>
+
+$R_1 = 10\,\mathrm{k\Omega} \cdot \left(\dfrac{5}{0{,}8} - 1\right) = 52{,}5\,\mathrm{k\Omega}$ → 52,3 kΩ (E96), damit $U_\mathrm{a} = 0{,}8\,\mathrm{V} \cdot (1 + 5{,}23) = 4{,}98\,\mathrm{V}$
+
+</Loesung>
+
+Der Teiler wird direkt an der Last abgegriffen, die Leitung zum Regler hält Abstand vom Schaltknoten.
+
+## Schritt 6: In Betrieb nehmen
+
+<Kasten typ="achtung" titel="Nie sofort mit voller Spannung">
+
+Falsch gepolte Elkos und überlastete Halbleiter können platzen: Schutzbrille auf, Strombegrenzung klein einstellen, Computer noch **nicht** anstecken.
+
+</Kasten>
+
+1. Sichtprüfung, Kurzschluss an Ein- und Ausgang messen, Polung der Elkos kontrollieren.
+2. Nur die Hilfsspannung einschalten: Gate-Signale und **Totzeit** ohne Leistung messen.
+3. 9 V am Eingang, Strombegrenzung 0,2 A, Leerlauf: Schaltknoten und Ausgangsspannung ansehen.
+4. Eingang langsam auf 24 V erhöhen, dann in Stufen bis 4 A belasten. Temperaturen beobachten.
+5. Erst wenn alles passt, kommt die echte Last dran.
+
+### Abnahmeprotokoll
+
+| Prüfung bei 24 V und 4 A | gerechnet | gemessen |
+| --- | --- | --- |
+| Ausgangsspannung | 4,98 V | |
+| Drosselrippel | 1,06 A | |
+| Ausgangsrippel (ohne Nadelspitzen) | 7 mV | |
+| Wirkungsgrad | höchstens 95 % | |
+| Einbruch beim Lastsprung 1 A → 3 A | 0,11 V | |
+| Temperatur des oberen MOSFETs nach 10 min | (selbst berechnen) | |
+
+Weicht nur die Messung ab, fehlt im Modell etwas: meist Leitungsinduktivität, Rückwärtserholung oder die geschrumpfte Kapazität.

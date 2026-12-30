@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Sensoren
-description: Rechenbeispiele zu NTC-Widerstand und B-Wert, NTC im Spannungsteiler, Temperaturkoeffizient eines PTC, Pt100 mit Linearisierungsfehler, Temperatur aus dem Pt100-Widerstand, Thermoelement, Widerstand und Widerstandsänderung eines DMS, Piezo-Kraftaufnehmer und Hall-Sensor.
+description: "Rechenbeispiele: NTC-Widerstand bei verschiedenen Temperaturen · B-Wert aus zwei Messpunkten · Temperaturmessung im Spannungsteiler · Temperaturkoeffizient eines Kaltleiters · Pt100 und Linearisierungsfehler · Temperatur aus dem Pt100-Widerstand · Thermoelement · Widerstand eines Folien-DMS · Widerstandsänderung eines DMS · Piezo-Kraftaufnehmer · Linearer Hall-Sensor · Rohwerte des DS18B20 · Wie fein kann ein HX711 wiegen? · Eine Waage mit zwei Gewichten kalibrieren · Ultraschall bei Kälte · Hall-Stromsensor auswerten."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -202,5 +202,98 @@ $B = +40\,\mathrm{mT}$ und bei $B = -30\,\mathrm{mT}$ (umgekehrter Pol)? Welche 
 $U = 2{,}5\,\mathrm{V} + 5\,\mathrm{mV/mT} \cdot B$ → $+40\,\mathrm{mT}$: $2{,}7\,\mathrm{V}$ · $-30\,\mathrm{mT}$: $2{,}35\,\mathrm{V}$
 
 $B = \dfrac{3{,}1\,\mathrm{V} - 2{,}5\,\mathrm{V}}{5\,\mathrm{mV/mT}} = 120\,\mathrm{mT}$
+
+</Loesung>
+
+## Rohwerte des DS18B20
+
+<Stufe wert="grundlagen" />
+
+Ein DS18B20 mit 12 Bit Auflösung (0,0625 °C pro Schritt) liefert nacheinander die Rohwerte 372 und −88.
+
+1. Welche Temperaturen sind das?
+2. Welcher Rohwert gehört zu −18 °C?
+3. Wie gibst du den ersten Wert sinnvoll an? (Genauigkeit ±0,5 °C)
+
+<Loesung>
+
+1. $372 \cdot 0{,}0625\,\mathrm{°C} = 23{,}25\,\mathrm{°C}$ und $-88 \cdot 0{,}0625\,\mathrm{°C} = -5{,}5\,\mathrm{°C}$
+2. $-18/0{,}0625 = -288$
+3. $(23{,}3 \pm 0{,}5)\,\mathrm{°C}$ – die zweite Nachkommastelle ist bei dieser Genauigkeit bedeutungslos.
+
+</Loesung>
+
+## Wie fein kann ein HX711 wiegen?
+
+<Stufe wert="standard" />
+
+Eine Wägezelle (20 kg Nennlast, 2 mV/V) wird mit 4,2 V gespeist und an einen HX711 angeschlossen. Dessen Eingangsrauschen beträgt etwa 50 nV.
+
+1. Welche Spannung liefert die Zelle bei Nennlast, wie viel pro Gramm?
+2. Welchem Gewicht entspricht das Rauschen?
+3. Rechnerisch hat ein Schritt des 24-Bit-Umsetzers 2,0 nV. Warum kann man trotzdem keine 5 mg anzeigen?
+
+<Loesung>
+
+1. $U = 2\,\mathrm{mV/V} \cdot 4{,}2\,\mathrm{V} = 8{,}4\,\mathrm{mV}$ · pro Gramm: $8{,}4\,\mathrm{mV}/20\,000\,\mathrm{g} = 0{,}42\,\mathrm{\mu V/g}$
+2. $50\,\mathrm{nV}/0{,}42\,\mathrm{\mu V/g} \approx 0{,}12\,\mathrm{g}$
+3. 2 nV entsprächen 5 mg, sie verschwinden aber völlig im 25-mal größeren Rauschen. Die Anzeige würde wild springen. Sinnvoll ist eine Anzeige in
+   Schritten von 0,5 g oder 1 g.
+
+</Loesung>
+
+## Eine Waage mit zwei Gewichten kalibrieren
+
+<Stufe wert="standard" />
+
+Der Rohwert einer Waage ist leer 18 300, mit 2000 g Prüfgewicht 412 600.
+
+1. Bestimme den Kalibrierfaktor.
+2. Welches Gewicht gehört zum Rohwert 136 590?
+3. Zur Kontrolle wird ein 500-g-Gewicht aufgelegt: Rohwert 117 200. Wie groß ist die Abweichung?
+
+<Loesung>
+
+1. $k = \dfrac{412\,600 - 18\,300}{2000\,\mathrm{g}} = 197{,}15\,\mathrm{g^{-1}}$
+2. $m = \dfrac{136\,590 - 18\,300}{197{,}15\,\mathrm{g^{-1}}} = 600\,\mathrm{g}$
+3. $m = \dfrac{117\,200 - 18\,300}{197{,}15\,\mathrm{g^{-1}}} = 501{,}6\,\mathrm{g}$ → Abweichung $+1{,}6\,\mathrm{g}$ (0,08 % des Kalibrierbereichs). Dieser Rest kommt von
+   der Nichtlinearität und dem Rauschen – eine Zweipunktkalibrierung kann ihn nicht beseitigen.
+
+</Loesung>
+
+## Ultraschall bei Kälte
+
+<Stufe wert="standard" />
+
+Ein Ultraschallsensor misst ein Echo von 4,10 ms. Das Programm rechnet fest mit 343 m/s.
+
+1. Welchen Abstand zeigt es an?
+2. In Wirklichkeit hat es −5 °C. Wie groß ist der Abstand tatsächlich ($v = 331{,}3 + 0{,}606 \cdot \vartheta/\mathrm{°C}$ in m/s)?
+3. Wie groß ist der relative Fehler, und wie behebt man ihn?
+
+<Loesung>
+
+1. $s = 343\,\mathrm{m/s} \cdot 4{,}10\,\mathrm{ms}/2 = 70{,}3\,\mathrm{cm}$
+2. $v = 331{,}3 - 3{,}03 = 328{,}3\,\mathrm{m/s}$ → $s = 67{,}3\,\mathrm{cm}$
+3. $F_\mathrm{r} = (70{,}3 - 67{,}3)/67{,}3 \approx +4{,}5\,\%$ – ein systematischer Fehler. Abhilfe: Temperatur mitmessen und die Schallgeschwindigkeit
+   damit berechnen.
+
+</Loesung>
+
+## Hall-Stromsensor auswerten
+
+<Stufe wert="grundlagen" />
+
+Ein Hall-Stromsensor hat 185 mV/A und bei 0 A eine Ruhespannung von 2,50 V. Der Hersteller gibt ±1,5 % vom Messbereichsendwert 5 A als Fehlergrenze an.
+
+1. Welcher Strom fließt bei 3,02 V?
+2. Wie groß sind absoluter und relativer Fehler bei diesem Strom?
+3. Wie groß ist der relative Fehler bei 0,1 A?
+
+<Loesung>
+
+1. $I = \dfrac{3{,}02\,\mathrm{V} - 2{,}50\,\mathrm{V}}{0{,}185\,\mathrm{V/A}} = 2{,}81\,\mathrm{A}$
+2. $\Delta I = \pm 0{,}015 \cdot 5\,\mathrm{A} = \pm 75\,\mathrm{mA}$ → $75\,\mathrm{mA}/2{,}81\,\mathrm{A} \approx \pm 2{,}7\,\%$
+3. $\pm 75\,\mathrm{mA}/100\,\mathrm{mA} = \pm 75\,\%$ – für so kleine Ströme ist der Sensor unbrauchbar, dafür nimmt man einen Shunt.
 
 </Loesung>

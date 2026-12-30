@@ -1,0 +1,169 @@
+titel: Reglerentwurf
+fragen:
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein P-Regler mit $K_\mathrm{P} = 4$ regelt eine Strecke mit $K_\mathrm{S} = 1{,}5$. Wie groß ist die bleibende Regelabweichung in % des Sollwertsprungs?'
+    loesung: 14.3
+    einheit: '%'
+    erklaerung: '$K_0 = 6$ → $e_\infty = 1/(1 + 6) \approx 0{,}143 = 14{,}3\,\%$'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: Welcher Regleranteil beseitigt die bleibende Regelabweichung?
+    optionen:
+      - text: der I-Anteil
+        richtig: true
+      - text: der P-Anteil
+      - text: der D-Anteil
+      - text: keiner, sie bleibt immer
+    erklaerung: 'Der I-Anteil wächst, solange eine Abweichung besteht, und bleibt erst bei $e = 0$ stehen.'
+
+  - typ: mc
+    stufe: standard
+    frage: Warum wird der D-Anteil eines Reglers in der Praxis oft weggelassen oder gefiltert?
+    optionen:
+      - text: Er verstärkt Messrauschen stark, weil er auf schnelle Änderungen reagiert.
+        richtig: true
+      - text: Er erzeugt eine bleibende Regelabweichung.
+      - text: Er macht den Regler langsamer.
+      - text: Er funktioniert nur mit analogen Reglern.
+    erklaerung: 'Rauschen besteht aus schnellen Änderungen – die Ableitung macht daraus große Stellgrößenspitzen.'
+
+  - typ: mc
+    stufe: standard
+    frage: Woran erkennt man im Bode-Diagramm des offenen Kreises, dass der geschlossene Kreis stabil ist?
+    optionen:
+      - text: Bei der Durchtrittsfrequenz ($\lvert G_0 \rvert = 0\,\mathrm{dB}$) liegt die Phase noch über −180°.
+        richtig: true
+      - text: Der Betrag ist bei allen Frequenzen größer als 0 dB.
+      - text: Die Phase ist bei allen Frequenzen 0°.
+      - text: Die Durchtrittsfrequenz ist größer als 1 kHz.
+    erklaerung: 'Vereinfachtes Nyquist-Kriterium. Der Abstand zu −180° ist die Phasenreserve.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Bei der Durchtrittsfrequenz hat der offene Kreis die Phase −125°. Wie groß ist die Phasenreserve in Grad?'
+    loesung: 55
+    einheit: '°'
+    erklaerung: '$\varphi_\mathrm{R} = 180° + (-125°) = 55°$ – ein gut gedämpfter Regelkreis.'
+
+  - typ: zahl
+    stufe: vertiefung
+    frage: 'Eine Strecke hat $K_\mathrm{S} = 4$, $T_1 = 1\,\mathrm{s}$ und $T_\sigma = 50\,\mathrm{ms}$. Wie groß ist $K_\mathrm{P}$ eines PI-Reglers nach dem Betragsoptimum?'
+    loesung: 2.5
+    erklaerung: '$K_\mathrm{P} = T_1/(2 K_\mathrm{S} T_\sigma) = 1/(2 \cdot 4 \cdot 0{,}05) = 2{,}5$, $T_\mathrm{N} = T_1 = 1\,\mathrm{s}$'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Beim Schwingversuch ergibt sich $K_\mathrm{krit} = 10$. Welches $K_\mathrm{P}$ empfiehlt Ziegler-Nichols für einen PI-Regler?'
+    loesung: 4.5
+    erklaerung: '$K_\mathrm{P} = 0{,}45 \cdot K_\mathrm{krit} = 4{,}5$'
+
+  - typ: mc
+    stufe: standard
+    frage: Was ist „Windup“ bei einem Regler mit I-Anteil?
+    optionen:
+      - text: Der I-Anteil wächst weiter, während die Stellgröße an ihrer Grenze ist – danach schießt die Regelgröße über.
+        richtig: true
+      - text: Der Regler wird beim Einschalten zu langsam.
+      - text: Der P-Anteil wird zu groß.
+      - text: Der Sensor driftet mit der Temperatur.
+    erklaerung: 'Anti-Windup: den I-Anteil anhalten, solange die Stellgröße begrenzt wird.'
+
+  - typ: mc
+    stufe: standard
+    frage: Eine Helligkeitsregelung mit reinem P-Regler wird mit einer Taschenlampe gestört. Was passiert?
+    optionen:
+      - text: Die LED wird gedimmt, aber der Istwert bleibt etwas über dem Sollwert – eine bleibende Regelabweichung.
+        richtig: true
+      - text: Der Istwert erreicht exakt den Sollwert.
+      - text: Die LED wird heller.
+      - text: Der Regler schaltet sich ab.
+    erklaerung: Ein P-Regler ändert die Stellgröße nur, solange eine Abweichung besteht. Erst ein I-Anteil bringt die Abweichung auf null – solange die Stellgröße nicht an ihre Grenze (0 %) stößt.
+
+  - typ: mc
+    stufe: vertiefung
+    frage: Warum lässt sich die Kugel auf einem Ball-on-Beam mit einem reinen P-Regler nicht ruhig halten?
+    optionen:
+      - text: Die Strecke ist doppelt integrierend (Winkel → Beschleunigung → Position) und hat schon −180° Phase – der Kreis pendelt; erst ein D-Anteil dämpft.
+        richtig: true
+      - text: Weil der P-Regler zu langsam ist und die Kugel davonrollt, ohne dass er reagiert.
+      - text: Weil ein P-Regler immer eine bleibende Regelabweichung hat.
+      - text: Weil der Sensor die Kugel nicht erkennt.
+    erklaerung: Mit P-Regler entsteht ein ungedämpftes Feder-Masse-System. Der D-Anteil kippt den Balken schon gegen die Bewegung und wirkt wie eine Dämpfung.
+
+  - typ: zahl
+    stufe: vertiefung
+    frage: 'Ball-on-Beam mit $\ddot{x} = 7{,}0\,\mathrm{m/s^2} \cdot \alpha$ und PD-Regler $K_\mathrm{P} = 2\,\mathrm{rad/m}$. Wie groß ist die Kennkreisfrequenz $\omega_0 = \sqrt{7{,}0 \cdot K_\mathrm{P}}$ des geschlossenen Kreises (in 1/s)?'
+    loesung: 3.742
+    einheit: 1/s
+    toleranz: 2
+    erklaerung: '$\omega_0 = \sqrt{7{,}0 \cdot 2}\,\mathrm{s^{-1}} \approx 3{,}74\,\mathrm{s^{-1}}$. Vierfaches $K_\mathrm{P}$ verdoppelt $\omega_0$ – der Kreis wird schneller, braucht für dieselbe Dämpfung aber auch ein größeres $K_\mathrm{D}$.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Bei der Phase −180° hat der offene Kreis den Betrag 0,25. Wie groß ist die Amplitudenreserve in dB?'
+    loesung: 12.04
+    einheit: 'dB'
+    toleranz: 1
+    erklaerung: '$-20 \cdot \log 0{,}25 = 12\,\mathrm{dB}$: Die Verstärkung darf noch auf das Vierfache steigen.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Wo muss bei einem stabilen Kreis der Punkt −1 liegen, wenn man die Ortskurve in Richtung steigender Frequenz entlangläuft?'
+    optionen:
+      - text: 'links von der Kurve'
+        richtig: true
+      - text: 'rechts von der Kurve'
+      - text: 'genau auf der Kurve'
+      - text: 'im Ursprung'
+    erklaerung: 'Das ist die Linke-Hand-Regel für offene Kreise ohne instabile Pole.'
+
+  - typ: zahl
+    stufe: grundlagen
+    frage: 'Ein PI-Regler mit OPV hat $R_1 = 100\,\mathrm{k\Omega}$, $R_2 = 220\,\mathrm{k\Omega}$ und $C = 1\,\mathrm{\mu F}$. Wie groß ist die Nachstellzeit in ms?'
+    loesung: 220
+    einheit: 'ms'
+    toleranz: 1
+    erklaerung: '$T_\mathrm{N} = R_2 C = 0{,}22\,\mathrm{s}$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum ist ein Elko im I-Anteil eines OPV-Reglers eine schlechte Wahl?'
+    optionen:
+      - text: 'Sein Leckstrom lässt den I-Anteil auslaufen, es bleibt eine Regelabweichung.'
+        richtig: true
+      - text: 'Seine Kapazität ist immer zu klein.'
+      - text: 'Er macht den Regler zu schnell.'
+      - text: 'Er verstärkt das Rauschen.'
+    erklaerung: 'Außerdem wechselt die Spannung das Vorzeichen, was gepolte Kondensatoren nicht vertragen.'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Der Vergleicher eines PI-Reglers hat 5 mV Offset. Was passiert?'
+    optionen:
+      - text: 'Die Regelgröße bleibt dauerhaft um den entsprechenden Wert daneben.'
+        richtig: true
+      - text: 'Der I-Anteil gleicht den Offset aus.'
+      - text: 'Der Kreis wird instabil.'
+      - text: 'Nichts, Offset wirkt nur beim P-Regler.'
+    erklaerung: 'Der I-Anteil macht $w - x + U_\mathrm{OS}$ zu null, nicht $w - x$.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Eine Temperatur schwankt mit einem Zweipunktregler um 6 K, die Hysterese beträgt nur 2 K. Was hilft am meisten?'
+    optionen:
+      - text: 'die Totzeit verkleinern, z. B. den Fühler näher an die Heizung setzen'
+        richtig: true
+      - text: 'die Hysterese auf null stellen'
+      - text: 'ein größeres Relais verwenden'
+      - text: 'die Heizleistung verdoppeln'
+    erklaerung: 'Während der Totzeit läuft die Temperatur ungebremst weiter. Mehr Heizleistung macht es noch schlimmer.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Eine Strecke hat die Zeitkonstanten 4 s, 1 s und eine kleine Restzeitkonstante. Welche Nachstellzeit bekommt ein PID-Regler durch Kompensation (in s)?'
+    loesung: 5
+    einheit: 's'
+    toleranz: 1
+    erklaerung: '$T_\mathrm{N} = T_1 + T_2 = 5\,\mathrm{s}$, $T_\mathrm{V} = 4 \cdot 1/5 = 0{,}8\,\mathrm{s}$'

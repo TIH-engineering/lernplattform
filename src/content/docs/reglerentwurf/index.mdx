@@ -1,0 +1,48 @@
+---
+title: "Reglerentwurf"
+description: "Übersicht: Reglertypen P bis PID, Stabilität mit Bode-Diagramm und Ortskurve, Einstellregeln, analoge Regler mit Operationsverstärkern, Windup und Zweipunktregler."
+sidebar:
+  label: Übersicht
+---
+
+import Kasten from '../../../components/Kasten.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Ein Regler, der zu vorsichtig ist, braucht ewig. Ein zu scharfer bringt die Anlage zum Schwingen. Dazwischen liegt der gute Entwurf – und den findet man nicht durch Probieren, sondern mit einer Handvoll Regeln. Dieses Thema zeigt, wie man aus dem [Modell der Strecke](/regelungstechnik/theorie/streckenmodellierung/) einen Regler berechnet und prüft, ob er auch mit echten Grenzen funktioniert.
+
+## Lernziele
+
+<Kasten typ="lernziele" titel="Nach diesem Thema kannst du …">
+
+- das Verhalten von **P-, I-, PI-, PD- und PID-Reglern** beschreiben und die bleibende Regelabweichung berechnen,
+- die **Stabilität** mit Phasen- und Amplitudenreserve beurteilen,
+- einen PI- oder PID-Regler durch **Kompensation** oder mit **Einstellregeln** bemessen,
+- einen PI-Regler mit **Operationsverstärker** aufbauen und in Betrieb nehmen,
+- **Windup** erklären und verhindern,
+- Schwankung und Schaltperiode eines **Zweipunktreglers** abschätzen.
+
+</Kasten>
+
+## Theorie
+
+<CardGrid>
+	<LinkCard title="1 · Reglertypen" description="Zweipunkt, P, I, PI, PD, PID, bleibende Regelabweichung, Kaskade" href="/reglerentwurf/theorie/regler/" />
+	<LinkCard title="2 · Stabilität und Phasenreserve" description="Offener Kreis, Phasenreserve, Pole, Betragsoptimum, Ziegler-Nichols" href="/reglerentwurf/theorie/stabilitaet/" />
+	<LinkCard title="3 · Ortskurve" description="Punkt −1, Nyquist-Kriterium, Amplitudenreserve" href="/reglerentwurf/theorie/ortskurve/" />
+	<LinkCard title="4 · Einstellregeln und PID" description="CHR, Vergleich in der Simulation, PID-Entwurf, D-Filter" href="/reglerentwurf/theorie/einstellregeln/" />
+	<LinkCard title="5 · Analoge Regler" description="PI-Regler mit OPV, Vorzeichen, Offset, Leckstrom" href="/reglerentwurf/theorie/analoge-regler/" />
+	<LinkCard title="6 · Reale Grenzen" description="Begrenzung, Windup, Totzone, Zweipunktregler" href="/reglerentwurf/theorie/nichtlinear/" />
+</CardGrid>
+
+## Üben
+
+<CardGrid>
+	<LinkCard title="Rechenbeispiele" description="Regelabweichung, Betragsoptimum, Wendetangente, Stabilitätsgrenze, PID, OPV-Regler" href="/reglerentwurf/rechenbeispiele/" />
+	<LinkCard title="Praxisbeispiele" description="Lötstation, Laderegler, Ball-on-Beam, Fehlersuche an Reglern" href="/reglerentwurf/praxisbeispiele/" />
+	<LinkCard title="Interaktiv" description="Regler-Labor: Sprungantwort mit P-, PI-, PD- und PID-Regler" href="/reglerentwurf/interaktiv/" />
+	<LinkCard title="Quiz" description="Teste dein Wissen" href="/reglerentwurf/quiz/" />
+</CardGrid>
+
+:::tip[Voraussetzungen]
+[Regelkreis und Strecken](/regelungstechnik/), [Bode-Diagramme für Systeme](/filter/theorie/bode-systeme/), für die analogen Regler [Operationsverstärker](/operationsverstaerker/).
+:::

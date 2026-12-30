@@ -1,0 +1,65 @@
+---
+title: "Akkus laden und entladen"
+description: "Bidirektionaler Wandler zwischen Bus und Akku, warum ein Stromregler nötig ist, Ladeverfahren CC/CV, C-Rate, Batteriemanagement mit Balancing, Akkupakete aus Serien- und Parallelschaltung."
+sidebar:
+  label: 4 · Akkus laden
+  order: 4
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BLadenCccv from '../../../../assets/leistungselektronik/laden-cccv.svg';
+
+## Ein Wandler, zwei Richtungen
+
+Ein [synchroner Tiefsetzsteller](/leistungselektronik/theorie/dc-dc-wandler/#synchroner-buck) hat zwei Schalter statt Schalter und Diode. Der Strom kann deshalb auch **rückwärts** fließen:
+
+- **Laden:** Vom Bus (z. B. 48 V) zum Akku (24 V) arbeitet er als **Tiefsetzsteller**.
+- **Entladen:** Vom Akku zum Bus arbeitet dieselbe Schaltung als **Hochsetzsteller**.
+
+Welche Richtung? Das entscheidet nicht das Tastverhältnis direkt, sondern ob $D \cdot U_\mathrm{Bus}$ etwas größer oder kleiner als die Akkuspannung ist. Schon 1 % Unterschied treibt einen großen Strom, weil nur die kleinen Leitungs- und Wicklungswiderstände bremsen. Deshalb gilt:
+
+<Kasten typ="merke" titel="Ohne Stromregler geht es nicht">
+
+Das Tastverhältnis bestimmt, wie schnell sich der Strom **ändert**. Einen festen Lade- oder Entladestrom bekommt man nur mit einem **Stromregler** – samt Grenzwerten für Strom und Spannung auf beiden Seiten.
+
+</Kasten>
+
+## Laden mit CC/CV
+
+<Abbildung bild={BLadenCccv} unterschrift="Ladeverlauf einer Lithium-Ionen-Zelle (schematisch)" />
+
+1. **CC – konstanter Strom:** Die Zelle wird mit z. B. 0,5 C geladen, ihre Spannung steigt.
+2. **CV – konstante Spannung:** Bei 4,2 V angekommen, hält der Lader die Spannung fest. Der Strom fällt von selbst.
+3. **Ende:** Unter z. B. 0,05 C wird abgeschaltet. Lithium-Zellen bekommen **keine** Erhaltungsladung.
+
+Die **C-Rate** bezieht den Strom auf die Kapazität: 1 C entlädt die Zelle rechnerisch in einer Stunde. Am Ende der CC-Phase sind je nach Strom, Alter und Temperatur erst 70 … 85 % geladen – die letzten Prozent dauern am längsten. Darum werben Hersteller mit „in 30 Minuten auf 80 %“.
+
+:::caution[Spannung hängt von der Zellchemie ab]
+4,2 V gelten für die üblichen NMC- und NCA-Zellen. LiFePO₄ endet bei 3,65 V, Blei- und NiMH-Akkus brauchen ganz andere Verfahren. Es gilt immer das Datenblatt der Zelle.
+:::
+
+## Batteriemanagement (BMS)
+
+| Aufgabe | Grund |
+| --- | --- |
+| **jede** Zellspannung überwachen | über 4,2 V Brandgefahr, unter 2,5 … 3 V Schädigung |
+| Strom und Temperatur | Laden meist nur zwischen 0 und 45 °C: Unter 0 °C lagert sich metallisches Lithium ab |
+| Ladezustand (SOC) | Ladung zählen (Strom mal Zeit) und mit der Ruhespannung abgleichen |
+| **Balancing** | volle Zellen über einen Widerstand etwas entladen, bis alle gleich weit sind |
+
+Balancing gleicht nur den **Ladezustand** aus. Eine gealterte Zelle mit weniger Kapazität oder höherem Innenwiderstand repariert es nicht. In einer Reihenschaltung bestimmt immer die schwächste Zelle, wann Schluss ist.
+
+## Akkupakete berechnen
+
+„10S4P“ heißt 10 Zellen in Serie, 4 parallel:
+
+- **Serie** erhöht die **Spannung**: $U = n_\mathrm{S} \cdot U_\mathrm{Zelle}$
+- **Parallel** erhöht **Kapazität und Strom**: $Q = n_\mathrm{P} \cdot Q_\mathrm{Zelle}$
+- **Energie:** $W = U_\mathrm{Nenn} \cdot Q$
+
+Die Grundlagen zu Innenwiderstand und Kapazität stehen beim Thema [Akkus](/grundlagen/akkus/).
+
+:::danger[Lithium-Akkus]
+Kurzschluss, Überladung oder mechanische Beschädigung können zu Brand führen. Lade nur mit passendem Ladegerät und Schutzschaltung, nie unbeaufsichtigt, und verwende keine aufgeblähten oder beschädigten Zellen.
+:::

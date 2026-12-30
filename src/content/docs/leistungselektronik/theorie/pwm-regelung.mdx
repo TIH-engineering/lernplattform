@@ -1,0 +1,104 @@
+---
+title: "PWM-Timer und Spannungsregelung"
+description: "PWM mit Timer und Vergleichsregister, flanken- und mittenzentriert, Auflösung, Totzeit und Spannungsfehler, Wahl der Schaltfrequenz, der Tiefsetzsteller als Regelstrecke, Lastsprung, Spannungs- und Stromregelung."
+sidebar:
+  label: 8 · PWM und Regelung
+  order: 8
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BTimerPwm from '../../../../assets/leistungselektronik/timer-pwm.svg';
+import BLastsprung from '../../../../assets/leistungselektronik/lastsprung.svg';
+
+Ein Schaltwandler wird erst durch zwei Dinge brauchbar: ein sauberes **PWM-Signal** und eine **Regelung**, die das Tastverhältnis ständig nachstellt. Beides steckt in Wandler-ICs fertig drin. Wer einen Motor oder ein eigenes Netzteil mit dem Mikrocontroller ansteuert, muss es selbst einstellen.
+
+## PWM mit einem Timer
+
+Ein **Timer** ist ein Zähler, der mit einem festen Takt läuft. Ein **Endwert** bestimmt die Frequenz, ein **Vergleichswert** das Tastverhältnis:
+
+<Abbildung bild={BTimerPwm} unterschrift="Mittenzentrierte PWM: Solange der Zählerstand unter dem Vergleichswert liegt, ist der obere Schalter eingeschaltet" />
+
+| Betriebsart | PWM-Frequenz | Tastverhältnis |
+| --- | --- | --- |
+| **flankenorientiert**: zählt 0 … Endwert, dann von vorn | $f = \dfrac{f_\mathrm{Takt}}{\text{Endwert} + 1}$ | $D = \dfrac{\text{Vergleich}}{\text{Endwert} + 1}$ |
+| **mittenzentriert**: zählt hinauf und wieder hinunter | $f = \dfrac{f_\mathrm{Takt}}{2 \cdot \text{Endwert}}$ | $D = \dfrac{\text{Vergleich}}{\text{Endwert}}$ |
+
+(Mit einem Vorteiler teilt man $f_\mathrm{Takt}$ zusätzlich.) Das „+1“ kommt daher, dass die Null mitgezählt wird. Die **Auflösung** ist eine Stufe des Zählers: Je höher die PWM-Frequenz, desto weniger Stufen bleiben übrig.
+
+**Warum mittenzentriert?** Die Pulse liegen symmetrisch, und an der Zählerumkehr ist der Strom genau in der Mitte zwischen zwei Schaltflanken. Dort misst der A/D-Umsetzer den **Mittelwert** des Stroms – ungestört von den Schaltspitzen.
+
+**Schattenregister:** Neue Vergleichswerte übernimmt ein guter Timer erst am Ende der Periode. Sonst entstehen beim Ändern verstümmelte oder doppelt lange Pulse.
+
+## Totzeit kostet Spannung
+
+In einer [Halbbrücke](/umrichter/theorie/bruecken/) braucht jeder Wechsel eine Totzeit $t_\mathrm{tot}$. Zweimal pro Periode sind beide Schalter aus – der Mittelwert ändert sich aber nur um **eine** Totzeit, weil der Laststrom die Spannung während der anderen schon dort hält, wo sie sein soll:
+
+<Kasten typ="formel" titel="Spannungsfehler durch die Totzeit">
+
+$$
+|\Delta U| \approx U_\mathrm{B} \cdot t_\mathrm{tot} \cdot f
+$$
+
+<span slot="gilt">Halbbrücke mit durchgehend positivem oder negativem Laststrom; das Vorzeichen hängt von der Stromrichtung ab.</span>
+
+</Kasten>
+
+<Kasten typ="achtung" titel="Totzeit gehört in die Hardware">
+
+Die Totzeit erzeugt der Timer oder der Treiber-IC, nie das Programm. Ein zu später Interrupt oder ein Programmabsturz darf keinen Brückenkurzschluss auslösen. Nicht jeder Treiber hat eine Verriegelung – im Datenblatt nach *dead time* und *interlock* suchen. Pull-down-Widerstände an den Treibereingängen halten alle Schalter aus, solange der Mikrocontroller noch startet.
+
+</Kasten>
+
+## Welche Schaltfrequenz?
+
+| spricht für eine **niedrige** Frequenz | spricht für eine **hohe** Frequenz |
+| --- | --- |
+| weniger Schaltverluste | kleinere Drossel, kleinere Kondensatoren |
+| mehr Stufen im Timer | über 20 kHz nicht mehr hörbar |
+| Totzeit fällt weniger ins Gewicht | schnellere Regelung möglich |
+
+Typisch: Heizungen unter 1 Hz, Motoren und Umrichter 8 … 30 kHz, Schaltnetzteile 50 … 500 kHz, Ladegeräte mit GaN-Transistoren bis einige MHz.
+
+:::caution[Mittelwert ist nicht Effektivwert]
+Ein **Heizwiderstand** an PWM nimmt die Leistung $D \cdot U_\mathrm{B}^2/R$ auf, nicht $(D \cdot U_\mathrm{B})^2/R$. Bei $D = 0{,}5$ ist das die halbe Leistung und nicht ein Viertel. Der Mittelwert zählt nur, wenn eine Induktivität den Strom glättet.
+:::
+
+## Der Tiefsetzsteller als Regelstrecke
+
+Für die Regelung ist nicht der Rippel wichtig, sondern: Wie folgt der **Mittelwert** der Ausgangsspannung einer Änderung von $D$? Dazu ersetzt man Schalter und Diode gedanklich durch eine Quelle $D \cdot U_\mathrm{e}$. Übrig bleibt ein LC-Tiefpass mit Last, also ein schwingungsfähiges [PT2-Glied](/regelungstechnik/theorie/uebertragungsglieder/#pt2-glied):
+
+<Kasten typ="formel" titel="Mittelwertmodell des Tiefsetzstellers">
+
+$$
+G(s) = \frac{U_\mathrm{a}(s)}{D(s)} = \frac{U_\mathrm{e}}{1 + s\dfrac{L}{R} + s^2 L C}
+\qquad
+f_0 = \frac{1}{2\pi \sqrt{L C}}
+$$
+
+<span slot="gilt">nicht lückender Betrieb, Verluste und ESR vernachlässigt; $R$: Lastwiderstand.</span>
+
+</Kasten>
+
+Daraus liest man ab:
+
+- Die Verstärkung steigt mit $U_\mathrm{e}$ – ein Regler muss auch bei der höchsten Eingangsspannung stabil sein.
+- Bei **kleiner Last** (großes $R$) ist die Dämpfung am geringsten.
+- Der ESR des Ausgangskondensators bringt eine **Nullstelle** bei $1/(2\pi \cdot \mathrm{ESR} \cdot C)$. Sie hebt die Phase und hilft der Stabilität.
+
+## Warum ein einfacher PI-Regler oft nicht reicht
+
+<Abbildung bild={BLastsprung} unterschrift="Berechneter Lastsprung (24 V → 12 V, 33 µH, 150 µF): Mit festem Tastverhältnis schwingt der LC-Kreis nach, eine schnelle Regelung fängt die Spannung ab" />
+
+Oberhalb von $f_0$ dreht der LC-Tiefpass die Phase um fast −180°. Ein PI-Regler dreht zusätzlich nach hinten – er darf deshalb nur langsam sein. Zwei Auswege:
+
+1. **Kompensation mit Vorhalt** (im Datenblatt *Type III*): Der Regler hebt die Phase im Bereich der Durchtrittsfrequenz an.
+2. **Stromregelung** (*Current Mode*): Ein schneller innerer Regler führt den Drosselstrom, ein äußerer die Spannung. Für den äußeren Regler sieht die Strecke dann fast wie ein PT1-Glied aus. Das ist eine [Kaskadenregelung](/reglerentwurf/theorie/regler/#kaskadenregelung) – und nebenbei ist der Strom immer begrenzt.
+
+**Wie tief bricht die Spannung ein?** Der Strom in der Drossel kann höchstens mit $(U_\mathrm{e} - U_\mathrm{a})/L$ steigen. Bis er den neuen Laststrom erreicht, liefert der Kondensator die Differenz: $\Delta U \approx \Delta I \cdot \Delta t/C$. Nach dem **Abschalten** der Last kann der Strom nur mit $U_\mathrm{a}/L$ sinken – bei großer Eingangsspannung dauert das länger, und die Spannung schwingt nach oben.
+
+**Hochsetzsteller** sind schwieriger: Erhöht man $D$, fließt im ersten Moment **weniger** Strom zum Ausgang, die Spannung sinkt also zuerst. Dieses „Falschherum-Verhalten“ (rechte Nullstelle) erlaubt nur eine langsame Regelung.
+
+:::tip[Weiterlernen]
+Wie man einen Regler bemisst, steht bei [Regler entwerfen](/reglerentwurf/). Alles zusammen kommt im [Projekt Abwärtswandler](/projekte/abwaertswandler/) vor.
+:::

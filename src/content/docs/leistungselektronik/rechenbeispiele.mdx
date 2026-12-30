@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele
-description: Rechenbeispiele zur Leistungselektronik in drei Schwierigkeitsstufen – Wirkungsgrad, Buck, Boost, Buck-Boost, MOSFET-Verluste, Gate-Treiber, Rippel und Sperrwandler.
+description: "Rechenbeispiele: Linearregler oder Schaltwandler? · Tiefsetzsteller · Hochsetzsteller · Invertierender Buck-Boost · MOSFET-Verluste · Gate-Strom und Bootstrap · Ausgangsrippel beim Boost-IC · Spannungsspitze im heißen Pfad · Eigenresonanz eines Kondensators · Komplette Buck-Auslegung · Sperrwandler-Übersetzung · PWM-Timer einstellen · Spannungsfehler durch Totzeit · Lastsprung am Ausgangskondensator."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -222,29 +222,6 @@ Der Treiber braucht also kurzzeitig einen **großen** Strom, im Mittel aber nur 
 
 </Loesung>
 
-## PWM an der Halbbrücke
-
-<Stufe wert="grundlagen" />
-
-Ein Gleichstrommotor hängt an einer Halbbrücke mit $U_\mathrm{B} = 12\,\mathrm{V}$. Er soll im Mittel mit **9 V** betrieben werden.
-Die PWM-Frequenz beträgt $20\,\mathrm{kHz}$.
-
-**Gesucht:** Tastverhältnis $D$, Einschaltzeit $t_\mathrm{ein}$ des oberen MOSFETs pro Periode
-
-<Loesung>
-
-$$
-D = \frac{U_\mathrm{M}}{U_\mathrm{B}} = \frac{9\,\mathrm{V}}{12\,\mathrm{V}} = 0{,}75
-\qquad
-T = \frac{1}{20\,\mathrm{kHz}} = 50\,\mu\mathrm{s}
-\qquad
-t_\mathrm{ein} = D \cdot T = 37{,}5\,\mu\mathrm{s}
-$$
-
-Warum 20 kHz? Diese Frequenz liegt oberhalb des Hörbereichs – der Motor „pfeift“ nicht.
-
-</Loesung>
-
 ## Ausgangsrippel beim Boost-IC
 
 <Stufe wert="standard" />
@@ -386,67 +363,58 @@ und eine Klemmbeschaltung.
 
 </Loesung>
 
-## Windungszahl aus dem AL-Wert
+## PWM-Timer einstellen
 
 <Stufe wert="grundlagen" />
 
-Ein Ferrit-Ringkern hat laut Datenblatt $A_\mathrm{L} = 400\,\mathrm{nH}$. Wie viele Windungen braucht eine Spule mit $47\,\mu\mathrm{H}$? Welche
-Induktivität ergibt sich mit der aufgerundeten Windungszahl?
+Ein Timer läuft mit 84 MHz. Er soll eine mittenzentrierte PWM mit 40 kHz, 35 % Tastverhältnis und mindestens 300 ns Totzeit erzeugen.
+
+1. Welche Werte bekommen Endwert und Vergleichswert?
+2. Wie groß ist die Auflösung des Tastverhältnisses?
+3. Wie viele Takte muss die Totzeit haben?
 
 <Loesung>
 
-$N = \sqrt{\dfrac{L}{A_\mathrm{L}}} = \sqrt{\dfrac{47\,\mu\mathrm{H}}{400\,\mathrm{nH}}} = \sqrt{117{,}5} \approx 10{,}8$ → **11 Windungen**
-
-$L = A_\mathrm{L} \cdot N^2 = 400\,\mathrm{nH} \cdot 121 \approx 48\,\mu\mathrm{H}$
-
-**Ergebnis:** 11 Windungen, $L \approx 48\,\mu\mathrm{H}$. Typischer Fehler: $L/A_\mathrm{L}$ ohne Wurzel (117 Windungen) – $L$ wächst mit $N^2$.
-Der $A_\mathrm{L}$-Wert hat oft ±25 % Toleranz; wer es genau braucht, misst nach dem Wickeln nach.
+1. Endwert $= \dfrac{84\,\mathrm{MHz}}{2 \cdot 40\,\mathrm{kHz}} = 1050$ · Vergleichswert $= 0{,}35 \cdot 1050 = 367{,}5$ → 368 (tatsächlich 35,05 %)
+2. $1/1050 = 0{,}095\,\%$. An 24 V entspricht das 23 mV pro Stufe.
+3. Ein Takt dauert $1/84\,\mathrm{MHz} = 11{,}9\,\mathrm{ns}$. $300\,\mathrm{ns}/11{,}9\,\mathrm{ns} = 25{,}2$ → aufrunden: 26 Takte = 310 ns.
 
 </Loesung>
 
-## Speicherdrossel auf Ferritkern
-
-<Stufe wert="vertiefung" />
-
-Für einen Tiefsetzsteller wird eine Drossel mit $L = 100\,\mu\mathrm{H}$ gebraucht. Der Gleichstrom beträgt 2 A, die Welligkeit
-$\Delta I_\mathrm{L} = 0{,}6\,\mathrm{A}$. Ein Ferrit-Schalenkern ist mit zwei Luftspalten lieferbar (Beispieldaten, typisch für einen Kern dieser
-Größe): $A_\mathrm{e} = 64\,\mathrm{mm^2}$, $A_\mathrm{L} = 2500\,\mathrm{nH}$ (ohne Luftspalt) bzw. $250\,\mathrm{nH}$ (mit Luftspalt). Zulässig sind
-$\hat{B} \leq 0{,}3\,\mathrm{T}$.
-
-1. Berechne Windungszahl und Spitzenflussdichte für beide Varianten.
-2. Wie groß ist der Luftspalt ungefähr?
-3. Welcher Drahtquerschnitt passt bei 4 A/mm²?
-
-<Loesung>
-
-Spitzenstrom: $I_\mathrm{max} = 2\,\mathrm{A} + 0{,}3\,\mathrm{A} = 2{,}3\,\mathrm{A}$
-
-1. **Ohne Luftspalt:** $N = \sqrt{100\,\mu\mathrm{H}/2500\,\mathrm{nH}} \approx 6{,}3$ → 7 Windungen, $L = 2500\,\mathrm{nH} \cdot 49 \approx 123\,\mu\mathrm{H}$
-   $\hat{B} = \dfrac{123\,\mu\mathrm{H} \cdot 2{,}3\,\mathrm{A}}{7 \cdot 64\,\mathrm{mm^2}} \approx 0{,}63\,\mathrm{T}$ – **weit über der Sättigung** von Ferrit. Unbrauchbar.
-
-   **Mit Luftspalt:** $N = \sqrt{100\,\mu\mathrm{H}/250\,\mathrm{nH}} = 20$ Windungen, $L = 100\,\mu\mathrm{H}$
-   $\hat{B} = \dfrac{100\,\mu\mathrm{H} \cdot 2{,}3\,\mathrm{A}}{20 \cdot 64\,\mathrm{mm^2}} \approx 0{,}18\,\mathrm{T}$ ✓ (Reserve bis 0,3 T)
-2. $\delta \approx \dfrac{\mu_0 A_\mathrm{e}}{A_\mathrm{L}} = \dfrac{4\pi \cdot 10^{-7}\,\mathrm{Vs/(Am)} \cdot 64 \cdot 10^{-6}\,\mathrm{m^2}}{250 \cdot 10^{-9}\,\mathrm{Vs/A}} \approx 0{,}32\,\mathrm{mm}$
-3. Effektivstrom ≈ 2 A (die Welligkeit trägt kaum bei) → $A = 2\,\mathrm{A} / 4\,\mathrm{A/mm^2} = 0{,}5\,\mathrm{mm^2}$ → Durchmesser ≈ 0,8 mm.
-   Bei hohen Schaltfrequenzen besser mehrere dünnere Drähte parallel oder HF-Litze (Skin-Effekt).
-
-**Ergebnis:** Der Kern mit Luftspalt (20 Windungen, 0,18 T) passt; ohne Luftspalt wäre die Drossel trotz größerer Induktivität bei 2 A
-gesättigt. Paradox, aber typisch: Der Luftspalt **senkt** $A_\mathrm{L}$ – und gerade dadurch verträgt die Drossel mehr Strom.
-
-</Loesung>
-
-## Kernverluste bei doppelter Schaltfrequenz
+## Spannungsfehler durch Totzeit
 
 <Stufe wert="standard" />
 
-Eine Drossel hat bei 50 kHz Kernverluste von 0,2 W; davon sind 0,14 W Hysterese- und 0,06 W Wirbelstromverluste. Die Schaltfrequenz wird bei
-gleicher Flussdichte-Aussteuerung auf 100 kHz verdoppelt. Schätze die neuen Kernverluste.
+Eine Halbbrücke an 24 V arbeitet mit 500 ns Totzeit.
+
+1. Wie groß ist der Spannungsfehler bei 20 kHz und bei 150 kHz?
+2. Wie lang darf die Totzeit bei 150 kHz höchstens sein, wenn der Fehler unter 0,5 V bleiben soll?
 
 <Loesung>
 
-Hystereseverluste ∝ $f$: $0{,}14\,\mathrm{W} \cdot 2 = 0{,}28\,\mathrm{W}$ · Wirbelstromverluste ∝ $f^2$: $0{,}06\,\mathrm{W} \cdot 4 = 0{,}24\,\mathrm{W}$
+1. $|\Delta U| = 24\,\mathrm{V} \cdot 500\,\mathrm{ns} \cdot 20\,\mathrm{kHz} = 0{,}24\,\mathrm{V}$ (1 %) · bei 150 kHz: $1{,}8\,\mathrm{V}$ (7,5 %)
+2. $t_\mathrm{tot} \le \dfrac{0{,}5\,\mathrm{V}}{24\,\mathrm{V} \cdot 150\,\mathrm{kHz}} = 139\,\mathrm{ns}$
 
-**Ergebnis:** $\approx 0{,}52\,\mathrm{W}$ – mehr als doppelt so viel. In Wirklichkeit sinkt bei höherer Frequenz meist die nötige Induktivität und damit die
-Aussteuerung, das bremst den Anstieg. Genaue Werte liefert das Verlustdiagramm des Ferrits.
+Ein Regler gleicht den Fehler zwar aus. Bei einem Motorumrichter kehrt sich das Vorzeichen aber bei jedem Stromnulldurchgang um und verzerrt den Strom.
+
+</Loesung>
+
+## Lastsprung am Ausgangskondensator
+
+<Stufe wert="standard" />
+
+Ein Tiefsetzsteller (12 V → 5 V, $L = 22\,\mathrm{\mu H}$, wirksame Kapazität 100 µF) wird plötzlich um 2 A stärker belastet. Der Regler braucht insgesamt 12 µs, bis der Drosselstrom nachgekommen ist.
+
+1. Wie lange braucht der Drosselstrom mindestens für 2 A mehr?
+2. Wie weit bricht die Spannung ungefähr ein?
+3. Wo liegt die Kennfrequenz des LC-Filters?
+4. Welche Kapazität wäre für höchstens 100 mV Einbruch nötig?
+
+<Loesung>
+
+1. $\dfrac{\mathrm{d}i}{\mathrm{d}t} = \dfrac{(12 - 5)\,\mathrm{V}}{22\,\mathrm{\mu H}} = 0{,}32\,\mathrm{A/\mu s}$ → $2\,\mathrm{A}/0{,}32\,\mathrm{A/\mu s} = 6{,}3\,\mathrm{\mu s}$. Der Rest der 12 µs ist Reaktionszeit.
+2. $\Delta U \approx \dfrac{\Delta I \cdot \Delta t}{C} = \dfrac{2\,\mathrm{A} \cdot 12\,\mathrm{\mu s}}{100\,\mathrm{\mu F}} = 0{,}24\,\mathrm{V}$ – vorsichtig gerechnet, denn der Drosselstrom steigt ja schon während dieser Zeit.
+3. $f_0 = \dfrac{1}{2\pi\sqrt{22\,\mathrm{\mu H} \cdot 100\,\mathrm{\mu F}}} = 3{,}4\,\mathrm{kHz}$
+4. $C \approx \dfrac{2\,\mathrm{A} \cdot 12\,\mathrm{\mu s}}{0{,}1\,\mathrm{V}} = 240\,\mathrm{\mu F}$ – oder ein schnellerer Regler.
 
 </Loesung>

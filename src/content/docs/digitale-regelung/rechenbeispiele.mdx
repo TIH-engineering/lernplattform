@@ -1,0 +1,131 @@
+---
+title: Rechenbeispiele – Digitale Regelung
+description: "Rechenbeispiele: Abtastzeit eines digitalen Reglers · Koeffizienten des digitalen PI-Reglers · Differenzengleichung von Hand rechnen · Schwingung an den Polen erkennen · Testfolge für einen PI-Regler · Dead-Beat-Regler bemessen · Analog oder digital – ab welcher Stückzahl?."
+---
+
+import Stufe from '../../../components/Stufe.astro';
+import Loesung from '../../../components/Loesung.astro';
+
+## Abtastzeit eines digitalen Reglers
+
+<Stufe wert="standard" />
+
+Der Regler aus dem Beispiel zum Betragsoptimum soll in einem Mikrocontroller laufen.
+
+1. Welche Abtastzeit ist nach der Faustregel $\omega_\mathrm{D} T_\mathrm{s} \leq 0{,}1$ sinnvoll?
+2. Wie groß ist der Phasenverlust bei $T_\mathrm{s} = 0{,}5\,\mathrm{s}$?
+
+<Loesung>
+
+1. $T_\mathrm{s} \leq 0{,}1/0{,}91\,\mathrm{s^{-1}} \approx 0{,}11\,\mathrm{s}$ → z. B. 0,1 s (oder kleiner).
+2. Ersatztotzeit $T_\mathrm{s}/2 = 0{,}25\,\mathrm{s}$ → $0{,}91 \cdot 0{,}25\,\mathrm{rad} \approx 13°$.
+
+Eine Simulation bestätigt den Trend: Das Überschwingen steigt von 4,3 % (analog) auf etwa 5 % bei $T_\mathrm{s} = 0{,}05\,\mathrm{s}$,
+7 % bei 0,2 s und 15 % bei 0,5 s.
+
+</Loesung>
+
+## Koeffizienten des digitalen PI-Reglers
+
+<Stufe wert="grundlagen" />
+
+Ein PI-Regler mit $K_\mathrm{P} = 2$ und $T_\mathrm{N} = 0{,}5\,\mathrm{s}$ wird mit $T_\mathrm{s} = 10\,\mathrm{ms}$ abgetastet
+(Rückwärts-Euler). Um wie viel wächst der I-Anteil pro Takt bei einer konstanten Regelabweichung von 0,1? Nach welcher Zeit ist
+der I-Anteil so groß wie der P-Anteil?
+
+<Loesung>
+
+Faktor $K_\mathrm{P} T_\mathrm{s}/T_\mathrm{N} = 2 \cdot 0{,}01/0{,}5 = 0{,}04$ → pro Takt $0{,}04 \cdot 0{,}1 = 0{,}004$.
+P-Anteil: $2 \cdot 0{,}1 = 0{,}2$ → nach $0{,}2/0{,}004 = 50$ Takten $= 0{,}5\,\mathrm{s}$ – genau die Nachstellzeit $T_\mathrm{N}$.
+
+</Loesung>
+
+## Differenzengleichung von Hand rechnen
+
+<Stufe wert="grundlagen" />
+
+Eine PT1-Strecke hat $K = 4$ und $T = 1{,}2\,\mathrm{s}$. Der Regler tastet mit $T_\mathrm{s} = 0{,}3\,\mathrm{s}$ ab und hält die Stellgröße.
+
+1. Berechne $a$ und $b$ der Differenzengleichung.
+2. Der Eingang springt bei $k = 0$ von 0 auf 0,5. Berechne $y_1$ bis $y_4$.
+3. Auf welchen Endwert läuft $y$?
+
+<Loesung>
+
+1. $a = e^{-0{,}3/1{,}2} = 0{,}7788$ · $b = 4 \cdot (1 - 0{,}7788) = 0{,}8848$
+2. $y_1 = 0{,}8848 \cdot 0{,}5 = 0{,}442$ · $y_2 = 0{,}7788 \cdot 0{,}442 + 0{,}442 = 0{,}787$ · $y_3 = 1{,}055$ · $y_4 = 1{,}264$
+3. $y_\infty = K \cdot 0{,}5 = 2$. Nach 4 Takten = 1,2 s sind 63 % erreicht – genau eine Zeitkonstante.
+
+</Loesung>
+
+## Schwingung an den Polen erkennen
+
+<Stufe wert="standard" />
+
+Ein digitaler Regelkreis mit $T_\mathrm{s} = 5\,\mathrm{ms}$ hat die Pole $0{,}7 \pm \mathrm{j}\,0{,}4$.
+
+1. Ist er stabil?
+2. Wie viele Takte dauert eine Schwingungsperiode, und welche Frequenz ist das?
+3. Nach wie vielen Takten ist die Schwingung auf 10 % abgeklungen?
+
+<Loesung>
+
+1. $r = \sqrt{0{,}7^2 + 0{,}4^2} = 0{,}806 < 1$ → stabil
+2. $\varphi = \arctan(0{,}4/0{,}7) = 29{,}7°$ → $360°/29{,}7° = 12{,}1$ Takte = 60,5 ms → 16,5 Hz
+3. $n = \ln 0{,}1/\ln 0{,}806 = 10{,}7$ → nach 11 Takten, also 55 ms
+
+</Loesung>
+
+## Testfolge für einen PI-Regler
+
+<Stufe wert="standard" />
+
+Ein PI-Regler hat $K_\mathrm{P} = 2$, $T_\mathrm{N} = 0{,}5\,\mathrm{s}$, $T_\mathrm{s} = 10\,\mathrm{ms}$ und wird nach Tustin in Geschwindigkeitsform programmiert.
+
+1. Berechne $q_0$ und $q_1$.
+2. Die Regelabweichung ist ab $k = 0$ konstant 1 (vorher 0). Berechne $u_0$, $u_1$ und $u_2$.
+3. Prüfe die Steigung der Rampe.
+
+<Loesung>
+
+1. $\dfrac{T_\mathrm{s}}{2 T_\mathrm{N}} = 0{,}01$ → $q_0 = 2 \cdot 1{,}01 = 2{,}02$ · $q_1 = -2 \cdot 0{,}99 = -1{,}98$
+2. $u_0 = 2{,}02$ · $u_1 = 2{,}02 + 0{,}04 = 2{,}06$ · $u_2 = 2{,}10$
+3. $0{,}04$ je 10 ms = 4 1/s = $K_\mathrm{P}/T_\mathrm{N}$ ✓ Diese drei Zahlen muss auch das Programm liefern.
+
+</Loesung>
+
+## Dead-Beat-Regler bemessen
+
+<Stufe wert="vertiefung" />
+
+Eine PT1-Strecke hat $K = 5$ und $T = 80\,\mathrm{ms}$. Die Stellgröße ist auf 0 bis 1 begrenzt, der größte Sollwertsprung beträgt 2.
+
+1. Welche Abtastzeit ist mindestens nötig, damit die erste Stellgröße nicht begrenzt wird?
+2. Gewählt wird $T_\mathrm{s} = 50\,\mathrm{ms}$. Schreibe die Reglergleichung mit Zahlen auf.
+3. Welche Stellgröße stellt sich nach dem Sprung auf 2 ein – im ersten Takt und danach?
+
+<Loesung>
+
+1. Nötig ist $2/b \leq 1$ → $b \geq 2$ → $1 - a \geq 0{,}4$ → $T_\mathrm{s} \geq -80\,\mathrm{ms} \cdot \ln 0{,}6 = 40{,}9\,\mathrm{ms}$
+2. $a = e^{-50/80} = 0{,}535$ · $b = 5 \cdot 0{,}465 = 2{,}324$ → $u_k = u_{k-1} + 0{,}430\,e_k - 0{,}230\,e_{k-1}$
+3. Erster Takt: $0{,}430 \cdot 2 = 0{,}86$ · danach $2/5 = 0{,}4$. Probe für den zweiten Takt ($e_1 = 0$): $0{,}86 - 0{,}230 \cdot 2 = 0{,}40$ ✓
+
+</Loesung>
+
+## Analog oder digital – ab welcher Stückzahl?
+
+<Stufe wert="standard" />
+
+Ein analoger Regler kostet 19 € je Stück und 3000 € Entwicklung, ein digitaler 5 € je Stück und 16 000 € Entwicklung.
+
+1. Ab welcher Stückzahl ist der digitale billiger?
+2. Wie groß ist der Unterschied bei 3000 Stück?
+3. Welche Gründe könnten trotzdem für „digital“ bei kleiner Stückzahl sprechen?
+
+<Loesung>
+
+1. $3000 + 19\,n = 16\,000 + 5\,n$ → $n = 13\,000/14 = 928{,}6$ → ab **929** Stück
+2. analog $3000 + 57\,000 = 60\,000$ € · digital $16\,000 + 15\,000 = 31\,000$ € → 29 000 € Ersparnis
+3. Parameter ohne Löten ändern, Fehlerspeicher, Schnittstelle, mehrere Varianten mit einer Platine.
+
+</Loesung>

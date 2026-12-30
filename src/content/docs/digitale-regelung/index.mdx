@@ -1,0 +1,45 @@
+---
+title: "Digitale Regelung"
+description: "Übersicht: digitaler Regelkreis, Abtastzeit und Phasenverlust, Differenzengleichung und z-Transformation, Regler in C, Festkomma, Grenzzyklen, Dead-Beat-Regler."
+sidebar:
+  label: Übersicht
+---
+
+import Kasten from '../../../components/Kasten.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Heute rechnet fast jeder Regler in einem Mikrocontroller. Das ist flexibel und billig, bringt aber drei neue Probleme: Zwischen zwei Messungen ist der Regler **blind**, die Rechnung **verzögert**, und Zahlen haben nur **endlich viele Stellen**. Wer das berücksichtigt, bekommt einen digitalen Regler, der so gut ist wie ein analoger – und einiges mehr kann.
+
+## Lernziele
+
+<Kasten typ="lernziele" titel="Nach diesem Thema kannst du …">
+
+- eine passende **Abtastzeit** wählen und den Phasenverlust berechnen,
+- ein abgetastetes PT1-Glied mit einer **Differenzengleichung** rechnen,
+- die Stabilität an den **Polen in der z-Ebene** ablesen,
+- einen PI-Regler in **C** programmieren – mit festem Takt, richtiger Skalierung und Anti-Windup,
+- Überlauf, eingefrorene Filter und **Grenzzyklen** erkennen und vermeiden,
+- einen **Dead-Beat-Regler** für eine PT1-Strecke berechnen und seine Grenzen nennen.
+
+</Kasten>
+
+## Theorie
+
+<CardGrid>
+	<LinkCard title="1 · Der digitale Regelkreis" description="Vor- und Nachteile, Abtastzeit, PI-Regler in C" href="/digitale-regelung/theorie/abtastregelkreis/" />
+	<LinkCard title="2 · z-Transformation" description="Differenzengleichung, Pole, Stabilität, gleitender Mittelwert" href="/digitale-regelung/theorie/z-transformation/" />
+	<LinkCard title="3 · Umsetzung" description="Euler und Tustin, Interrupt, Festkomma, Grenzzyklen, Sensorprüfung, Test" href="/digitale-regelung/theorie/umsetzung/" />
+	<LinkCard title="4 · Dead-Beat" description="Entwurf im z-Bereich, Stellgröße, Grenzen" href="/digitale-regelung/theorie/dead-beat/" />
+</CardGrid>
+
+## Üben
+
+<CardGrid>
+	<LinkCard title="Rechenbeispiele" description="Abtastzeit, Koeffizienten, Differenzengleichung, Pole, Dead-Beat, Stückzahl" href="/digitale-regelung/rechenbeispiele/" />
+	<LinkCard title="Praxisbeispiele" description="Lüfterdrehzahl und fünfmal Fehlersuche im Regelprogramm" href="/digitale-regelung/praxisbeispiele/" />
+	<LinkCard title="Quiz" description="Teste dein Wissen" href="/digitale-regelung/quiz/" />
+</CardGrid>
+
+:::tip[Voraussetzungen]
+[Reglerentwurf](/reglerentwurf/), [Programmierung in C](/programmierung/), [A/D- und D/A-Umsetzer](/ad-da-umsetzer/).
+:::

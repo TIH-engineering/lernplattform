@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – A/D- und D/A-Umsetzer
-description: "Rechenbeispiele: Ausgangsspannung eines D/A-Umsetzers · Flash-Umsetzer · PWM als D/A-Umsetzer · Dual-Slope-Wandlung · SNR und effektive Bitzahl · Auflösung durch Überabtastung · Jitter begrenzt die Auflösung · Zweipunkt-Kalibrierung."
+description: "Rechenbeispiele: Ausgangsspannung eines D/A-Umsetzers · Flash-Umsetzer · PWM als D/A-Umsetzer · Dual-Slope-Wandlung · SNR und effektive Bitzahl · Auflösung durch Überabtastung · Jitter begrenzt die Auflösung · Zweipunkt-Kalibrierung · Sukzessive Approximation Schritt für Schritt · Reicht die Abtastzeit?."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -141,5 +141,47 @@ $Z = 2000$: $U = 1982 \cdot 2{,}4673\,\mathrm{mV} \approx 4{,}890\,\mathrm{V}$
 
 Damit sind Offset (18 Codes) und Verstärkungsfehler korrigiert. Ohne Kalibrierung hätte man $2000 \cdot 10\,\mathrm{V}/4096
 \approx 4{,}883\,\mathrm{V}$ gerechnet.
+
+</Loesung>
+
+## Sukzessive Approximation Schritt für Schritt
+
+<Stufe wert="vertiefung" />
+
+Ein 8-Bit-SAR-Umsetzer hat $U_\mathrm{ref} = 5{,}12\,\mathrm{V}$ (LSB = 20 mV). Die Eingangsspannung beträgt $3{,}17\,\mathrm{V}$. Führe die Wandlung durch.
+
+<Loesung>
+
+| Schritt | Bit | Versuchswert | $U_\mathrm{DAC}$ | $U_\mathrm{e} \geq U_\mathrm{DAC}$? | Bit bleibt |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 7 | 1000 0000 = 128 | 2,56 V | ja | 1 |
+| 2 | 6 | 1100 0000 = 192 | 3,84 V | nein | 0 |
+| 3 | 5 | 1010 0000 = 160 | 3,20 V | nein | 0 |
+| 4 | 4 | 1001 0000 = 144 | 2,88 V | ja | 1 |
+| 5 | 3 | 1001 1000 = 152 | 3,04 V | ja | 1 |
+| 6 | 2 | 1001 1100 = 156 | 3,12 V | ja | 1 |
+| 7 | 1 | 1001 1110 = 158 | 3,16 V | ja | 1 |
+| 8 | 0 | 1001 1111 = 159 | 3,18 V | nein | 0 |
+
+Ergebnis: **1001 1110** = 158 → $158 \cdot 20\,\mathrm{mV} = 3{,}16\,\mathrm{V}$. Der Rest von 10 mV ist der Quantisierungsfehler (dieser Umsetzer schneidet ab).
+Nach 8 Vergleichen ist die Wandlung fertig – unabhängig von der Eingangsspannung.
+
+</Loesung>
+
+## Reicht die Abtastzeit?
+
+<Stufe wert="vertiefung" />
+
+Ein 12-Bit-Umsetzer (Abtastkondensator 12 pF, Schalterwiderstand 1,2 kΩ) misst einen Spannungsteiler aus 22 kΩ und 10 kΩ. Einstellbar sind Abtastzeiten von 0,13 µs, 0,63 µs, 1,13 µs und 2,4 µs.
+
+1. Welchen Quellwiderstand sieht der Umsetzer?
+2. Welche Abtastzeit ist mindestens nötig, welche stellst du ein?
+3. Welcher Kondensator am Eingang wäre die Alternative? Welche Grenzfrequenz ergibt er mit dem Quellwiderstand?
+
+<Loesung>
+
+1. $R_\mathrm{Q} = 22\,\mathrm{k\Omega} \parallel 10\,\mathrm{k\Omega} = 6{,}88\,\mathrm{k\Omega}$
+2. $t_\mathrm{S} \geq 13 \cdot 0{,}693 \cdot 8{,}08\,\mathrm{k\Omega} \cdot 12\,\mathrm{pF} = 0{,}87\,\mathrm{\mu s}$ → **1,13 µs**
+3. $C_\mathrm{F} \geq 8191 \cdot 12\,\mathrm{pF} = 98\,\mathrm{nF}$ → 100 nF; $f_\mathrm{g} = 1/(2\pi \cdot 6{,}88\,\mathrm{k\Omega} \cdot 100\,\mathrm{nF}) \approx 230\,\mathrm{Hz}$ – nur für langsame Signale.
 
 </Loesung>

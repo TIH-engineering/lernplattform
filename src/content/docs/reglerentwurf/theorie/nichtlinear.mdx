@@ -1,0 +1,62 @@
+---
+title: "Begrenzung, Totzone, Zweipunktregler"
+description: "Nichtlinearitäten im Regelkreis, Begrenzung und Windup mit Gegenmaßnahmen, Totzone, Lose und Haftreibung, Zweipunktregler mit Totzeit berechnen, Lebensdauer von Relais."
+sidebar:
+  label: 6 · Reale Grenzen
+  order: 6
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BWindup from '../../../../assets/mtrs/windup.svg';
+import BZweipunkt from '../../../../assets/mtrs/zweipunkt.svg';
+
+Die bisherige Rechnung gilt nur, solange doppelter Eingang doppelten Ausgang bedeutet. Echte Anlagen haben Grenzen. Darum gilt: **linear entwerfen, nichtlinear prüfen.**
+
+## Typische Nichtlinearitäten
+
+| Kennlinie | Ursache | Wirkung im Regelkreis |
+| --- | --- | --- |
+| **Begrenzung** | PWM 0 … 100 %, Ventil ganz offen | Kreis wird langsamer, I-Anteil läuft davon |
+| **Totzone** | Haftreibung, Ventil öffnet erst ab einem Mindestsignal | kleine Abweichungen bleiben, mit I-Anteil Pendeln |
+| **Lose** | Getriebespiel: beim Umkehren passiert zuerst nichts | Dauerschwingung mit kleiner Amplitude |
+| **Hysterese** | Relais, Schmitt-Trigger | verzögertes Umschalten |
+| **Zweipunkt** | Thermostat, Relais | gewollte Schwingung um den Sollwert |
+
+Bei **großen** Sprüngen stört die Begrenzung, bei **winzigen** Abweichungen stören Totzone und Lose.
+
+## Windup
+
+<Abbildung bild={BWindup} unterschrift="Sollwertsprung mit begrenzter Stellgröße: ohne Gegenmaßnahme 29 % Überschwingen" />
+
+Solange die Stellgröße an der Grenze liegt, bringt mehr I-Anteil nichts – er wächst aber weiter. Wenn der Sollwert erreicht ist, muss er erst wieder abgebaut werden. Im Bild bleibt das Stellglied deshalb rund 7 s zu lange voll offen.
+
+| Verfahren | Idee |
+| --- | --- |
+| **Anhalten** (Clamping) | I-Anteil nicht weiter summieren, solange die Stellgröße begrenzt ist **und** er weiter in die Grenze führt |
+| **Rückrechnen** (Back-Calculation) | Differenz zwischen gewünschter und möglicher Stellgröße zieht den I-Anteil zurück |
+| I-Anteil begrenzen | einfach, aber gröber |
+| Z-Dioden über $C$ | analoge Lösung |
+
+<Kasten typ="merke" titel="Regel ohne Ausnahme">
+
+Jeder Regler mit I-Anteil und begrenzter Stellgröße braucht ein Anti-Windup. Also praktisch jeder.
+
+</Kasten>
+
+## Zweipunktregler berechnen
+
+<Abbildung bild={BZweipunkt} unterschrift="Trockenschrank mit Zweipunktregler: Die Temperatur schwankt dreimal so stark wie die Hysterese" />
+
+Beispiel: Trockenschrank, Umgebung 20 °C, bei Dauerbetrieb 180 °C, $T = 20\,\mathrm{min}$, Totzeit 30 s. Sollwert 80 °C, Schaltpunkte 79 °C und 81 °C.
+
+1. Steigung beim Heizen (bei 81 °C): $\dfrac{180 - 81}{20}\,\mathrm{K/min} = 4{,}95\,\mathrm{K/min}$
+2. Steigung beim Abkühlen (bei 79 °C): $\dfrac{79 - 20}{20}\,\mathrm{K/min} = 2{,}95\,\mathrm{K/min}$
+3. Durch die Totzeit läuft die Temperatur weiter: oben $81 + 4{,}95 \cdot 0{,}5 = 83{,}5\,°\mathrm{C}$, unten $79 - 2{,}95 \cdot 0{,}5 = 77{,}5\,°\mathrm{C}$
+4. Schwankung also 6 K, obwohl die Hysterese nur 2 K beträgt. Eine Periode dauert rund 3,1 min.
+
+- **Größere Hysterese** → seltener schalten, aber größere Schwankung.
+- **Weniger Heizleistung** → kleineres Überschwingen nach oben.
+- **Totzeit** ist der eigentliche Gegner: Fühler näher an die Heizung.
+
+**Lebensdauer:** Ein Relais mit 100 000 garantierten Schaltspielen hält bei dieser Periode $100\,000 \cdot 3{,}1\,\mathrm{min} \approx 215$ Tage Dauerbetrieb. Verschleißfrei schalten Halbleiter – dann aber gleich mit PWM und PI-Regler.

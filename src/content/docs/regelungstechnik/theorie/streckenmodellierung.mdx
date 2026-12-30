@@ -63,7 +63,7 @@ Viele reale Strecken haben mehrere Energiespeicher und eine S-förmige Sprungant
 
 Die Strecke wird dann durch ein **PT1-Glied mit Totzeit** ersetzt: $T_\mathrm{t} \approx T_\mathrm{u}$, $T \approx T_\mathrm{g}$. Aus
 $T_\mathrm{u}$, $T_\mathrm{g}$ und $K_\mathrm{S}$ lassen sich mit Einstellregeln direkt Reglerparameter berechnen (siehe
-[Stabilität und Reglerentwurf](/regelungstechnik/theorie/stabilitaet-entwurf/)).
+[Stabilität und Reglerentwurf](/reglerentwurf/theorie/stabilitaet/)).
 
 Das Verhältnis zeigt, wie gut sich die Strecke regeln lässt:
 
@@ -72,6 +72,44 @@ Das Verhältnis zeigt, wie gut sich die Strecke regeln lässt:
 | > 10 | gut regelbar |
 | 3 … 10 | noch regelbar |
 | < 3 | schwer regelbar |
+
+### Sprungantwort mit Totzeit auswerten
+
+Für das Modell „PT1 mit Totzeit“ braucht es keine Tangente:
+
+1. $K_\mathrm{S}$ aus Endwert- und Stellgrößenänderung,
+2. $T_\mathrm{t}$: Zeit vom Sprung bis zur ersten deutlichen Reaktion,
+3. $T$: Zeit ab dieser Reaktion bis 63 % der Änderung,
+4. **Kontrolle:** Modell und Messung übereinander zeichnen.
+
+Genauer wird es mit **Identifikation** am Rechner: Ein Programm verändert $K$, $T$ und $T_\mathrm{t}$ so lange, bis die Summe der quadrierten Abweichungen zwischen Modell und Messung am kleinsten ist. Industrieregler machen das auf Knopfdruck („Selbstoptimierung“).
+
+| Der Fit passt nicht | Wahrscheinliche Ursache |
+| --- | --- |
+| liegt weit daneben | schlechte Startwerte – $K$ und $T_\mathrm{t}$ zuerst aus dem Diagramm ablesen |
+| Anfang passt, Ende nicht | zu kurz gemessen – mindestens 4 bis 5 Zeitkonstanten aufzeichnen |
+| Fehler hat die Form einer Welle | falsche Struktur – PT2 statt PT1 versuchen |
+
+Der **Fühler gehört zum Modell**: Seine Zeitkonstante steckt in jeder gemessenen Kurve mit drin.
+
+### Messen im Frequenzbereich
+
+Mit einem Netzwerkanalysator misst man das [Bode-Diagramm](/filter/theorie/bode-systeme/) der Strecke direkt. Kleine Zeitkonstanten sieht man dort viel besser als in der Sprungantwort. Achtung bei der Umrechnung: Das Gerät zeigt **Hertz**, die Zeitkonstante folgt aus $T = 1/(2\pi f_\mathrm{E})$.
+
+## Das Modell gilt nur um den Arbeitspunkt
+
+Viele Strecken sind nichtlinear: Ein Ventil lässt nicht doppelt so viel Wasser durch, wenn es doppelt so weit offen ist; ein Heizblock kühlt mit Lüfter schneller ab. Man ersetzt die Kennlinie im **Arbeitspunkt** durch ihre Tangente (**Linearisierung**). Das Modell stimmt dann für kleine Änderungen. Darum misst man die Sprungantwort dort, wo die Anlage später arbeitet.
+
+## Das Stellglied gehört zur Strecke
+
+| Frage | Beispiel Stellantrieb eines Heizungsventils |
+| --- | --- |
+| Wie groß ist der Stellbereich? | 0 bis 100 %, Signal 2 V bis 10 V (unter 2 V = Kabelbruch) |
+| Wie **schnell** ist er? | 90 s für den ganzen Weg, also 1,1 % pro Sekunde |
+| Wie genau ist er? | ±5 % – kleinere Korrekturen gehen verloren |
+| Was macht er bei einem Fehler? | bleibt stehen oder fährt in eine sichere Stellung |
+
+Ein Regler, der schneller nachstellen will, als der Antrieb fahren kann, bringt den Kreis zum Pendeln.
 
 ## Simulation
 

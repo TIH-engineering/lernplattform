@@ -101,3 +101,14 @@ fragen:
       - text: Die Empfindlichkeit beträgt 2 mV pro Kilogramm.
       - text: Der Fehler beträgt 2 mV pro Volt Messwert.
     erklaerung: Bei 10 V Speisung liefert sie also 20 mV bei Nennlast.
+
+  - typ: mc
+    stufe: standard
+    frage: 'Was bedeutet „ratiometrisch messen“?'
+    optionen:
+      - text: 'Brücke und Umsetzer verwenden dieselbe Bezugsspannung, sodass sich ihre Schwankungen herauskürzen.'
+        richtig: true
+      - text: 'Es werden zwei Brücken verglichen.'
+      - text: 'Die Verstärkung wird automatisch angepasst.'
+      - text: 'Der Messwert wird in Prozent angezeigt.'
+    erklaerung: 'Sinkt die Speisespannung, werden Signal und Stufenbreite im gleichen Verhältnis kleiner – der Digitalwert bleibt gleich.'

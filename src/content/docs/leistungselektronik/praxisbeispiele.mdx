@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele
-description: Leistungselektronik in echten Bauteilen – integrierte H-Brücke, Buck- und Boost-ICs, Drosselauswahl, Sättigungsstrom messen, Flyback-Netzteil, Layout und Messen am Oszilloskop.
+description: "Praxisbeispiele: Buck-IC: AP61100 · Boost-IC: TPS61023 · Flyback-Netzteil analysieren · Layout: heißen Pfad finden · Messen: Ausgangsrippel richtig messen · Fehlersuche: Der MOSFET wird heiß · Fehlersuche: Bei 100 % bleibt der Motor stehen · Fehlersuche: Nach dem Tausch schwingt das Netzteil · Fehlersuche: Die Ausgangsspannung hat 80 mV Rippel statt 10 mV · Oszilloskop an der Halbbrücke."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -13,43 +13,6 @@ import SaettigungStrom from '../../../assets/leistungselektronik/saettigung-stro
 Hier siehst du, wie die Theorie in **echten Bauteilen** steckt. Die Kennwerte stammen aus den
 Herstellerdatenblättern (Links unter [Datenblätter](/leistungselektronik/literatur/)).
 Lies bei jedem Beispiel auch selbst im Datenblatt nach – das ist die wichtigste Fähigkeit in der Praxis.
-
-## Integrierte H-Brücke: DRV8212P
-
-<Stufe wert="standard" />
-
-Der **DRV8212P** von Texas Instruments ist eine komplette [H-Brücke](/leistungselektronik/theorie/motorbruecken/) in einem Chip –
-für kleine Gleichstrommotoren, z. B. in Spielzeug, Schlössern oder Ventilen.
-
-**Im Chip stecken:** vier N-Kanal-Leistungs-MOSFETs, zwei Gate-Treiber, eine **Ladungspumpe**,
-Steuerlogik und Schutzschaltungen.
-
-| Kennwert | Wert (laut Datenblatt) |
-| --- | --- |
-| Motorversorgung VM | 0 … 11 V |
-| Logikversorgung VCC | 1,65 … 5,5 V |
-| Durchlasswiderstand High-Side + Low-Side | typ. 280 mΩ |
-| Spitzenstrom | 4 A (Überstromgrenze, **kein** Dauerstrom) |
-| Schutz | Unterspannung (UVLO), Überstrom, Übertemperatur |
-
-**So liest du das Blockdiagramm:** Links kommen Versorgung (VM, VCC), Schlafmodus (nSLEEP) und die
-Steuereingänge IN1/IN2 hinein. Die Logik steuert die beiden Halbbrücken an OUT1/OUT2, an denen der Motor hängt.
-
-**Aufgaben**
-
-1. Warum kann der DRV8212P den Motor auch mit 100 % Tastverhältnis betreiben, eine Bootstrap-Schaltung aber nicht?
-2. Der Motor zieht dauerhaft 1 A. Wie groß sind die Verluste in den beiden leitenden MOSFETs?
-3. Was bedeutet „4 A Spitzenstrom (kein Dauerstrom)“ für die Auswahl eines Motors?
-
-<Loesung>
-
-1. Er hat eine **Ladungspumpe**, die dauerhaft eine Gate-Spannung oberhalb von VM erzeugt. Ein Bootstrap-Kondensator
-   wird dagegen nur nachgeladen, wenn der Low-Side-Schalter leitet.
-2. Es leiten immer ein High-Side- und ein Low-Side-MOSFET in Reihe: $P = I^2 \cdot R = (1\,\mathrm{A})^2 \cdot 0{,}28\,\Omega = 0{,}28\,\mathrm{W}$.
-3. Bei 4 A schaltet der Überstromschutz ab. Der **Anlaufstrom** des Motors (Motor steht, nur Wicklungswiderstand
-   begrenzt) muss darunter liegen – und der Dauerstrom wird durch die Erwärmung des Chips begrenzt, nicht durch die 4 A.
-
-</Loesung>
 
 ## Buck-IC: AP61100
 
@@ -125,39 +88,6 @@ $$
 
 Bis zur Stromgrenze von 3,7 A bleibt genug Reserve. **Aber:** Bei leerem Akku (z. B. 3,0 V) steigen $D$ und
 der Eingangsstrom – rechne immer auch den ungünstigsten Fall!
-
-</Loesung>
-
-## Die richtige Drossel auswählen
-
-<Stufe wert="standard" />
-
-Für den AP61100-Wandler (5 V → 1,8 V, 1 A, 2,2 MHz) empfiehlt der Hersteller **1,0 … 1,5 µH**. Der berechnete
-Spitzenstrom liegt bei **1,26 A**. Zwei Drosseln aus der Coilcraft-Serie LPS4018 stehen zur Auswahl:
-
-| Kennwert | LPS4018-102NRC | LPS4018-682MRC |
-| --- | --- | --- |
-| Nenninduktivität | 1,0 µH | 6,8 µH |
-| $R_\mathrm{DC,max}$ | 42 mΩ | 150 mΩ |
-| $I_\mathrm{sat}$ (10 % $L$-Abfall) | 3,8 A | 1,2 A |
-| $I_\mathrm{rms}$ (Erwärmung, bei 20 °C) | 1,8 A | 1,0 A |
-
-**Aufgabe:** Welche Drossel passt? Begründe mit mindestens drei Kennwerten.
-
-<Loesung>
-
-**LPS4018-102NRC (1 µH) – grundsätzlich passend:**
-- $L$ liegt im empfohlenen Bereich,
-- $I_\mathrm{sat} = 3{,}8\,\mathrm{A}$ liegt deutlich über 1,26 A (auch über der IC-Stromgrenze),
-- $I_\mathrm{rms} = 1{,}8\,\mathrm{A} > 1\,\mathrm{A}$, kleiner Wicklungswiderstand → $P_\mathrm{Cu} \approx (1\,\mathrm{A})^2 \cdot 42\,\mathrm{m\Omega} = 42\,\mathrm{mW}$.
-
-**LPS4018-682MRC (6,8 µH) – ungeeignet:**
-- $L$ liegt **nicht** im empfohlenen Bereich (der Regler ist darauf abgestimmt),
-- $I_\mathrm{sat} = 1{,}2\,\mathrm{A}$ < 1,26 A → die Drossel würde bereits im Normalbetrieb in die Sättigung gehen,
-- $I_\mathrm{rms} = 1{,}0\,\mathrm{A}$ ohne jede Reserve, $P_\mathrm{Cu} = 150\,\mathrm{mW}$.
-
-**Merke:** Größere Induktivität ist nicht automatisch besser! „Passend“ ist hier eine technische Vorauswahl –
-Temperatur, Toleranzen, Layout und EMV müssen trotzdem geprüft werden.
 
 </Loesung>
 
@@ -249,36 +179,96 @@ der Schaltung gar nicht vorhanden sind. Die Massefeder macht die Schleifenfläch
 
 </Loesung>
 
-## Sättigungsstrom einer Drossel messen
+## Fehlersuche: Der MOSFET wird heiß
 
-<Stufe wert="standard" />
+<Stufe wert="grundlagen" />
 
-Für eine selbst gewickelte oder unbekannte Drossel soll der Sättigungsstrom bestimmt werden. Dazu legt man kurz eine Gleichspannung an und
-beobachtet den Stromanstieg am Oszilloskop (Spannung über dem Shunt).
+Ein Schülerprojekt schaltet einen 12-V-LED-Streifen mit 6 A. Der MOSFET hat laut Datenblatt $R_\mathrm{DS(on)} = 8\,\mathrm{m\Omega}$ bei $U_\mathrm{GS} = 10\,\mathrm{V}$ und eine Schwellspannung von 2 … 4 V. Sein Gate hängt direkt an einem 3,3-V-Ausgang. Gemessen: 1,1 V zwischen Drain und Source im eingeschalteten Zustand, das Gehäuse wird sofort heiß.
 
-<Abbildung bild={SaettigungAufbau} unterschrift="Messaufbau: Ein MOSFET legt für einige Mikrosekunden 12 V an die Drossel, der Shunt RS macht den Strom messbar" />
-
-<Abbildung bild={SaettigungStrom} unterschrift="Berechneter Stromverlauf für eine 100-µH-Drossel an 12 V: gerader Anstieg, dann steiler Knick durch Sättigung" />
-
-1. Warum steigt der Strom zunächst **linear** an, und wie liest man daraus $L$ ab?
-2. Woran erkennt man den Beginn der Sättigung?
-3. Warum muss der Puls kurz sein, und wofür ist die Diode D?
-4. Welche Werte für $R_\mathrm{S}$ und für die Pulsdauer passen zu einer 100-µH-Drossel mit erwartet 3 A?
+1. Welche Verlustleistung wäre laut Datenblatt zu erwarten, welche ergibt die Messung?
+2. Woran liegt es?
+3. Nenne zwei Lösungen.
 
 <Loesung>
 
-1. An der Drossel liegt fast konstant $U$, und $u = L \cdot \mathrm{d}i/\mathrm{d}t$ → $\mathrm{d}i/\mathrm{d}t = U/L$ ist konstant. Aus der Steigung folgt
-   $L = U / (\Delta i / \Delta t)$, z. B. $12\,\mathrm{V} / (0{,}12\,\mathrm{A}/\mu\mathrm{s}) = 100\,\mu\mathrm{H}$.
-2. Die Kurve biegt **nach oben** ab: $L$ wird kleiner, der Strom steigt immer schneller. Als $I_\mathrm{sat}$ nimmt man meist den Strom, bei dem die
-   Steigung um 10 … 30 % gewachsen bzw. $L$ um diesen Anteil gefallen ist – im Datenblatt steht, welche Definition gilt (im Bild 20 %: 2,75 A).
-3. In der Sättigung begrenzt fast nur noch der Widerstand des Kreises den Strom – er würde sehr groß, Drossel und MOSFET würden heiß. Der
-   Pufferkondensator $C$ liefert den kurzen Stromimpuls, ohne dass das Netzteil einbricht. Beim Abschalten übernimmt die **Freilaufdiode**
-   den Drosselstrom, sonst würde die Induktionsspannung den MOSFET zerstören.
-4. $R_\mathrm{S}$ klein, damit er die Spannung an der Drossel kaum verändert: z. B. $0{,}1\,\Omega$ → bei 4 A nur 0,4 V (und 0,4 V am Oszilloskop gut
-   messbar). Pulsdauer: bis 4 A braucht es ohne Sättigung $4\,\mathrm{A} / (0{,}12\,\mathrm{A}/\mu\mathrm{s}) \approx 33\,\mu\mathrm{s}$; mit Sättigung weniger
-   → 30 … 40 µs, mit großer Pause (Tastgrad unter 1 %), damit nichts warm wird.
+1. Erwartet: $P = I^2 R = (6\,\mathrm{A})^2 \cdot 8\,\mathrm{m\Omega} = 0{,}29\,\mathrm{W}$. Gemessen: $1{,}1\,\mathrm{V} \cdot 6\,\mathrm{A} = 6{,}6\,\mathrm{W}$.
+2. 3,3 V steuern den MOSFET nicht voll durch. Die Schwellspannung sagt nur, ab wann überhaupt etwas Strom fließt. Dass es bei einem Exemplar „funktioniert“, ist Zufall: Das nächste hat vielleicht 3,8 V Schwellspannung und leitet gar nicht.
+3. Einen **Logic-Level-MOSFET** mit garantiertem $R_\mathrm{DS(on)}$ bei 2,5 V oder 3,3 V verwenden – oder einen **Gate-Treiber** mit 10 … 12 V.
 
-**Messtipps:** Strom zusätzlich mit einer Stromzange kontrollieren, MOSFET mit ausreichend Strombelastbarkeit wählen, mit kleiner Spannung
-beginnen. Bei warmem Kern ist der Sättigungsstrom kleiner – für die Auslegung zählt die Betriebstemperatur.
+</Loesung>
+
+## Fehlersuche: Bei 100 % bleibt der Motor stehen
+
+<Stufe wert="standard" />
+
+Ein Motor an einer Halbbrücke mit Bootstrap-Treiber läuft bis 95 % Tastverhältnis einwandfrei. Stellt man 100 % ein, dreht er noch kurz weiter und ruckelt dann. Der Bootstrap-Kondensator hat 100 nF und ist auf 11 V geladen, der Treiber schaltet unter 7 V ab und zieht 100 µA Ruhestrom.
+
+1. Warum fällt der obere Transistor aus?
+2. Nach welcher Zeit geschieht das?
+3. Welche Lösungen gibt es?
+
+<Loesung>
+
+1. Bei 100 % liegt der Schaltknoten dauernd oben. Der Kondensator wird nicht mehr nachgeladen und entlädt sich über den Treiber, bis dessen Unterspannungssperre abschaltet.
+2. $t = \dfrac{C \cdot \Delta U}{I} = \dfrac{100\,\mathrm{nF} \cdot 4\,\mathrm{V}}{100\,\mathrm{\mu A}} = 4\,\mathrm{ms}$
+3. Das Tastverhältnis im Programm auf z. B. 97 % begrenzen (kurze Low-Phase zum Nachladen), einen Treiber mit **Ladungspumpe** verwenden oder die High-Side getrennt versorgen. Ein größerer Kondensator verschiebt das Problem nur.
+
+</Loesung>
+
+## Fehlersuche: Nach dem Tausch schwingt das Netzteil
+
+<Stufe wert="standard" />
+
+In einem alten 5-V-Schaltnetzteil ist der Ausgangselko (470 µF, ESR 60 mΩ) ausgetrocknet. Du ersetzt ihn durch einen „besseren“ Polymerkondensator mit 470 µF und 7 mΩ. Danach pfeift das Gerät, und die Ausgangsspannung schwankt um ±0,3 V mit einigen kHz.
+
+1. Bei welcher Frequenz lag die Nullstelle des alten, bei welcher liegt die des neuen Kondensators?
+2. Warum schwingt der Regler jetzt?
+3. Was tust du?
+
+<Loesung>
+
+1. $f_\mathrm{N} = \dfrac{1}{2\pi \cdot \mathrm{ESR} \cdot C}$: alt $\dfrac{1}{2\pi \cdot 60\,\mathrm{m\Omega} \cdot 470\,\mathrm{\mu F}} = 5{,}6\,\mathrm{kHz}$, neu $48\,\mathrm{kHz}$.
+2. Die ESR-Nullstelle des alten Elkos hob die Phase im Bereich der Durchtrittsfrequenz an. Der Regler war dafür ausgelegt. Mit dem neuen Kondensator fehlt diese Hilfe – die **Phasenreserve** ist weg.
+3. Einen Elko mit ähnlichem ESR wie im Original einbauen (Schaltplan oder Datenblatt des Regler-ICs beachten). „Kleinerer ESR“ ist nicht automatisch besser.
+
+</Loesung>
+
+## Fehlersuche: Die Ausgangsspannung hat 80 mV Rippel statt 10 mV
+
+<Stufe wert="vertiefung" />
+
+Ein 12-V-Wandler mit 250 kHz und 0,8 A Stromrippel hat am Ausgang zwei Keramikkondensatoren „22 µF / 16 V“ in einer sehr kleinen Bauform. Mit kurzer Massefeder misst du 40 mV Rippel, mit langem Masseband 80 mV.
+
+1. Welchen kapazitiven Rippel hast du mit 44 µF erwartet?
+2. Welche Kapazität ist nach der Messung mit Massefeder wirksam?
+3. Woher kommt der Unterschied zwischen den beiden Messungen?
+4. Was änderst du an der Schaltung?
+
+<Loesung>
+
+1. $\Delta U = \dfrac{\Delta I}{8 f C} = \dfrac{0{,}8\,\mathrm{A}}{8 \cdot 250\,\mathrm{kHz} \cdot 44\,\mathrm{\mu F}} = 9\,\mathrm{mV}$
+2. $C = \dfrac{0{,}8\,\mathrm{A}}{8 \cdot 250\,\mathrm{kHz} \cdot 40\,\mathrm{mV}} = 10\,\mathrm{\mu F}$ – weniger als ein Viertel der aufgedruckten 44 µF. Ein 16-V-Typ in kleiner Bauform verliert an 12 V sehr viel Kapazität (**DC-Bias**).
+3. Das lange Masseband bildet eine Leiterschleife, die das Magnetfeld der Drossel und die Schaltflanken auffängt. Diese Störung ist in Wirklichkeit nicht am Ausgang.
+4. Kondensatoren mit größerer Bauform und höherer Nennspannung (25 V oder 35 V) nehmen, die Kurve „Kapazität über Gleichspannung“ im Datenblatt prüfen, mehrere parallel schalten.
+
+</Loesung>
+
+## Oszilloskop an der Halbbrücke
+
+<Stufe wert="vertiefung" />
+
+Ein Schüler will die Gate-Source-Spannung des **oberen** MOSFETs einer 24-V-Halbbrücke messen. Er klemmt die Masse des Tastkopfs an den Schaltknoten und die Spitze ans Gate. Das Labornetzgerät ist geerdet. Es knallt.
+
+1. Was ist passiert?
+2. Wie misst man diese Spannung richtig?
+3. Welche Messung ist mit einem normalen Tastkopf problemlos möglich?
+
+<Loesung>
+
+1. Die Masseklemme des Tastkopfs ist über das Oszilloskop mit dem **Schutzleiter** verbunden, die Schaltungsmasse über das geerdete Netzgerät ebenso. Der Schaltknoten wurde also mit Masse kurzgeschlossen – sobald der obere Transistor einschaltete, floss der Kurzschlussstrom durch ihn und das Masseband.
+2. Mit einem **Differenztastkopf** (ausreichende Gleichtaktunterdrückung bei hohen Frequenzen). Notlösung: zwei Kanäle gegen Masse messen und subtrahieren – das ist bei schnellen Flanken aber ungenau.
+3. Gate-Source-Spannung des **unteren** MOSFETs und die Spannung am Schaltknoten, beide gegen Schaltungsmasse.
+
+Den Schutzleiter des Oszilloskops zu unterbrechen, ist verboten und lebensgefährlich.
 
 </Loesung>

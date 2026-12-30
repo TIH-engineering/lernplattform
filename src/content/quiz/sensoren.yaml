@@ -129,3 +129,52 @@ fragen:
       - text: Varistor
       - text: Hall-Sensor
     erklaerung: Billig und im Bereich 0 … 10 °C sehr empfindlich. Ein Typ-S-Thermoelement ist für über 1000 °C gedacht und hat nur 10 µV/K.
+
+  - typ: zahl
+    stufe: grundlagen
+    frage: 'Ein DS18B20 liefert bei 12 Bit (0,0625 °C pro Schritt) den Rohwert 340. Welche Temperatur (in °C) ist das?'
+    loesung: 21.25
+    einheit: '°C'
+    toleranz: 0.5
+    erklaerung: '$340 \cdot 0{,}0625\,\mathrm{°C} = 21{,}25\,\mathrm{°C}$'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Ein DS18B20 zeigt direkt nach dem Einschalten 85 °C. Was ist passiert?'
+    optionen:
+      - text: 'Der Sensor wurde ausgelesen, bevor die erste Messung fertig war.'
+        richtig: true
+      - text: 'Der Sensor ist überhitzt.'
+      - text: 'Die Leitung ist unterbrochen.'
+      - text: 'Der Pull-up-Widerstand ist zu groß.'
+    erklaerung: '85 °C ist der Startwert im Speicher des Sensors. −127 °C wäre dagegen der übliche Fehlerwert bei unterbrochener Leitung.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Ein Ultraschall-Echo braucht 5,0 ms ($v = 343\,\mathrm{m/s}$). Wie weit ist das Hindernis entfernt (in cm)?'
+    loesung: 85.75
+    einheit: 'cm'
+    toleranz: 1
+    erklaerung: '$s = v \cdot t/2 = 343\,\mathrm{m/s} \cdot 5{,}0\,\mathrm{ms}/2 = 85{,}8\,\mathrm{cm}$ – durch 2, weil der Schall hin und zurück läuft.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Eine Abstandsmessung liefert 52, 51, 53, 210, 52 cm. Womit wertest du sie am besten aus?'
+    optionen:
+      - text: 'mit dem Median (52 cm)'
+        richtig: true
+      - text: 'mit dem Mittelwert (84 cm)'
+      - text: 'mit dem größten Wert'
+      - text: 'mit der Summe'
+    erklaerung: 'Ein einzelner Ausreißer verschiebt den Mittelwert stark, den Median (mittlerer Wert der sortierten Liste) gar nicht.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum braucht ein I²C- oder 1-Wire-Bus Pull-up-Widerstände?'
+    optionen:
+      - text: 'Die Teilnehmer können die Leitung nur nach Masse ziehen.'
+        richtig: true
+      - text: 'Sie begrenzen die Datenrate.'
+      - text: 'Sie schützen vor Verpolung.'
+      - text: 'Sie versorgen den Mikrocontroller.'
+    erklaerung: 'Die Ausgänge sind Open-Drain: Low wird aktiv gezogen, High stellt nur der Pull-up her.'

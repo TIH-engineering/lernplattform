@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Messwerke und Messbereiche
-description: "Praxisbeispiele: Die Sicherung im Multimeter · Ruhestrom eines Autos · Schalttafelinstrumente."
+description: "Praxisbeispiele: Die Sicherung im Multimeter · Ruhestrom eines Autos · Schalttafelinstrumente · Fehlersuche: Der Batteriemonitor zeigt zu viel an · Das Multimeter macht die LED dunkler."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -64,5 +64,42 @@ In einem Schaltschrank zeigen Zeigerinstrumente Netzspannung und Motorstrom an. 
 
 1. Ein **Dreheisenmesswerk** der Klasse 1,5: robust, misst direkt Wechselstrom, zeigt den Effektivwert auch bei verzerrten Strömen, verträgt Anlaufströme.
 2. $80\,\mathrm{A} \cdot 5/100 = 4\,\mathrm{A}$ – der Stromwandler (ein Transformator) setzt den großen Strom herunter und trennt das Instrument galvanisch vom Netz.
+
+</Loesung>
+
+## Fehlersuche: Der Batteriemonitor zeigt zu viel an
+
+<Stufe wert="standard" />
+
+In einem Wohnmobil misst ein Batteriemonitor den Strom über einen 0,5-mΩ-Shunt. Er zeigt 84 A an, eine Stromzange an derselben Leitung aber nur 60 A. Die
+Messleitungen des Monitors sind mit den dicken Stromkabeln unter dieselben Schrauben geklemmt.
+
+1. Welche Spannung misst der Monitor, welche wäre bei 60 A richtig?
+2. Wie groß ist der Widerstand, der zusätzlich mitgemessen wird? Woher kommt er?
+3. Wie behebt man den Fehler?
+
+<Loesung>
+
+1. $U = 0{,}5\,\mathrm{m\Omega} \cdot 84\,\mathrm{A} = 42\,\mathrm{mV}$, richtig wären $0{,}5\,\mathrm{m\Omega} \cdot 60\,\mathrm{A} = 30\,\mathrm{mV}$
+2. $R = (42 - 30)\,\mathrm{mV}/60\,\mathrm{A} = 0{,}2\,\mathrm{m\Omega}$ – der **Übergangswiderstand** der Schraubklemmen liegt mit im Messkreis.
+3. **Vierleiteranschluss**: Die Messleitungen gehören an die eigenen kleinen Messklemmen des Shunts, innerhalb der Stromklemmen. Außerdem die Klemmen
+   reinigen und festziehen – 0,2 mΩ bei 60 A heizen mit 0,7 W.
+
+</Loesung>
+
+## Das Multimeter macht die LED dunkler
+
+<Stufe wert="grundlagen" />
+
+Eine LED (Flussspannung 3,1 V) liegt mit 47 Ω an 5 V. Um den Strom zu messen, wird ein Multimeter in Reihe geschaltet, das im 200-mA-Bereich 5 Ω hat.
+
+1. Welcher Strom fließt ohne, welcher mit Messgerät?
+2. Wie heißt dieser Effekt, und wie lässt er sich verkleinern?
+
+<Loesung>
+
+1. Ohne: $I = 1{,}9\,\mathrm{V}/47\,\Omega = 40{,}4\,\mathrm{mA}$ · mit: $I = 1{,}9\,\mathrm{V}/52\,\Omega = 36{,}5\,\mathrm{mA}$ → $-9{,}6\,\%$
+2. An den 5 Ω des Messgeräts fällt die **Bürdenspannung** ab ($36{,}5\,\mathrm{mA} \cdot 5\,\Omega \approx 0{,}18\,\mathrm{V}$). Abhilfe: einen höheren Strombereich mit kleinerem
+   Shunt wählen – oder gar nicht auftrennen, sondern die Spannung am 47-Ω-Widerstand messen und den Strom berechnen.
 
 </Loesung>

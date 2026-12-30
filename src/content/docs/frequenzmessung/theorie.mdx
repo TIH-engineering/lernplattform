@@ -7,6 +7,8 @@ import Abbildung from '../../../components/Abbildung.astro';
 import Rauschen from '../../../assets/mtrs/komparator-rauschen.svg';
 import Torzeit from '../../../assets/mtrs/torzeit.svg';
 import Periode from '../../../assets/mtrs/periodendauer.svg';
+import BFensterkomparator from '../../../assets/mtrs/fensterkomparator.svg';
+import BPwmDreieck from '../../../assets/mtrs/pwm-dreieck.svg';
 
 ## 1 · Der Komparator: von analog zu digital
 
@@ -154,3 +156,58 @@ Viele Sensoren geben ihr Ergebnis als Frequenz aus: Ein kapazitiver Sensor besti
 [Relaxationsoszillators](/oszillatoren/theorie/), ein Durchflusssensor erzeugt Impulse pro Liter. Frequenzsignale sind
 unempfindlich gegen Spannungsabfälle auf langen Leitungen und lassen sich ohne A/D-Umsetzer genau auswerten.
 :::
+
+## 5 · Weitere Schaltungen mit Komparatoren
+
+### Vor dem Einbau prüfen
+
+| Frage | Beispiel LM393 | Beispiel schneller Typ (TLV3501) |
+| --- | --- | --- |
+| Liegt die Schwelle im erlaubten **Eingangsbereich**? | 0 V bis 1,5 V **unter** der Versorgung – an 3,3 V also nur bis 1,8 V | bis an beide Versorgungen |
+| Ist er **schnell** genug? | rund 1,3 µs | rund 5 ns |
+| Braucht der Ausgang einen **Pull-up**? | ja (Open Collector) | nein (Gegentakt) |
+| Wie groß ist der **Offset**? | einige mV | bis 6,5 mV |
+
+Schnell und genau sind verschiedene Eigenschaften. Und: Die Laufzeit wird länger, wenn die Schwelle nur knapp überschritten wird. Für eine Schutzschaltung rechnet man deshalb
+mit dem **Maximalwert** bei kleiner Übersteuerung.
+
+Open-Collector-Ausgänge haben einen praktischen Vorteil: Man darf mehrere an **eine** Leitung hängen. Sobald einer nach Masse zieht, ist die Leitung Low – ein einfacher Sammelalarm.
+
+### Fensterkomparator
+
+<Abbildung bild={BFensterkomparator} unterschrift="Fensterkomparator: Der Ausgang ist nur High, wenn die Eingangsspannung zwischen den beiden Schwellen liegt" />
+
+Zwei Komparatoren prüfen, ob eine Spannung **innerhalb** eines Bereichs liegt. Der obere schaltet nach Masse, wenn $u_\mathrm{e}$ über $U_\mathrm{max}$ steigt, der untere, wenn sie unter
+$U_\mathrm{min}$ fällt. Die beiden Schwellen liefert ein Spannungsteiler aus drei Widerständen. Anwendung: Überwachung einer Versorgungsspannung oder eines Akkus.
+
+### PWM aus Dreieck und Sollwert
+
+<Abbildung bild={BPwmDreieck} unterschrift="Der Komparator vergleicht den Sollwert mit einem Dreieck: Je höher der Sollwert, desto länger ist der Ausgang High" />
+
+$$
+D = \frac{U_\mathrm{soll} - U_\mathrm{min}}{U_\mathrm{max} - U_\mathrm{min}}
+$$
+
+$U_\mathrm{min}$ und $U_\mathrm{max}$ sind die Grenzen des Dreiecks. So arbeiten Schaltnetzteil-ICs, Klasse-D-Verstärker und viele Motorsteuerungen; in einem Mikrocontroller ersetzt ein
+Zähler das Dreieck.
+
+### Nulldurchgang erkennen
+
+Mit der Schwelle 0 V (bei einfacher Versorgung: halbe Versorgung) wird aus einem Sinus ein Rechteck, das bei jedem Nulldurchgang umschaltet. Dimmer und Wechselrichter synchronisieren
+sich so mit dem Netz. Ohne Hysterese flattert der Ausgang – mit Hysterese schaltet er etwas zu spät. Im Labor nur mit Sicherheitstransformator arbeiten.
+
+## 6 · Eingangsstufe für einen Digitaleingang
+
+Zwischen Sensor und Mikrocontroller-Eingang hat die Schaltung vier Aufgaben:
+
+1. **Gleichanteil abtrennen:** Koppelkondensator und Teiler auf die halbe Versorgung (Hochpass).
+2. **Schwelle setzen:** Komparator in der Signalmitte.
+3. **Störungen ausblenden:** Hysterese größer als das Rauschen.
+4. **Eingang schützen:** Vorwiderstand und Schutzdioden begrenzen den Strom im Fehlerfall:
+
+$$
+R_\mathrm{V} \geq \frac{U_\mathrm{Fehler} - (U_\mathrm{DD} + 0{,}3\,\mathrm{V})}{I_\mathrm{zul}}
+$$
+
+Wie viel Strom die internen Schutzdioden vertragen, steht unter *Injected Current* im Datenblatt – manche Eingänge erlauben gar keinen positiven Strom. Diese Dioden sind für
+elektrostatische Entladungen gedacht, nicht als Spannungsbegrenzer im Normalbetrieb.

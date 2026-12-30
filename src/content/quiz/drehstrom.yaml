@@ -129,3 +129,14 @@ fragen:
     loesung: 540.2
     einheit: V
     erklaerung: '$U_\mathrm{d,AV} = \dfrac{3\sqrt{2}}{\pi} \cdot U \approx 1{,}35 \cdot 400\,\mathrm{V} \approx 540\,\mathrm{V}$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein Netz hat $\lambda = 0{,}7$, aber $\cos\varphi_1 = 0{,}98$. Helfen Kompensationskondensatoren?'
+    optionen:
+      - text: 'Nein, der Strom ist verzerrt und nicht verschoben.'
+        richtig: true
+      - text: 'Ja, sie bringen λ auf 1.'
+      - text: 'Ja, aber nur in Dreieckschaltung.'
+      - text: 'Nein, weil Kondensatoren nur bei Gleichstrom wirken.'
+    erklaerung: 'Gegen Oberschwingungen helfen PFC-Schaltungen oder Filter. Kondensatoren würden überkompensieren.'

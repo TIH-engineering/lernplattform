@@ -1,0 +1,77 @@
+---
+title: "Einstellregeln und PID-Entwurf"
+description: "Einstellregeln nach Ziegler-Nichols und Chien-Hrones-Reswick im simulierten Vergleich, PID-Regler durch Kompensation, D-Filter, symmetrisches Optimum, Stellgröße und Robustheit prüfen."
+sidebar:
+  label: 4 · Einstellregeln und PID
+  order: 4
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BEinstellregeln from '../../../../assets/mtrs/einstellregeln.svg';
+
+Die Regeln nach Ziegler und Nichols stehen auf der Seite [Stabilität](/reglerentwurf/theorie/stabilitaet/). Sie ergeben schnelle, aber stark schwingende Regler. Hier siehst du ruhigere Alternativen – und was sie wirklich leisten.
+
+## Chien, Hrones und Reswick (CHR)
+
+Die Regeln verwenden dieselben Kennwerte $K_\mathrm{S}$, $T_\mathrm{u}$ und $T_\mathrm{g}$ aus dem [Wendetangentenverfahren](/regelungstechnik/theorie/streckenmodellierung/). Variante „ohne Überschwingen“ für gutes **Führungsverhalten**:
+
+| Regler | $K_\mathrm{P}$ | $T_\mathrm{N}$ | $T_\mathrm{V}$ |
+| --- | --- | --- | --- |
+| P | $0{,}3\,\dfrac{T_\mathrm{g}}{K_\mathrm{S} T_\mathrm{u}}$ | – | – |
+| PI | $0{,}35\,\dfrac{T_\mathrm{g}}{K_\mathrm{S} T_\mathrm{u}}$ | $1{,}2\,T_\mathrm{g}$ | – |
+| PID | $0{,}6\,\dfrac{T_\mathrm{g}}{K_\mathrm{S} T_\mathrm{u}}$ | $T_\mathrm{g}$ | $0{,}5\,T_\mathrm{u}$ |
+
+## Nachgerechnet statt geglaubt
+
+Strecke mit drei Verzögerungen (10 s, 3 s, 1 s) und $K_\mathrm{S} = 2$. Die Wendetangente liefert $T_\mathrm{u} = 2{,}3\,\mathrm{s}$ und $T_\mathrm{g} = 17{,}1\,\mathrm{s}$. Die Stellgröße ist auf 0 bis 2 begrenzt.
+
+<Abbildung bild={BEinstellregeln} unterschrift="Sollwertsprung mit drei Reglern an derselben Strecke (Simulation mit Begrenzung und Anti-Windup)" />
+
+| Regler | $K_\mathrm{P}$; $T_\mathrm{N}$; $T_\mathrm{V}$ | Überschwingen | auf ±5 % nach |
+| --- | --- | --- | --- |
+| PI nach Ziegler-Nichols | 3,3; 7,7 s; – | 27 % | 35 s |
+| PI nach CHR | 1,3; 20,5 s; – | 4 % | 32 s |
+| PID nach CHR | 2,2; 17,1 s; 1,15 s | 6 % | 12 s |
+| PI nach dem Betragsoptimum | 0,63; 10 s; – | 4 % | 16 s |
+
+Zwei Dinge fallen auf: „Ohne Überschwingen“ stimmt nicht ganz – Einstellregeln sind **Startwerte, kein Nachweis**. Und wer die Zeitkonstanten kennt, ist mit dem Betragsoptimum beim PI-Regler besser dran als mit jeder Faustregel.
+
+## PID-Regler: zwei Zeitkonstanten kompensieren
+
+Der PID-Regler hat zwei Nullstellen. Man legt sie auf die **beiden größten** Zeitkonstanten $T_1$ und $T_2$ der Strecke:
+
+<Kasten typ="formel" titel="PID-Regler durch Kompensation und Betragsoptimum">
+
+$$
+T_\mathrm{N} = T_1 + T_2 \qquad T_\mathrm{V} = \frac{T_1 T_2}{T_1 + T_2} \qquad K_\mathrm{P} = \frac{T_\mathrm{N}}{2\,K_\mathrm{S}\,T_\sigma}
+$$
+
+<span slot="gilt">$T_\sigma$: Summe der übrigen kleinen Zeitkonstanten einschließlich Sensor, Filter und Rechenzeit</span>
+
+</Kasten>
+
+### Der D-Anteil braucht ein Filter
+
+Ein idealer D-Anteil würde Rauschen unendlich verstärken. In der Praxis gilt $G_\mathrm{D} = K_\mathrm{P} \dfrac{T_\mathrm{V} s}{1 + T_\mathrm{f} s}$ mit $T_\mathrm{f} = T_\mathrm{V}/5$ bis $T_\mathrm{V}/10$.
+
+Auch so ist der erste Stoß groß: Beim Sollwertsprung um 1 liefert der D-Anteil im ersten Moment $K_\mathrm{P} \cdot T_\mathrm{V}/T_\mathrm{f}$. Beim PID-Regler aus der Tabelle sind das $2{,}2 \cdot 10 = 22$ – das Stellglied schafft 2. Abhilfe: den D-Anteil nur aus dem **Istwert** bilden oder den Sollwert als Rampe vorgeben.
+
+## Symmetrisches Optimum: wenn die Strecke integriert
+
+Für Strecken mit I-Anteil ($G_\mathrm{S} = \dfrac{K_\mathrm{S}}{T_\mathrm{I} s (1 + T_\sigma s)}$, z. B. Drehzahlregler in einer Kaskade):
+
+$$
+T_\mathrm{N} = 4\,T_\sigma \qquad K_\mathrm{P} = \frac{T_\mathrm{I}}{2\,K_\mathrm{S}\,T_\sigma}
+$$
+
+Störungen werden rasch ausgeregelt, beim Sollwertsprung schwingt der Kreis aber um etwa 43 % über. Mit einer **Rampe** oder einem Filter für den Sollwert verschwindet das.
+
+## Checkliste für jeden Entwurf
+
+1. Was ist wichtiger: Führung oder Störung? Darf es überschwingen?
+2. Strecke mit **allen** kleinen Verzögerungen aufschreiben.
+3. Regler wählen, $T_\mathrm{N}$ und $T_\mathrm{V}$ festlegen, $K_\mathrm{P}$ aus der Phasenreserve.
+4. Größte Stellgröße berechnen: Schafft das Stellglied sie?
+5. Mit D-Filter, Begrenzung und Anti-Windup simulieren.
+6. **Robustheit:** Was passiert, wenn $K_\mathrm{S}$ oder $T_1$ um 20 % abweichen?

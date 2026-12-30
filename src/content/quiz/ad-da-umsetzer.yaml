@@ -108,3 +108,25 @@ fragen:
       - text: eine kürzere Abtastzeit
       - text: eine höhere Referenzspannung
     erklaerung: 'Der Abtastkondensator braucht beim Abtasten kurz einen Ladestrom. Ein großer externer Kondensator liefert diese Ladung, ohne dass seine Spannung merklich sinkt.'
+
+  - typ: mc
+    stufe: standard
+    frage: Wie arbeitet ein A/D-Umsetzer mit sukzessiver Approximation?
+    optionen:
+      - text: Er bestimmt die Bits nacheinander vom höchsten zum niedrigsten durch Vergleich mit einem D/A-Umsetzer.
+        richtig: true
+      - text: Er vergleicht gleichzeitig mit allen Stufen.
+      - text: Er zählt, wie lange ein Kondensator zum Entladen braucht.
+      - text: Er tastet mit einem Bit sehr schnell ab und filtert digital.
+    erklaerung: Nach n Schritten ist die Wandlung fertig. Gleichzeitig mit allen Stufen = Flash, Zeitmessung = Dual-Slope, 1-Bit + Filter = Sigma-Delta.
+
+  - typ: mc
+    stufe: standard
+    frage: 'Der Messwert von Kanal 2 hängt davon ab, was an Kanal 1 liegt. Was ist die Ursache?'
+    optionen:
+      - text: 'Der Abtastkondensator lädt sich in der kurzen Abtastzeit nicht vollständig um.'
+        richtig: true
+      - text: 'Die Referenzspannung ist zu genau.'
+      - text: 'Der Umsetzer hat zu viele Bits.'
+      - text: 'Kanal 1 hat einen DNL-Fehler.'
+    erklaerung: 'Bei hochohmigen Quellen bleibt ein Rest der Spannung des vorigen Kanals. Längere Abtastzeit, Kondensator oder Spannungsfolger helfen.'

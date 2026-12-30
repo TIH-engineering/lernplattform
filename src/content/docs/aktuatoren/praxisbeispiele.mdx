@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Aktuatoren
-description: "Praxisbeispiele: Relais am Mikrocontroller · Magnetventil sparsam halten · Akkuschrauber mit Drehmomentstufen · Schrittverluste am 3D-Drucker · Pumpe am Frequenzumrichter · Motor läuft falsch herum oder brummt · Typenschild eines Asynchronmotors · Frequenzumrichter: Drehzahl und Spannung · BLDC-Motor: Kommutierungsfrequenz."
+description: "Praxisbeispiele: Relais am Mikrocontroller · Magnetventil sparsam halten · Akkuschrauber mit Drehmomentstufen · Schrittverluste am 3D-Drucker · Pumpe am Frequenzumrichter · Motor läuft falsch herum oder brummt · Typenschild eines Asynchronmotors · Frequenzumrichter: Drehzahl und Spannung · BLDC-Motor: Kommutierungsfrequenz · Getriebemotor ohne Datenblatt · Fehlersuche: Der Roboter bleibt an der Wand stehen und fährt nicht mehr los · Fehlersuche: Mehr PWM, weniger Drehzahl · Fehlersuche: Der BLDC-Motor zuckt nur · Fehlersuche: Der Mikrocontroller startet neu, wenn das Relais abfällt."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -130,7 +130,7 @@ eingestellt. Sie soll einen Frequenzumrichter bekommen.
 
 Typenschild: 4 kW · 400 V Δ · 1440 min⁻¹ · 50 Hz · cos φ = 0,82 · η = 87 %.
 
-**Gesucht:** Polpaarzahl, Schlupf, aufgenommene Leistung, Strom, Nennmoment
+**Gesucht:** Polpaarzahl, Schlupf, aufgenommene Leistung, Strom, Blindleistung, Nennmoment
 
 <Loesung>
 
@@ -138,7 +138,8 @@ Typenschild: 4 kW · 400 V Δ · 1440 min⁻¹ · 50 Hz · cos φ = 0,82 · η =
 2. $s = (1500 - 1440)/1500 = 4\,\%$
 3. $P_\mathrm{zu} = 4\,\mathrm{kW}/0{,}87 \approx 4{,}6\,\mathrm{kW}$
 4. $I = \dfrac{4000\,\mathrm{W}}{\sqrt{3} \cdot 400\,\mathrm{V} \cdot 0{,}87 \cdot 0{,}82} \approx 8{,}1\,\mathrm{A}$
-5. $M_\mathrm{N} = \dfrac{P_\mathrm{N}}{2\pi n} = \dfrac{4000\,\mathrm{W}}{2\pi \cdot 1440/60\,\mathrm{s^{-1}}} \approx 26{,}5\,\mathrm{Nm}$
+5. $Q = P_\mathrm{zu} \cdot \tan\varphi = 4{,}6\,\mathrm{kW} \cdot 0{,}698 \approx 3{,}2\,\mathrm{kvar}$
+6. $M_\mathrm{N} = \dfrac{P_\mathrm{N}}{2\pi n} = \dfrac{4000\,\mathrm{W}}{2\pi \cdot 1440/60\,\mathrm{s^{-1}}} \approx 26{,}5\,\mathrm{Nm}$
 
 </Loesung>
 
@@ -170,5 +171,99 @@ Ein Drohnenmotor hat 7 Polpaare und dreht mit 12 000 min⁻¹.
 
 $n = 200\,\mathrm{s^{-1}}$ → $f_\mathrm{el} = p \cdot n = 1400\,\mathrm{Hz}$ → 6 Schritte pro elektrischer Periode:
 $8400$ Schritte pro Sekunde – alle 119 µs muss die Elektronik umschalten.
+
+</Loesung>
+
+## Getriebemotor ohne Datenblatt
+
+<Stufe wert="grundlagen" />
+
+Für ein Roboterprojekt gibt es einen günstigen Getriebemotor mit drei Angaben: 12 V, 200 min⁻¹ im Leerlauf, 2,4 A Blockierstrom. Das Getriebe ist 1:30 (Wirkungsgrad etwa 70 %).
+
+1. Schätze Ankerwiderstand und Motorkonstante.
+2. Welches Drehmoment hat er an der Abtriebswelle, wenn er blockiert?
+3. Für welches Dauermoment würdest du ihn höchstens einplanen?
+
+<Loesung>
+
+1. $R_\mathrm{A} \approx 12\,\mathrm{V}/2{,}4\,\mathrm{A} = 5\,\Omega$ · Motordrehzahl $200 \cdot 30 = 6000\,\mathrm{min^{-1}} = 628\,\mathrm{s^{-1}}$ → $k \approx 12\,\mathrm{V}/628\,\mathrm{s^{-1}} = 19\,\mathrm{mVs}$
+2. Motor: $19\,\mathrm{mNm/A} \cdot 2{,}4\,\mathrm{A} = 46\,\mathrm{mNm}$ → Abtrieb: $46\,\mathrm{mNm} \cdot 30 \cdot 0{,}7 \approx 0{,}96\,\mathrm{Nm}$
+3. Etwa ein Fünftel davon, also rund 0,2 Nm. Nahe am Blockieren ist der Wirkungsgrad schlecht, fast die ganze Leistung wird im Anker zu Wärme.
+
+</Loesung>
+
+## Fehlersuche: Der Roboter bleibt an der Wand stehen und fährt nicht mehr los
+
+<Stufe wert="standard" />
+
+Ein kleiner Roboter fährt gegen eine Wand. Nach etwa zwei Sekunden schaltet der Motortreiber ab und meldet nFAULT. Motor: 12 V, $R_\mathrm{A} = 2{,}4\,\Omega$. Treiber: Dauerstrom laut Datenblatt „typisch 1,8 A“, Stromgrenze eingestellt auf 2,5 A, $R_\mathrm{DS(on)}$ oben + unten heiß 0,5 Ω, $R_\mathrm{th,JA} = 45\,\mathrm{K/W}$.
+
+1. Welcher Strom würde ohne Begrenzung fließen?
+2. Wie warm würde der Treiber bei 2,5 A auf Dauer?
+3. Ist die Abschaltung ein Defekt?
+4. Was muss das Programm tun?
+
+<Loesung>
+
+1. $12\,\mathrm{V}/(2{,}4 + 0{,}5)\,\Omega = 4{,}1\,\mathrm{A}$
+2. $P = (2{,}5\,\mathrm{A})^2 \cdot 0{,}5\,\Omega = 3{,}1\,\mathrm{W}$ → $\Delta\vartheta = 3{,}1\,\mathrm{W} \cdot 45\,\mathrm{K/W} = 141\,\mathrm{K}$, bei 25 °C Umgebung also 166 °C – dort schaltet die Übertemperatur-Abschaltung ein. (Bei 1,8 A wären es 73 K.)
+3. Nein, der Treiber schützt sich selbst. Kurz anfahren mit 2,5 A ist in Ordnung, dauernd nicht.
+4. Die Blockade erkennen (Strom hoch, Encoder zeigt Stillstand), nach z. B. 300 ms abschalten, zurücksetzen und wenden. Der eingebaute Schutz ist die letzte Rettung, kein Regelbetrieb.
+
+</Loesung>
+
+## Fehlersuche: Mehr PWM, weniger Drehzahl
+
+<Stufe wert="grundlagen" />
+
+Beim ersten Test eines Motortreibers mit den Eingängen IN1 und IN2 liegt IN1 fest auf High, IN2 bekommt die PWM. Bei 20 % PWM läuft der Motor schnell, bei 80 % langsam. Das Datenblatt sagt: IN1 = 1, IN2 = 0 → vorwärts; beide 1 → bremsen.
+
+1. Erkläre das Verhalten.
+2. Mit welchem Tastverhältnis läuft der Motor bei 20 % PWM tatsächlich?
+3. Wie löst man es im Programm?
+
+<Loesung>
+
+1. Solange IN2 Low ist, treibt die Brücke vorwärts. Solange IN2 High ist, **bremst** sie. Mehr PWM an IN2 bedeutet mehr Bremsen.
+2. $D = 1 - 0{,}2 = 80\,\%$
+3. Umrechnen: Vergleichswert $= (1 - D) \cdot \text{Endwert}$ – oder den Timer-Ausgang invertieren. Vorher die Wahrheitstabelle genau dieses Typs lesen: Manche Gehäusevarianten desselben Treibers haben eine andere.
+
+</Loesung>
+
+## Fehlersuche: Der BLDC-Motor zuckt nur
+
+<Stufe wert="standard" />
+
+Nach dem Austausch eines BLDC-Motors mit Hall-Sensoren zuckt der neue Motor nur und brummt. Strom fließt, die Endstufe ist in Ordnung.
+
+1. Was ist die wahrscheinlichste Ursache?
+2. Wie viele Möglichkeiten gibt es, die drei Phasen anzuschließen, wenn die Hall-Leitungen bleiben?
+3. Wie findest du die richtige, ohne etwas zu zerstören?
+4. Der Motor läuft jetzt, aber unrund und mit hohem Strom. Ist die Anschlussfolge richtig?
+
+<Loesung>
+
+1. Der neue Motor hat eine andere Zuordnung zwischen Hall-Signalen und Phasen. Die Elektronik bestromt dadurch die falschen Wicklungen.
+2. $3! = 6$ Reihenfolgen
+3. Strombegrenzung klein einstellen (z. B. 10 % des Nennstroms), Motor ohne Last, eine Reihenfolge nach der anderen kurz probieren. Oder: Phasen offen lassen, Welle drehen, Hall-Signale und Gegenspannungen am Oszilloskop vergleichen und mit der Kommutierungstabelle abgleichen.
+4. Nein. Manche falschen Kombinationen drehen auch, aber mit falschem Winkel. Bei der richtigen läuft der Motor ruhig, mit kleinem Leerlaufstrom und in beiden Richtungen gleich gut.
+
+</Loesung>
+
+## Fehlersuche: Der Mikrocontroller startet neu, wenn das Relais abfällt
+
+<Stufe wert="standard" />
+
+Ein Mikrocontroller schaltet ein 12-V-Relais über einen Transistor. Einschalten klappt immer, beim Ausschalten startet das Programm oft neu. Parallel zur Relaisspule liegt keine Diode, der Transistor lebt noch.
+
+1. Was passiert beim Abschalten?
+2. Wie kommt die Störung zum Mikrocontroller?
+3. Was baust du ein?
+
+<Loesung>
+
+1. Die Induktivität der Spule hält den Strom aufrecht, die Spannung am Transistor steigt auf viele Zehn bis Hunderte Volt, bis der Transistor durchbricht.
+2. Über die Kapazitäten der Leitungen, über gemeinsame Masse- und Versorgungsleitungen und als abgestrahlte Störung. Ein kurzer Einbruch genügt für einen Reset.
+3. Eine **Freilaufdiode** direkt an der Relaisspule (Kathode an Plus). Dazu 100 nF an den Versorgungspins des Mikrocontrollers und getrennte Leitungen für Relais und Elektronik. Der Transistor überlebt den Durchbruch auf Dauer nicht.
 
 </Loesung>

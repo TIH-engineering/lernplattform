@@ -1,0 +1,115 @@
+---
+title: "Projekt Drehzahlregelung"
+description: "Gleichstrommotor mit Strom- und Drehzahlregler: Streckenmodell, Stellreserve, Kaskade bemessen, Encoder und Abtastzeit, Bremsenergie im Zwischenkreis, Schutzfunktionen, simuliertes Ergebnis."
+sidebar:
+  label: Drehzahlregelung
+  order: 4
+---
+
+import Loesung from '../../../components/Loesung.astro';
+import Abbildung from '../../../components/Abbildung.astro';
+import BDrehzahlregelung from '../../../assets/projekte/drehzahlregelung.svg';
+
+**Aufgabe:** Ein kleines Förderband wird von einem 24-V-Gleichstrommotor angetrieben. Es soll 3000 min⁻¹ am Motor halten, auch wenn ein Paket aufgelegt wird (zusätzlich 0,1 Nm). Der Strom darf nie über 6 A steigen.
+
+<Abbildung bild={BDrehzahlregelung} unterschrift="Kaskade: innen der schnelle Stromregler, außen der Drehzahlregler" />
+
+Motordaten: $R_\mathrm{A} = 0{,}9\,\Omega$, $L_\mathrm{A} = 0{,}6\,\mathrm{mH}$, $k = 0{,}04\,\mathrm{Vs}$, Trägheitsmoment mit Band $J = 1{,}2 \cdot 10^{-4}\,\mathrm{kg\,m^2}$.
+
+## Schritt 1: Reicht die Spannung?
+
+**Deine Aufgabe:** Welche Motorspannung ist für 3000 min⁻¹ im Leerlauf und mit 0,1 Nm nötig? Um wie viel fiele die Drehzahl ohne Regelung?
+
+<Loesung>
+
+1. $\omega = 314\,\mathrm{s^{-1}}$ → Leerlauf $314 \cdot 0{,}04 = 12{,}6\,\mathrm{V}$
+2. $I = 0{,}1\,\mathrm{Nm}/0{,}04\,\mathrm{Nm/A} = 2{,}5\,\mathrm{A}$ → $12{,}6\,\mathrm{V} + 2{,}5\,\mathrm{A} \cdot 0{,}9\,\Omega = 14{,}8\,\mathrm{V}$. Bei 24 V Versorgung bleiben 9 V **Stellreserve**.
+3. Ohne Regelung: $\Delta\omega = \dfrac{0{,}9}{0{,}04^2} \cdot 0{,}1 = 56\,\mathrm{s^{-1}}$, also −540 min⁻¹
+
+</Loesung>
+
+## Schritt 2: Anlauf
+
+**Deine Aufgabe:** Welcher Strom flösse beim direkten Einschalten? Wie lange dauert der Hochlauf mit 6 A Grenze?
+
+<Loesung>
+
+1. $24\,\mathrm{V}/0{,}9\,\Omega = 27\,\mathrm{A}$ – darum die Strombegrenzung.
+2. $M = 0{,}04 \cdot 6 = 0{,}24\,\mathrm{Nm}$ → $t = \dfrac{J \omega}{M} = \dfrac{1{,}2 \cdot 10^{-4} \cdot 314}{0{,}24}\,\mathrm{s} = 0{,}16\,\mathrm{s}$
+
+</Loesung>
+
+## Schritt 3: Beide Regler bemessen
+
+Stromregler 500 Hz, Drehzahlregler 10 Hz. Die Formeln stehen bei [Antriebsregelung](/aktuatoren/theorie/antriebsregelung/#kaskade-erst-der-strom-dann-die-drehzahl).
+
+**Deine Aufgabe:** Berechne die vier Reglerwerte.
+
+<Loesung>
+
+| | $\omega$ | $K_\mathrm{P}$ | $K_\mathrm{I}$ |
+| --- | --- | --- | --- |
+| Strom | 3142 s⁻¹ | $L_\mathrm{A}\omega_\mathrm{I} = 1{,}9\,\mathrm{V/A}$ | $R_\mathrm{A}\omega_\mathrm{I} = 2830\,\mathrm{V/(As)}$ |
+| Drehzahl | 62,8 s⁻¹ | $\dfrac{J}{k}\omega_\mathrm{n} = 0{,}19\,\mathrm{As}$ | $K_\mathrm{P}\dfrac{\omega_\mathrm{n}}{5} = 2{,}4\,\mathrm{A}$ |
+
+Der Ausgang des Drehzahlreglers wird auf ±6 A begrenzt, der des Stromreglers auf ±24 V – **beide** brauchen ein Anti-Windup.
+
+</Loesung>
+
+## Schritt 4: Drehzahl messen und Takt wählen
+
+Encoder mit 500 Strichen, Vierfachauswertung → 2000 Schritte pro Umdrehung.
+
+**Deine Aufgabe:** Wie fein ist die Drehzahl bei 1 ms und bei 2 ms Abtastzeit aufgelöst? Wie viel Phase kostet $T_\mathrm{s} = 2\,\mathrm{ms}$ mit Ausgabe im nächsten Takt?
+
+<Loesung>
+
+1. Ein Schritt in 1 ms: $\dfrac{60}{2000 \cdot 0{,}001}\,\mathrm{min^{-1}} = 30\,\mathrm{min^{-1}}$ · bei 2 ms: 15 min⁻¹
+2. $62{,}8 \cdot 1{,}5 \cdot 0{,}002\,\mathrm{rad} = 0{,}19\,\mathrm{rad} = 10{,}8°$ – vertretbar. 2 ms ist ein guter Kompromiss.
+3. Der Stromregler läuft viel schneller, im Takt der PWM (50 µs).
+
+</Loesung>
+
+## Schritt 5: Bremsen
+
+**Deine Aufgabe:** Wie viel Energie steckt in der Drehbewegung? Wie hoch stiege die Spannung an 1000 µF, wenn alles zurückgespeist würde? Bemesse einen Bremswiderstand für 30 V.
+
+<Loesung>
+
+1. $W = \tfrac{1}{2} J \omega^2 = 5{,}9\,\mathrm{J}$
+2. $U = \sqrt{24^2 + \dfrac{2 \cdot 5{,}9}{0{,}001}}\,\mathrm{V} = 111\,\mathrm{V}$ – Elko und Treiber wären zerstört. (Ein Teil wird im Anker zu Wärme, darauf verlassen darf man sich nicht.)
+3. Größte Bremsleistung bei 6 A und 3000 min⁻¹: $0{,}24\,\mathrm{Nm} \cdot 314\,\mathrm{s^{-1}} = 75\,\mathrm{W}$ → $R \leq \dfrac{(30\,\mathrm{V})^2}{75\,\mathrm{W}} = 12\,\Omega$ → **10 Ω**. Ein Schalter ([Bremschopper](/umrichter/theorie/zwischenkreis/)) legt ihn an, sobald die Spannung 30 V erreicht.
+
+</Loesung>
+
+## Schritt 6: Schutz
+
+| Zustand | Reaktion |
+| --- | --- |
+| Strom länger als 1 s an der Grenze | Band blockiert: abschalten, melden |
+| Strom fließt, Encoder steht | Encoder defekt oder Welle blockiert: abschalten |
+| Zwischenkreis über 33 V | Bremsmoment wegnehmen |
+| Übertemperatur | Stromgrenze senken, dann abschalten |
+
+Der Encoderausfall ist der gefährlichste Fall: Der Regler sieht „Drehzahl null“ und gibt **volle Leistung**.
+
+## Was die Simulation zeigt
+
+Ganzer Antrieb mit beiden Reglern, Strombegrenzung und 0,1 Nm Last ab 0,5 s:
+
+| Abschnitt | Ergebnis |
+| --- | --- |
+| Hochlauf | 6,0 A an der Grenze, 95 % der Drehzahl nach 0,15 s, Überschwingen 1 % |
+| Last kommt dazu | Einbruch auf 2900 min⁻¹, nach 0,13 s wieder über 2970 min⁻¹ |
+| eingeschwungen | 3000 min⁻¹ bei 2,5 A und 14,8 V – wie in Schritt 1 gerechnet ✓ |
+| Last fällt weg | kurz 3100 min⁻¹, der Motor bremst mit 0,3 A |
+
+Zum Vergleich: ohne Regelung −540 min⁻¹ **dauerhaft**.
+
+## Prüfplan
+
+1. Motor ohne Band, Stromgrenze auf 1 A: dreht er bei positivem Sollwert in die positive Encoder-Richtung? (Vorzeichen!)
+2. Stromregler allein prüfen, Welle festgehalten: Sprung auf 1 A am Oszilloskop ansehen.
+3. Drehzahlregler schließen, kleiner Sollwert, dann in Stufen bis 3000 min⁻¹.
+4. Encoder bei kleiner Stromgrenze abstecken: Schaltet der Antrieb ab?
+5. Aus voller Drehzahl bremsen und die Zwischenkreisspannung messen.

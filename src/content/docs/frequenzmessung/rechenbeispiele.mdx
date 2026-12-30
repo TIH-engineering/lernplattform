@@ -1,6 +1,6 @@
 ---
 title: Rechenbeispiele – Komparator und Frequenzmessung
-description: "Rechenbeispiele: Frequenzzähler mit Torzeit · Welche Torzeit ist nötig? · Netzfrequenz über die Periodendauer · Grenzfrequenz der beiden Verfahren · Gesamtfehler mit Quarztoleranz · Hysterese bemessen · Durchflusssensor."
+description: "Rechenbeispiele: Frequenzzähler mit Torzeit · Welche Torzeit ist nötig? · Netzfrequenz über die Periodendauer · Grenzfrequenz der beiden Verfahren · Gesamtfehler mit Quarztoleranz · Hysterese bemessen · Durchflusssensor · Fensterkomparator für 5 V · Tastgrad aus Dreieck und Sollwert · Eingangsstufe auslegen."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -125,5 +125,63 @@ Ein Turbinen-Durchflusssensor für Wasser liefert laut Datenblatt 450 Impulse pr
 1. $63/450 = 0{,}14\,\mathrm{l}$ pro Sekunde → $8{,}4\,\mathrm{l/min}$. Bei so wenigen Impulsen pro Sekunde ist der ±1-Fehler
    1,6 % – Periodendauermessung wäre genauer.
 2. $12\,600/450 = 28\,\mathrm{l}$ – zum Messen der Menge zählt man einfach alle Impulse (hier ist der ±1-Fehler bedeutungslos).
+
+</Loesung>
+
+## Fensterkomparator für 5 V
+
+<Stufe wert="standard" />
+
+Eine 5-V-Versorgung soll zwischen 4,75 V und 5,25 V liegen. Sie wird über einen Teiler 10 kΩ/10 kΩ gemessen. Die Schwellen kommen aus einem Teiler aus drei Widerständen an 3,3 V mit
+zusammen 33 kΩ.
+
+1. Welche Schwellenspannungen braucht man?
+2. Berechne die drei Widerstände.
+
+<Loesung>
+
+1. Halbiert: $U_\mathrm{min} = 2{,}375\,\mathrm{V}$ und $U_\mathrm{max} = 2{,}625\,\mathrm{V}$
+2. Strom: $3{,}3\,\mathrm{V}/33\,\mathrm{k\Omega} = 0{,}1\,\mathrm{mA}$
+   - unten: $2{,}375\,\mathrm{V}/0{,}1\,\mathrm{mA} = 23{,}75\,\mathrm{k\Omega}$
+   - Mitte: $0{,}25\,\mathrm{V}/0{,}1\,\mathrm{mA} = 2{,}5\,\mathrm{k\Omega}$
+   - oben: $0{,}675\,\mathrm{V}/0{,}1\,\mathrm{mA} = 6{,}75\,\mathrm{k\Omega}$
+
+Achtung: Ein LM393 an 3,3 V wäre hier ungeeignet, denn die Schwellen liegen über 1,8 V.
+
+</Loesung>
+
+## Tastgrad aus Dreieck und Sollwert
+
+<Stufe wert="grundlagen" />
+
+Ein Dreieck läuft zwischen 0,5 V und 2,5 V.
+
+1. Welcher Tastgrad ergibt sich bei $U_\mathrm{soll} = 1{,}7\,\mathrm{V}$?
+2. Welcher Sollwert ergibt 25 %?
+3. Der Ausgang schaltet eine Last zwischen 0 V und 24 V. Wie groß ist die mittlere Spannung bei 60 %?
+
+<Loesung>
+
+1. $D = (1{,}7 - 0{,}5)/(2{,}5 - 0{,}5) = 0{,}6$
+2. $U_\mathrm{soll} = 0{,}5\,\mathrm{V} + 0{,}25 \cdot 2\,\mathrm{V} = 1{,}0\,\mathrm{V}$
+3. $0{,}6 \cdot 24\,\mathrm{V} = 14{,}4\,\mathrm{V}$
+
+</Loesung>
+
+## Eingangsstufe auslegen
+
+<Stufe wert="standard" />
+
+Ein Signal wird mit 220 nF an einen Teiler aus zweimal 47 kΩ (an 3,3 V) gekoppelt. Im Fehlerfall können 60 V am Eingang liegen, die Schutzdioden vertragen 1 mA.
+
+1. Ab welcher Frequenz kommt das Signal praktisch unverändert durch (zehnfache Grenzfrequenz)?
+2. Welcher Vorwiderstand ist mindestens nötig? Wähle einen E12-Wert.
+3. Welche Leistung nimmt er im Fehlerfall auf?
+
+<Loesung>
+
+1. $R = 47\,\mathrm{k\Omega}/2 = 23{,}5\,\mathrm{k\Omega}$ → $f_\mathrm{g} = 30{,}8\,\mathrm{Hz}$ → ab etwa 310 Hz
+2. $R_\mathrm{V} \geq (60\,\mathrm{V} - 3{,}6\,\mathrm{V})/1\,\mathrm{mA} = 56{,}4\,\mathrm{k\Omega}$ → gewählt **68 kΩ**
+3. $P = (56{,}4\,\mathrm{V})^2/68\,\mathrm{k\Omega} \approx 47\,\mathrm{mW}$
 
 </Loesung>

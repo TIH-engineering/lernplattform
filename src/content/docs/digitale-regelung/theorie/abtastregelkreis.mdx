@@ -1,9 +1,9 @@
 ---
-title: Digitale Regelung
-description: Vor- und Nachteile digitaler Regler, Abtastregelkreis mit A/D-Umsetzer und PWM, Wahl der Abtastzeit, Phasenverlust durch Abtastung, Diskretisierung von I- und D-Anteil (Euler, Tustin), Emulationsprinzip, PI-Regler in C mit Anti-Windup, Datenformate und Festkommarechnung, Ausblick z-Transformation.
+title: Der digitale Regelkreis
+description: "Vor- und Nachteile digitaler Regler, Abtastregelkreis mit A/D-Umsetzer und PWM, Wahl der Abtastzeit, Phasenverlust durch Abtastung, Emulationsprinzip, PI-Regler in C mit Anti-Windup."
 sidebar:
-  label: 6 · Digitale Regelung
-  order: 6
+  label: 1 · Der digitale Regelkreis
+  order: 1
 ---
 
 ## Warum digital?
@@ -96,21 +96,9 @@ Das **Anti-Windup** verhindert, dass der I-Anteil weiter anwächst, während die
 Maßnahme schießt die Regelgröße nach einem großen Sollwertsprung weit über, weil der aufgeladene I-Anteil erst wieder
 „abgebaut“ werden muss.
 
-## Datenformate und Grenzen
+## Wie geht es weiter?
 
-- **Gleitkomma** (`float`) ist bequem. Auf kleinen Controllern ohne Gleitkommaeinheit ist es aber langsam – ein Regeltakt kann
-  dann zu lange dauern.
-- **Festkomma:** Man rechnet mit ganzen Zahlen in festen Einheiten (z. B. Strom in mA, Temperatur in Zehntelgrad, Faktoren
-  mal 1024 und danach `>> 10`). Schnell, aber man muss auf **Überläufe** und **Auflösung** achten (siehe
-  [Programmierung – Variablen und Datentypen](/programmierung/theorie/variablen-operatoren/)). Ein zu kleiner I-Beitrag pro Takt
-  wird auf null gerundet – der I-Anteil wächst nie, und es bleibt eine Regelabweichung.
-- **Quantisierung:** Ein 10-Bit-A/D-Umsetzer kann den Istwert nur in 1024 Stufen messen, eine 8-Bit-PWM nur 256 Stellwerte
-  ausgeben. Das erzeugt kleine Grenzschwingungen um den Sollwert.
-- **Sicherheit:** Sensorfehler (Kabelbruch → Messwert 0 → Regler heizt voll) erkennen und in einen sicheren Zustand gehen.
-
-## Ausblick: z-Transformation
-
-Für Abtastsysteme gibt es eine eigene Beschreibung: die **z-Transformation**. Ein Faktor $z^{-1}$ bedeutet „Wert aus dem
-vorigen Takt“. Damit lassen sich digitale Regler und abgetastete Strecken exakt berechnen und Regler entwerfen, die es analog
-gar nicht gibt – z. B. den **Deadbeat-Regler**, der den Sollwert nach einer festen Zahl von Abtastschritten erreicht.
-Werkzeuge wie MATLAB übernehmen dabei die Rechenarbeit (Befehle für Abtastsysteme, Simulink mit diskreten Blöcken).
+- [Differenzengleichung und z-Transformation](/digitale-regelung/theorie/z-transformation/): digitale Regelkreise von Hand rechnen und ihre
+  Stabilität beurteilen.
+- [Vom Entwurf zum Programm](/digitale-regelung/theorie/umsetzung/): fester Takt, Festkomma, Grenzzyklen, Sensorprüfung, Test.
+- [Dead-Beat-Regler](/digitale-regelung/theorie/dead-beat/): in wenigen Takten genau am Ziel.

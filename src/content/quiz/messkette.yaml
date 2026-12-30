@@ -1,0 +1,102 @@
+titel: Messkette entwerfen
+fragen:
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Welche Frage gehört an den Anfang eines Messgeräte-Entwurfs?'
+    optionen:
+      - text: 'Welche Größe soll in welchem Bereich, wie genau und wie schnell gemessen werden?'
+        richtig: true
+      - text: 'Welcher Mikrocontroller hat den schnellsten Takt?'
+      - text: 'Wie viele Nachkommastellen passen auf die Anzeige?'
+      - text: 'Welcher Umsetzer hat die meisten Bits?'
+    erklaerung: 'Zuerst die Anforderungen mit Zahlen, dann die Bauteile. Sonst passt am Ende vielleicht der Messbereich oder die Geschwindigkeit nicht.'
+
+  - typ: zahl
+    stufe: grundlagen
+    frage: 'Ein Sensor liefert 80 mV beim Endwert. Welche Verstärkung ergibt 2,4 V am Umsetzer?'
+    loesung: 30
+    einheit: ''
+    toleranz: 1
+    erklaerung: '$V = 2{,}4\,\mathrm{V}/80\,\mathrm{mV} = 30$'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Eine Messkette hat 0,5 V/A, der Umsetzer 12 Bit und 3,3 V Referenz. Welcher Strom (in mA) entspricht einem Schritt?'
+    loesung: 1.61
+    einheit: 'mA'
+    toleranz: 3
+    erklaerung: '$(3{,}3\,\mathrm{V}/4096)/0{,}5\,\mathrm{V/A} = 1{,}61\,\mathrm{mA}$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum sitzt der Komparator des Schutzzweigs vor dem Tiefpass?'
+    optionen:
+      - text: 'Weil der Tiefpass die Reaktion verzögern würde.'
+        richtig: true
+      - text: 'Weil der Komparator sonst zu genau misst.'
+      - text: 'Weil der Tiefpass die Spannung umkehrt.'
+      - text: 'Weil der Komparator selbst als Tiefpass arbeitet.'
+    erklaerung: 'Der Schutz muss schnell sein. Das Filter macht den Messzweig ruhig, aber langsam.'
+
+  - typ: zahl
+    stufe: standard
+    frage: 'Fehlergrenzen einer Kette (in % vom Endwert): 0,6 · 0,3 · 0,1. Wie groß ist der ungünstigste Fall in %?'
+    loesung: 1.0
+    einheit: '%'
+    toleranz: 1
+    erklaerung: 'Im ungünstigsten Fall addieren sich alle Fehlergrenzen: $0{,}6 + 0{,}3 + 0{,}1 = 1{,}0\,\%$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Ein Fehlerbudget lautet: Sensor 1 %, Verstärker 0,2 %, Quantisierung 0,02 %. Was bringt am meisten?'
+    optionen:
+      - text: 'ein genauerer Sensor oder eine Kalibrierung'
+        richtig: true
+      - text: 'ein Umsetzer mit 16 statt 12 Bit'
+      - text: 'eine höhere Abtastrate'
+      - text: 'eine Anzeige mit mehr Stellen'
+    erklaerung: 'Der größte Beitrag bestimmt das Ergebnis. Mehr Bits ändern nur den ohnehin winzigen Anteil der Quantisierung.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Was kann eine Zweipunktkalibrierung nicht beseitigen?'
+    optionen:
+      - text: 'die Krümmung der Kennlinie'
+        richtig: true
+      - text: 'den Offset'
+      - text: 'den Verstärkungsfehler'
+      - text: 'eine ungenaue, aber stabile Referenz'
+    erklaerung: 'Zwei Punkte legen eine Gerade fest. Eine krumme Kennlinie muss man linearisieren (Formel oder Tabelle).'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Ein Stromwert bleibt bei steigender Last genau bei 12,4 A stehen, obwohl der Umsetzer noch nicht am Anschlag ist. Was ist die wahrscheinlichste Ursache?'
+    optionen:
+      - text: 'Der Verstärker vor dem Umsetzer ist am Anschlag.'
+        richtig: true
+      - text: 'Der Umsetzer hat zu viele Bits.'
+      - text: 'Die Abtastrate ist zu hoch.'
+      - text: 'Der Shunt ist unterbrochen.'
+    erklaerung: 'Der Verstärkerausgang erreicht seine Aussteuergrenze früher als der Umsetzer seinen Höchstwert. Der Messwert sieht gültig aus, ist es aber nicht.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Du suchst einen Fehler in einer Messkette. Wie gehst du am besten vor?'
+    optionen:
+      - text: 'Glied für Glied Soll und Ist vergleichen, bis der erste falsche Wert auftaucht'
+        richtig: true
+      - text: 'alle Bauteile der Reihe nach tauschen'
+      - text: 'den Kalibrierfaktor so lange ändern, bis die Anzeige stimmt'
+      - text: 'nur den Umsetzer prüfen, dort entstehen die meisten Fehler'
+    erklaerung: 'Der erste falsche Punkt zeigt, welches Glied schuld ist. Ein angepasster Kalibrierfaktor versteckt den Fehler nur.'
+
+  - typ: mc
+    stufe: vertiefung
+    frage: 'Ein Gerät wurde bei 0 °C und 100 °C kalibriert. Wo kontrollierst du es am sinnvollsten?'
+    optionen:
+      - text: 'dazwischen, zum Beispiel bei 25, 50 und 75 °C'
+        richtig: true
+      - text: 'noch einmal bei 0 °C und 100 °C'
+      - text: 'nur bei 100 °C'
+      - text: 'gar nicht, es ist ja kalibriert'
+    erklaerung: 'An den Kalibrierpunkten stimmt die Anzeige immer. Linearitätsfehler zeigen sich nur dazwischen.'

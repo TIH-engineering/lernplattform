@@ -1,0 +1,44 @@
+---
+title: "Spulen und Transformatoren"
+description: "Magnetkreis mit Luftspalt und Sättigung, Drosseln auslegen und messen, Kernwerkstoffe, Verluste, HF-Transformatoren mit Haupt- und Streuinduktivität."
+sidebar:
+  label: Übersicht
+---
+
+import Kasten from '../../../components/Kasten.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+In jedem Schaltnetzteil, jedem Motor und jedem Lautsprecher steckt ein **magnetischer Kreis**. Widerstände und Kondensatoren kauft man fertig – bei Spulen und Transformatoren musst du genau hinsehen: Ab einem bestimmten Strom gerät der Kern in die Sättigung, und die Drossel verliert in Mikrosekunden ihre Wirkung.
+
+## Lernziele
+
+<Kasten typ="lernziele" titel="Nach diesem Thema kannst du …">
+
+- einen **Magnetkreis** mit Luftspalt berechnen und Sättigung erkennen,
+- eine **Speicherdrossel** auswählen oder mit AL-Wert, Spitzenflussdichte und Füllfaktor auslegen,
+- **Sättigungsstrom** und **thermischen Strom** im Datenblatt unterscheiden,
+- Kupfer- und Kernverluste abschätzen und den Skin-Effekt berücksichtigen,
+- die Windungszahl eines **HF-Transformators** aus Spannung und Frequenz berechnen,
+- Haupt- und Streuinduktivität messen und den Kopplungsfaktor bestimmen.
+
+</Kasten>
+
+## Theorie
+
+<CardGrid>
+	<LinkCard title="1 · Magnetkreis" description="Durchflutung, magnetischer Widerstand, Luftspalt, Sättigung, Kernverluste" href="/spulen-transformatoren/theorie/magnetkreis/" />
+	<LinkCard title="2 · Drosseln" description="Sättigungsstrom, AL-Wert, Kernwerkstoffe, Wickelraum, Skin-Effekt, Messverfahren" href="/spulen-transformatoren/theorie/drosseln/" />
+	<LinkCard title="3 · Transformatoren" description="Ersatzschaltbild, Windungszahl, Streuung, Auslegung und Messung" href="/spulen-transformatoren/theorie/transformatoren/" />
+</CardGrid>
+
+## Üben
+
+<CardGrid>
+	<LinkCard title="Rechenbeispiele" description="Magnetkreis, AL-Wert, Speicherdrossel, Füllfaktor, HF-Transformator, Kopplung" href="/spulen-transformatoren/rechenbeispiele/" />
+	<LinkCard title="Praxisbeispiele" description="Drossel auswählen, Sättigungsstrom messen, Fehlersuche an Drossel und Transformator" href="/spulen-transformatoren/praxisbeispiele/" />
+	<LinkCard title="Quiz" description="Teste dein Wissen" href="/spulen-transformatoren/quiz/" />
+</CardGrid>
+
+:::tip[Voraussetzungen]
+Grundlagen-Themen [Magnetisches Feld](/grundlagen/magnetfeld/) und [Induktion](/grundlagen/induktion/) (mit Transformator).
+:::

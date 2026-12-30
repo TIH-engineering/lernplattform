@@ -111,3 +111,14 @@ fragen:
       - text: Weil das Multimeter sonst zu langsam misst
       - text: Das ist nicht nötig.
     erklaerung: Außerdem verfälschen parallele Pfade in der Schaltung die Messung – Bauteil möglichst auslöten.
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum hat ein Shunt eigene kleine Klemmen für die Messleitung?'
+    optionen:
+      - text: 'damit die Übergangswiderstände der Stromklemmen nicht mitgemessen werden'
+        richtig: true
+      - text: 'damit er weniger heiß wird'
+      - text: 'damit man ihn verpolen kann'
+      - text: 'damit der Strom kleiner wird'
+    erklaerung: 'Bei 0,5 mΩ verfälschen schon 0,2 mΩ Übergangswiderstand das Ergebnis um 40 %.'

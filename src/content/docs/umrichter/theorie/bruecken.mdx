@@ -1,9 +1,9 @@
 ---
-title: Motorbrücken
+title: Halbbrücke und H-Brücke
 description: Halbbrücke und H-Brücke mit N-Kanal-MOSFETs, Schaltzustände, Totzeit, Bremsen, Ausrollen und Rückspeisung.
 sidebar:
-  label: 3 · Motorbrücken
-  order: 3
+  label: 1 · Halb- und H-Brücke
+  order: 1
 ---
 
 import Abbildung from '../../../../components/Abbildung.astro';
@@ -88,10 +88,25 @@ danach dreht der Motor frei aus.
 Eine Vollbrücke kann den Motor **vorwärts und rückwärts antreiben** und in **beiden Drehrichtungen bremsen**.
 Man spricht von vier Quadranten, weil Drehzahl und Drehmoment jeweils positiv oder negativ sein können.
 
+Zwei Arten, die Brücke zu takten:
+
+| | bipolar | unipolar |
+| --- | --- | --- |
+| Ansteuerung | beide Zweige gegensinnig: die Last sieht $+U_\mathrm{B}$ und $-U_\mathrm{B}$ | jeder Zweig hat ein eigenes Tastverhältnis |
+| Mittelwert | $\bar{U} = (2D - 1) \cdot U_\mathrm{B}$ | $\bar{U} = (D_1 - D_2) \cdot U_\mathrm{B}$ |
+| Stromrippel | groß | klein, die Spannung springt nur um $U_\mathrm{B}$ |
+
+Und zwei Arten, den Motorstrom abklingen zu lassen:
+
+- **Slow Decay:** Beide unteren Schalter leiten, der Strom läuft im Kreis und klingt langsam ab. Dreht der Motor noch, wird er dabei gebremst.
+- **Fast Decay:** Die Brücke legt die Gegenspannung an, der Strom fließt in die Versorgung zurück und fällt schnell. Lässt man sie zu lange so stehen, kehrt er sich um – der Motor bekommt **Gegenstrom**.
+
+Beim Bremsen mit Gegenstrom addieren sich Versorgung und Gegenspannung: $I = (U_\mathrm{B} + k\omega)/R_\mathrm{A}$. Das ist fast doppelt so viel wie der Anlaufstrom. Drehrichtungen kehrt man darum über eine Rampe oder mit Stromregelung um.
+
 :::caution[Rückspeisung beachten]
 Kann die Versorgung beim generatorischen Bremsen keine Energie aufnehmen (z. B. ein Netzteil mit Diode
 am Ausgang), **steigt die Versorgungsspannung** an. Abhilfe: Bremswiderstand (*brake chopper*),
 Überspannungsschutz (z. B. TVS-Diode) oder eine rückspeisefähige Quelle wie ein Akku.
 :::
 
-➡ Ein Beispiel für eine integrierte H-Brücke: [DRV8212P bei den Praxisbeispielen](/leistungselektronik/praxisbeispiele/#integrierte-h-brücke-drv8212p)
+➡ Ein Beispiel für eine integrierte H-Brücke: [DRV8212P bei den Praxisbeispielen](/umrichter/praxisbeispiele/#integrierte-h-brücke-drv8212p)

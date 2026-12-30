@@ -2,24 +2,6 @@ titel: Aktuatoren
 fragen:
   - typ: mc
     stufe: grundlagen
-    frage: Warum bestimmt in einem Magnetkreis meist der Luftspalt den Fluss?
-    optionen:
-      - text: Luft hat $\mu_\mathrm{r} = 1$, Eisen einige Tausend – schon 1 mm Luft hat einen viel größeren magnetischen Widerstand als viele Zentimeter Eisen.
-        richtig: true
-      - text: Im Luftspalt ist die Flussdichte null.
-      - text: Der Luftspalt leitet den Fluss besser als Eisen.
-      - text: Der Luftspalt hat keinen Einfluss.
-    erklaerung: '$R_\mathrm{m} = l/(\mu_0\mu_\mathrm{r}A)$ – bei $\mu_\mathrm{r} = 1$ ist der Widerstand pro Millimeter Tausende Male größer als im Eisen.'
-
-  - typ: zahl
-    stufe: standard
-    frage: 'Eine Spule mit 200 Windungen sitzt auf einem Kern mit $R_\mathrm{m} = 4 \cdot 10^6\,\mathrm{A/(Vs)}$. Wie groß ist ihre Induktivität in mH?'
-    loesung: 10
-    einheit: mH
-    erklaerung: '$L = N^2/R_\mathrm{m} = 40\,000/(4 \cdot 10^6)\,\mathrm{H} = 10\,\mathrm{mH}$'
-
-  - typ: mc
-    stufe: grundlagen
     frage: Wozu dient die Freilaufdiode parallel zu einer Relaisspule?
     optionen:
       - text: Sie begrenzt die Induktionsspannung beim Abschalten und schützt den Transistor.
@@ -136,32 +118,55 @@ fragen:
     erklaerung: 'Ohne Positionssensor bemerkt die Steuerung den Fehler nicht. Abhilfe: Rampen, Momentreserve, Referenzfahrt oder Encoder.'
 
   # ---------- Reale Magnetkreise ----------
-  - typ: mc
-    stufe: standard
-    frage: Ein Eisenkreis bekommt einen kleinen Luftspalt. Was passiert mit der Induktivität und dem Strom, bei dem das Eisen sättigt?
-    optionen:
-      - text: Die Induktivität sinkt, der Sättigungsstrom steigt deutlich – die Kennlinie wird flacher und linearer.
-        richtig: true
-      - text: Beides steigt.
-      - text: Beides sinkt.
-      - text: Nichts ändert sich, der Luftspalt ist zu klein.
-    erklaerung: Der Luftspalt hat einen großen magnetischen Widerstand. Für dieselbe Flussdichte braucht man mehr Durchflutung – daher kleinere Induktivität, aber Sättigung erst bei größerem Strom.
-
-  - typ: mc
-    stufe: standard
-    frage: Warum bestehen Transformatorkerne für 50 Hz aus dünnen, isolierten Blechen und Hochfrequenzkerne aus Ferrit?
-    optionen:
-      - text: Um Wirbelströme zu verhindern – sie wachsen etwa mit dem Quadrat der Frequenz; Ferrit leitet kaum.
-        richtig: true
-      - text: Um die Hystereseschleife zu verbreitern.
-      - text: Weil Bleche und Ferrit eine höhere Sättigungsflussdichte haben als massives Eisen.
-      - text: Damit der Kern leichter wird.
-    erklaerung: Isolierte Bleche unterbrechen die Strombahnen der Wirbelströme. Bei kHz bis MHz reicht das nicht mehr – Ferrit hat einen sehr großen spezifischen Widerstand. Seine Sättigungsflussdichte ist allerdings kleiner (≈ 0,4 T).
 
   - typ: zahl
+    stufe: standard
+    frage: 'Ein Motor hat $R_\mathrm{A} = 2\,\Omega$ und $k = 0{,}05\,\mathrm{Nm/A}$. Um wie viele Volt muss ein Regler die Spannung erhöhen, wenn 0,1 Nm Last dazukommen?'
+    loesung: 4
+    einheit: 'V'
+    toleranz: 1
+    erklaerung: '$\Delta I = 0{,}1/0{,}05 = 2\,\mathrm{A}$, $\Delta U = 2\,\mathrm{A} \cdot 2\,\Omega = 4\,\mathrm{V}$'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Warum sitzt der Stromregler innerhalb des Drehzahlreglers?'
+    optionen:
+      - text: 'So ist der Strom immer begrenzt, und der Drehzahlregler sieht eine einfache Strecke.'
+        richtig: true
+      - text: 'Weil der Strom sich langsamer ändert als die Drehzahl.'
+      - text: 'Damit man keinen Drehzahlsensor braucht.'
+      - text: 'Weil zwei Regler immer genauer sind als einer.'
+    erklaerung: 'Der innere Kreis muss mindestens fünfmal schneller sein als der äußere.'
+
+  - typ: mc
     stufe: vertiefung
-    frage: 'Ein Eisenkreis ($l_\mathrm{Fe} = 0{,}2\,\mathrm{m}$, Luftspalt $\delta = 0{,}5\,\mathrm{mm}$, $N = 400$) soll $B = 1{,}2\,\mathrm{T}$ führen. Laut Kennlinie ist dafür $H_\mathrm{Fe} = 200\,\mathrm{A/m}$ nötig. Welcher Strom ist erforderlich?'
-    loesung: 1.294
-    einheit: A
-    toleranz: 2
-    erklaerung: '$N I = H_\mathrm{Fe} l_\mathrm{Fe} + \dfrac{B}{\mu_0}\delta = 40\,\mathrm{A} + 477{,}5\,\mathrm{A} = 517{,}5\,\mathrm{A}$ → $I \approx 1{,}29\,\mathrm{A}$. Der halbe Millimeter Luft braucht zwölfmal so viel Durchflutung wie 20 cm Eisen.'
+    frage: 'Was ist der Vorteil des mitdrehenden Koordinatensystems bei der feldorientierten Regelung?'
+    optionen:
+      - text: 'Die sinusförmigen Strangströme werden zu Gleichgrößen, die ein PI-Regler leicht regelt.'
+        richtig: true
+      - text: 'Man braucht keine Strommessung mehr.'
+      - text: 'Der Motor braucht keine Magnete mehr.'
+      - text: 'Die PWM-Frequenz darf unter 100 Hz liegen.'
+    erklaerung: '$i_\mathrm{q}$ entspricht dann dem Ankerstrom eines Gleichstrommotors, $i_\mathrm{d}$ wird meist auf null geregelt.'
+
+  - typ: mc
+    stufe: grundlagen
+    frage: 'Auf dem Datenblatt eines Motortreibers steht groß „4 A“. Was musst du prüfen?'
+    optionen:
+      - text: 'ob das der Spitzenstrom oder der Dauerstrom ist und welche Kühlung dafür nötig ist'
+        richtig: true
+      - text: 'ob der Motor genau 4 A Nennstrom hat'
+      - text: 'ob das Netzgerät höchstens 4 A liefert'
+      - text: 'ob der Mikrocontroller 4 A liefern kann'
+    erklaerung: 'Die große Zahl ist oft die Abschaltschwelle. Den Dauerstrom begrenzt die Erwärmung.'
+
+  - typ: mc
+    stufe: standard
+    frage: 'Der Drehgeber eines geregelten Motors fällt aus und meldet Drehzahl null. Was macht ein Regler ohne Überwachung?'
+    optionen:
+      - text: 'Er gibt immer mehr Spannung, bis der Motor mit voller Leistung läuft.'
+        richtig: true
+      - text: 'Er bremst den Motor ab.'
+      - text: 'Er hält die letzte Drehzahl.'
+      - text: 'Er schaltet von selbst ab.'
+    erklaerung: 'Die Regelabweichung bleibt groß, der Regler geht an seine Grenze. Darum: „Strom da, aber Drehzahl null“ muss zum Abschalten führen.'

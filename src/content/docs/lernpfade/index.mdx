@@ -1,0 +1,37 @@
+---
+title: "Lernpfade"
+description: "Vier Lernpfade durch Messtechnik, Messelektronik, Leistungselektronik und Regelungstechnik: Jeder beantwortet eine große Frage und führt Schritt für Schritt durch die passenden Seiten."
+sidebar:
+  label: Übersicht
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Die Seitenleiste ist nach **Themen** geordnet – gut zum Nachschlagen. Ein Lernpfad ist nach **Fragen** geordnet – gut zum Lernen. Jeder Pfad beantwortet eine große Frage und sagt dir, in welcher Reihenfolge du die Seiten durcharbeitest.
+
+## Vier Fragen, vier Pfade
+
+<CardGrid>
+	<LinkCard title="1 · Wie messe ich richtig?" description="Messgrößen, Fehler, Messgeräte, Brücken, Sensoren" href="/lernpfade/richtig-messen/" />
+	<LinkCard title="2 · Wie wird aus einem Signal ein brauchbarer digitaler Messwert?" description="Verstärken, filtern, abtasten, umsetzen, Messkette" href="/lernpfade/signal-zum-messwert/" />
+	<LinkCard title="3 · Wie stellt ein Leistungsteil Energie und Bewegung bereit?" description="Drosseln, Wandler, Motoren, Umrichter" href="/lernpfade/energie-und-bewegung/" />
+	<LinkCard title="4 · Wie entwerfe und prüfe ich einen stabilen Regler?" description="Strecke, Regler, Stabilität, digitale Umsetzung" href="/lernpfade/regeln/" />
+</CardGrid>
+
+## Der rote Faden
+
+Die vier Pfade bauen aufeinander auf und schließen sich am Ende zu einem Kreis:
+
+1. **Messen:** Was ist los – und wie sicher weiß ich das?
+2. **Umwandeln:** Wie kommt der Messwert unverfälscht in den Mikrocontroller?
+3. **Stellen:** Wie wird aus einem kleinen Signal viel Leistung?
+4. **Regeln:** Wie verbindet man Messen und Stellen so, dass das Gerät von selbst das Richtige tut?
+
+Du musst nicht vorne anfangen. Am Beginn jedes Pfads steht, was du schon können solltest.
+
+## So benutzt du einen Pfad
+
+- **Lesen, rechnen, prüfen:** zuerst die Theorie, dann mindestens zwei Rechenbeispiele, dann das Quiz.
+- Beantworte die **Kontrollfrage** bei jedem Schritt ohne nachzusehen. Klappt es, geh weiter.
+- Bei den **Fehlersuchen** (in den Praxisbeispielen) zeigt sich, ob du etwas wirklich verstanden hast.
+- Am Ende wartet ein [Projekt](/projekte/), in dem alles zusammenkommt.

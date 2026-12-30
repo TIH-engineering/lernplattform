@@ -1,0 +1,102 @@
+---
+title: "Differenzengleichung und z-Transformation"
+description: "Differenzengleichung eines abgetasteten PT1-Glieds, z-Transformation mit Rechenregeln, Strecke mit Halteglied, Pole in der z-Ebene, Stabilität und Schwingungen, gleitender Mittelwert als digitales Filter."
+sidebar:
+  label: 2 · z-Transformation
+  order: 2
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BZEbene from '../../../../assets/mtrs/z-ebene.svg';
+
+Ein digitaler Regler sieht seine Strecke nur zu den Zeitpunkten $0, T_\mathrm{s}, 2T_\mathrm{s}, \dots$ Dafür gibt es eine eigene, sehr einfache Mathematik: Man rechnet von Schritt zu Schritt.
+
+## Die Differenzengleichung
+
+Ein PT1-Glied, dessen Eingang $u$ zwischen den Takten gehalten wird, gehorcht **exakt** dieser Gleichung:
+
+<Kasten typ="formel" titel="Abgetastetes PT1-Glied">
+
+$$
+y_k = a \cdot y_{k-1} + b \cdot u_{k-1}
+\qquad a = e^{-T_\mathrm{s}/T} \qquad b = K\,(1 - a)
+$$
+
+<span slot="gilt">Eingang während eines Takts konstant (Halteglied: PWM oder D/A-Umsetzer)</span>
+
+</Kasten>
+
+Beispiel: $K = 2$, $T = 0{,}2\,\mathrm{s}$, $T_\mathrm{s} = 50\,\mathrm{ms}$ → $a = 0{,}779$, $b = 0{,}442$. Der Eingang springt auf 1:
+
+| $k$ | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| $y_k$ | 0 | 0,442 | 0,787 | 1,055 | 1,264 |
+
+Nach vier Schritten (eine Zeitkonstante) sind 63 % von 2 erreicht. ✓
+
+**Eine Differenzengleichung ist Modell und Programm zugleich.** Du kannst sie in eine Tabellenkalkulation eintippen oder in C schreiben: `y = a*y + b*u;`
+
+| System | Differenzengleichung |
+| --- | --- |
+| ein Takt Verzögerung | $y_k = u_{k-1}$ |
+| Integrator (Summierer) | $y_k = y_{k-1} + T_\mathrm{s}\,u_{k-1}$ |
+| Differenzierer | $y_k = (u_k - u_{k-1})/T_\mathrm{s}$ |
+| gleitender Mittelwert über 4 Werte | $y_k = (u_k + u_{k-1} + u_{k-2} + u_{k-3})/4$ |
+
+## Die z-Transformation
+
+Statt „Wert aus dem vorigen Takt“ schreibt man den Faktor $z^{-1}$. Damit wird aus der Differenzengleichung eine Übertragungsfunktion:
+
+$$
+Y = a\,z^{-1} Y + b\,z^{-1} U \quad\Rightarrow\quad G(z) = \frac{Y}{U} = \frac{b}{z - a}
+$$
+
+Der Weg zurück geht genauso: mit dem Nenner multiplizieren, durch die höchste Potenz von $z$ teilen, $z^{-1}$ als „voriger Wert“ lesen.
+
+| kontinuierlich | abgetastet |
+| --- | --- |
+| Differentialgleichung | Differenzengleichung |
+| $G(s)$ | $G(z)$ |
+| Faktor $1/s$: integrieren | Faktor $z^{-1}$: einen Takt warten |
+| stabil: Pole links der imaginären Achse | stabil: Pole **im Einheitskreis** |
+| Endwert: $s = 0$ einsetzen | Endwert: $z = 1$ einsetzen |
+
+Kontrolle mit dem Beispiel: $G(1) = \dfrac{0{,}442}{1 - 0{,}779} = 2 = K$ ✓
+
+Ein Pol bei $s$ wandert nach $z = e^{s T_\mathrm{s}}$. Aus $s = -1/T$ wird genau $a = e^{-T_\mathrm{s}/T}$.
+
+## Was die Lage der Pole verrät
+
+<Abbildung bild={BZEbene} unterschrift="Pole in der z-Ebene und die zugehörigen Zeitverläufe" />
+
+- **Reeller Pol zwischen 0 und 1:** klingt ohne Schwingung ab – je näher an 1, desto langsamer.
+- **Negativer Pol:** Das Vorzeichen wechselt in jedem Takt.
+- **Komplexes Paar:** Schwingung. Der Winkel $\varphi$ gibt die Frequenz an: $\dfrac{360°}{\varphi}$ Takte pro Periode.
+- **Pol bei 1:** Integrator. **Betrag über 1:** instabil.
+
+Wie viele Takte dauert es, bis nur noch 10 % übrig sind? $n = \dfrac{\ln 0{,}1}{\ln r}$ mit dem Abstand $r$ vom Ursprung. Für $r = 0{,}9$ sind das 22 Takte, für $r = 0{,}99$ schon 229.
+
+## Ein Filter, das Netzbrummen auslöscht
+
+Der Mittelwert über **genau eine Netzperiode** ist null, denn positive und negative Halbwelle heben sich auf. Bei 250 Hz Abtastung sind das 5 Werte (20 ms):
+
+```c
+static float puffer[5];
+static int   i = 0;
+static float summe = 0.0f;
+
+float mittel5(float x)
+{
+    summe += x - puffer[i];      // neuer Wert dazu, ältester weg
+    puffer[i] = x;
+    i = (i + 1) % 5;
+    return summe / 5.0f;
+}
+```
+
+Weicht die Netzfrequenz auf 49,5 Hz ab, kommt etwa 1 % der Störung durch. Der Preis: Die Mitte des Fensters liegt 2 Takte, also 8 ms, in der Vergangenheit. Für eine Temperatur ist das nichts, für einen schnellen Motorregler zu viel.
+
+:::note[Rechnen lassen]
+Programme wie MATLAB wandeln eine Strecke mit `c2d(G, Ts, 'zoh')` um und zeichnen die Pole mit `pzmap`. Rechne trotzdem ein PT1-Glied einmal von Hand – dann merkst du, wenn die Ausgabe nicht stimmen kann.
+:::

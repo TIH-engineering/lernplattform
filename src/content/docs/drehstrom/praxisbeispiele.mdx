@@ -1,6 +1,6 @@
 ---
 title: Praxisbeispiele – Drehstrom
-description: "Praxisbeispiele: Wie viel Leistung hat ein Hausanschluss? · Durchlauferhitzer · Wallbox: ein- oder dreiphasig laden? · Neutralleiterbruch im Haus · Motor richtig anschließen · Ausfall eines Außenleiters · Drehfeld messen · Heizung in Stern und Dreieck · Motorstrom aus dem Typenschild · Drehzahl und Schlupf · Stern-Dreieck-Anlauf · Blindleistungskompensation."
+description: "Praxisbeispiele: Wie viel Leistung hat ein Hausanschluss? · Durchlauferhitzer · Wallbox: ein- oder dreiphasig laden? · Neutralleiterbruch im Haus · Motor richtig anschließen · Ausfall eines Außenleiters · Drehfeld messen · Heizung in Stern und Dreieck · Stern-Dreieck-Anlauf · Blindleistungskompensation · Fehlersuche: Kompensation macht es schlimmer."
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -165,45 +165,6 @@ Ein Heizregister besteht aus drei Heizstäben mit je $R = 52{,}9\,\Omega$. Es wi
 
 </Loesung>
 
-## Motorstrom aus dem Typenschild
-
-<Stufe wert="standard" />
-
-Typenschild eines Asynchronmotors: $P = 7{,}5\,\mathrm{kW}$, $400\,\mathrm{V}$ Δ, $\cos\varphi = 0{,}85$, $\eta = 88\,\%$.
-
-1. Welche Wirkleistung nimmt der Motor auf?
-2. Wie groß ist der Leiterstrom?
-3. Wie groß sind Schein- und Blindleistung?
-
-<Loesung>
-
-Die Typenschildleistung ist die **abgegebene mechanische** Leistung.
-
-1. $P_\mathrm{auf} = \dfrac{P_\mathrm{ab}}{\eta} = \dfrac{7{,}5\,\mathrm{kW}}{0{,}88} \approx 8{,}52\,\mathrm{kW}$
-2. $I = \dfrac{P_\mathrm{auf}}{\sqrt{3} \cdot U \cdot \cos\varphi} = \dfrac{8520\,\mathrm{W}}{\sqrt{3} \cdot 400\,\mathrm{V} \cdot 0{,}85} \approx 14{,}5\,\mathrm{A}$
-3. $S = \sqrt{3} \cdot U \cdot I \approx 10{,}0\,\mathrm{kVA}$ · $Q = P_\mathrm{auf} \cdot \tan\varphi = 8{,}52\,\mathrm{kW} \cdot 0{,}62 \approx 5{,}28\,\mathrm{kvar}$
-
-</Loesung>
-
-## Drehzahl und Schlupf
-
-<Stufe wert="grundlagen" />
-
-Ein vierpoliger Asynchronmotor (2 Polpaare) läuft am 50-Hz-Netz mit $1440\,\mathrm{min^{-1}}$. Berechne die synchrone Drehzahl und den Schlupf.
-Mit welcher Drehzahl dreht sich das Drehfeld bei $35\,\mathrm{Hz}$ aus einem Frequenzumrichter?
-
-<Loesung>
-
-$$
-n_\mathrm{s} = \frac{60 \cdot f}{p} = \frac{60 \cdot 50}{2}\,\mathrm{min^{-1}} = 1500\,\mathrm{min^{-1}}
-\qquad
-s = \frac{1500 - 1440}{1500} = 4\,\%
-$$
-
-Bei 35 Hz: $n_\mathrm{s} = 60 \cdot 35 / 2\,\mathrm{min^{-1}} = 1050\,\mathrm{min^{-1}}$ (der Motor dreht dann etwas langsamer, ca. 1000 … 1020 min⁻¹).
-
-</Loesung>
-
 ## Stern-Dreieck-Anlauf
 
 <Stufe wert="standard" />
@@ -242,5 +203,25 @@ Eine Maschine nimmt $P = 15\,\mathrm{kW}$ bei $\cos\varphi_1 = 0{,}80$ auf. Der 
    Stern: $C_\mathrm{Y} = \dfrac{6320\,\mathrm{var}}{3 \cdot 314{,}2\,\mathrm{s^{-1}} \cdot (230\,\mathrm{V})^2} \approx 127\,\mathrm{\mu F}$ (dreimal so viel)
 3. $I_1 = \dfrac{15\,\mathrm{kW}}{\sqrt{3} \cdot 400\,\mathrm{V} \cdot 0{,}80} \approx 27{,}1\,\mathrm{A}$ → $I_2 = \dfrac{15\,\mathrm{kW}}{\sqrt{3} \cdot 400\,\mathrm{V} \cdot 0{,}95} \approx 22{,}8\,\mathrm{A}$ –
    rund 16 % weniger Strom bei gleicher Wirkleistung; die Leitungsverluste sinken sogar um ca. 29 % ($\sim I^2$).
+
+</Loesung>
+
+## Fehlersuche: Kompensation macht es schlimmer
+
+<Stufe wert="standard" />
+
+In einem Bürohaus mit vielen Computern und LED-Leuchten misst man $\lambda = 0{,}70$. Ein Betrieb baut eine Kondensatorbatterie ein, die für $\cos\varphi = 0{,}70$ berechnet wurde. Danach ist der Strom **größer** als vorher, und die Kondensatoren werden heiß. Ein Netzanalysator zeigt: $\cos\varphi_1 = 0{,}98$ (Grundschwingung), viele Oberschwingungen.
+
+1. Welcher Denkfehler wurde gemacht?
+2. Warum ist der Strom gestiegen?
+3. Warum werden die Kondensatoren heiß?
+4. Was hilft wirklich?
+
+<Loesung>
+
+1. $\lambda$ wurde mit $\cos\varphi$ verwechselt. Der schlechte Leistungsfaktor kommt hier nicht von einer Phasenverschiebung, sondern von der **verzerrten Stromform** der Netzteile.
+2. Die Grundschwingung war fast nicht verschoben. Die Kondensatoren liefern jetzt viel zu viel kapazitive Blindleistung – das Netz ist **überkompensiert**.
+3. $X_C = 1/(2\pi f C)$ sinkt mit der Frequenz: Für die Oberschwingungen sind Kondensatoren fast ein Kurzschluss. Zusammen mit der Induktivität des Transformators können sie sogar eine Resonanz bilden.
+4. Geräte mit [Leistungsfaktorkorrektur (PFC)](/umrichter/theorie/zwischenkreis/#rückwirkungen-auf-das-netz) oder ein aktives Oberschwingungsfilter. Eine Kompensation mit Kondensatoren passt nur zu Motoren und anderen induktiven Lasten.
 
 </Loesung>

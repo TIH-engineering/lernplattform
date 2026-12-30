@@ -1,0 +1,103 @@
+---
+title: "Theorie – Messkette entwerfen"
+description: "Anforderungen an eine Messung, Blockschaltbild, Skalierung und Auflösung, Filter und Abtastrate, Mess- und Schutzzweig, Fehlerbudget mit ungünstigstem Fall und Messunsicherheit, Kalibrieren und Linearisieren, Prüfen und Dokumentieren."
+---
+
+import Abbildung from '../../../components/Abbildung.astro';
+import Kasten from '../../../components/Kasten.astro';
+import BMessketteZweige from '../../../assets/mtrs/messkette-zweige.svg';
+
+## 1 · Vier Fragen vor dem ersten Bauteil
+
+Wer sofort ein Bauteil aussucht, baut meistens zweimal. Zuerst klärt man die Anforderungen – mit **Zahlen**:
+
+| Frage | Beispiel Druckmessung | bestimmt |
+| --- | --- | --- |
+| **Welche Größe, welcher Bereich?** | 0 … 10 bar | Sensor, Verstärkung |
+| **Wie genau?** | besser als 1 % vom Endwert | Sensorklasse, Offset, Referenz |
+| **Wie schnell?** | Änderungen bis 10 Hz | Filter, Abtastrate |
+| **Was darf nicht passieren?** | Überdruck über 11 bar muss in 10 ms abschalten | eigener Schutzzweig |
+
+Dazu kommt die elektrische Umgebung: Welche Störungen gibt es? Wo liegt die Masse? Ist eine [galvanische Trennung](/messverstaerker/theorie/) nötig?
+
+## 2 · Blockschaltbild und Skalierung
+
+<Abbildung bild={BMessketteZweige} unterschrift="Messkette mit zwei Zweigen: oben wird genau gemessen, unten schnell geschützt" />
+
+Die **Skalierung** verfolgt den Messwert durch die ganze Kette. Beispiel: Der Drucksensor liefert 100 mV bei 10 bar, der Umsetzer hat 12 Bit und 3,0 V Referenz.
+
+1. **Verstärkung:** 100 mV sollen den Bereich gut ausnutzen, aber Reserve lassen: $V = 25$ → 2,5 V bei 10 bar.
+2. **Empfindlichkeit am Umsetzer:** $2{,}5\,\mathrm{V}/10\,\mathrm{bar} = 0{,}25\,\mathrm{V/bar}$
+3. **Auflösung:** $\dfrac{3{,}0\,\mathrm{V}/4096}{0{,}25\,\mathrm{V/bar}} = 2{,}9\,\mathrm{mbar}$ pro Schritt
+4. **Umrechnung im Programm:** $p = N \cdot \dfrac{3{,}0\,\mathrm{V}}{4096 \cdot 0{,}25\,\mathrm{V/bar}}$
+5. **Reserve:** Der Umsetzer reicht bis 12 bar. Reicht auch der Verstärker so weit? Seine Grenze liegt oft tiefer als die des Umsetzers.
+
+<Kasten typ="achtung" titel="Der gefährliche Fehler sieht gültig aus">
+
+Ist ein Verstärker am Anschlag, bekommt der Umsetzer eine saubere, aber falsche Spannung – unterhalb seines Höchstwerts. Das Programm muss diese Grenze kennen und dann „Messbereich überschritten“ melden, statt einen Wert anzuzeigen.
+
+</Kasten>
+
+## 3 · Filter und Abtastrate
+
+Das Filter hat zwei Aufgaben: Störungen dämpfen und [Aliasing](/filter/theorie/spektren/) verhindern. Vorgehen:
+
+1. **Nötige Dämpfung** ausrechnen: Störung durch erlaubten Rest, in dB.
+2. **Grenzfrequenz** daraus bestimmen (−20 dB/Dekade je Ordnung).
+3. **Nutzsignal kontrollieren:** Wie viel verliert es bei seiner höchsten Frequenz? Sind es mehr als erlaubt, braucht man ein Filter 2. Ordnung.
+4. **Abtastrate** deutlich über das Doppelte der höchsten Frequenz legen, die nach dem Filter noch stört.
+
+„1 % genau“ gilt immer nur zusammen mit einer Frequenz: Bei der Grenzfrequenz zeigt jede Messkette 30 % zu wenig an.
+
+## 4 · Messen und Schützen sind zwei Aufgaben
+
+Der Messzweig ist genau, aber langsam: Filter, Umsetzer und Programm brauchen Zeit. Für den Schutz zählt nur Schnelligkeit. Deshalb sitzt ein [Komparator](/frequenzmessung/theorie/) **vor** dem Filter und schaltet direkt in Hardware ab.
+
+- Das **Zeitbudget** summiert alle Glieder: Zeit bis zum Erreichen der Schwelle, Verstärker, Komparator, Treiber, Schalter.
+- Die **Schwelle** muss auch mit allen Toleranzen über dem normalen Betrieb und unter dem Anschlag des Verstärkers liegen.
+- Geprüft wird zuerst ohne Leistung mit einem Generator, dann mit begrenztem Strom – nie mit einem absichtlichen Kurzschluss an einer starken Quelle.
+
+## 5 · Das Fehlerbudget
+
+Jedes Glied trägt einen Fehler bei. Man sammelt alle Beiträge in **Prozent vom Endwert**:
+
+| Beitrag | Fehlergrenze |
+| --- | --- |
+| Sensor | 0,50 % |
+| Verstärkung | 0,25 % |
+| Offset | 0,30 % |
+| Referenz | 0,10 % |
+| Nichtlinearität des Umsetzers | 0,07 % |
+| Quantisierung (½ LSB) | 0,01 % |
+
+<Kasten typ="formel" titel="Zwei Rechenwege">
+
+$$
+\text{ungünstigster Fall: } F = \sum a_i \qquad\qquad
+\text{Messunsicherheit: } U = 2 \cdot \frac{\sqrt{a_1^2 + a_2^2 + \dots}}{\sqrt{3}}
+$$
+
+<span slot="gilt">$a_i$: Fehlergrenzen. Rechts für voneinander unabhängige Beiträge, bei denen jeder Wert im Bereich $\pm a_i$ gleich wahrscheinlich ist (Division durch $\sqrt 3$); Erweiterungsfaktor 2.</span>
+
+</Kasten>
+
+Im Beispiel: ungünstigster Fall $1{,}23\,\%$, Messunsicherheit $U = 2 \cdot 0{,}646\,\%/\sqrt 3 = 0{,}75\,\%$. Die Forderung „besser als 1 %“ ist im ungünstigsten Fall **nicht** erfüllt.
+
+Das Budget zeigt auch, **wo sich Aufwand lohnt**: Ein Umsetzer mit 16 statt 12 Bit bringt 0,01 %. Eine Zweipunktkalibrierung beseitigt Offset und Verstärkungsfehler von Sensor, Verstärker und Referenz auf einmal – übrig bleiben Nichtlinearität, Rauschen und Drift.
+
+## 6 · Kalibrieren ist nicht Linearisieren
+
+- **Kalibrieren** korrigiert Nullpunkt und Steigung mit zwei bekannten Werten. Eine **krumme** Kennlinie bleibt krumm.
+- **Linearisieren** berücksichtigt die Krümmung mit einer Formel oder Tabelle im Programm – wichtig bei [NTC, Pt100 und Thermoelement](/sensoren/theorie/).
+- **Ratiometrisch messen:** Sensor und Umsetzer verwenden dieselbe Referenz. Ändert sie sich, ändern sich beide im gleichen Verhältnis, und der Fehler kürzt sich.
+
+Kontrolliert wird immer mit **anderen** Werten als denen, mit denen kalibriert wurde.
+
+## 7 · Prüfen und dokumentieren
+
+1. **Simulation:** Skalierung, Sprungantwort, Störungen.
+2. **Inbetriebnahme:** zuerst ohne Signal (Offset), dann mit bekannten Werten.
+3. **Kalibrierung** bei etwa 10 % und 90 % des Bereichs, **Kontrolle** dazwischen.
+4. **Protokoll:** Anforderung, Rechnung, Simulation, Messung und Urteil nebeneinander.
+
+Weicht ein Wert ab, misst man **Glied für Glied**: am Sensor, nach dem Verstärker, nach dem Filter, am Umsetzer. Der erste falsche Punkt zeigt, welches Glied schuld ist.

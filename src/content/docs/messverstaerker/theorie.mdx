@@ -93,6 +93,15 @@ von z. B. −4 … +80 V, obwohl sie selbst nur mit 3,3 V oder 5 V versorgt werd
 Bei PWM-gesteuerten Lasten springt die Gleichtaktspannung im Takt der Schaltflanken. Dann zählt die Gleichtaktunterdrückung
 bei **hohen Frequenzen** (AC-CMRR) und eine Unterdrückung von Spannungssprüngen – im Datenblatt nachsehen.
 
+### Zwei Fallen beim Shunt
+
+**Mitgemessenes Kupfer:** 10 mm Leiterbahn mit 1 mm Breite haben rund 5 mΩ – so viel wie mancher Shunt. Die Messleitungen müssen direkt an den Anschlüssen des Shunts beginnen.
+
+**Induktivität:** Bei steilen Stromflanken wird der Shunt zur Spule. Ein Shunt mit 2 mΩ und 2 nH liefert bei 20 A in 200 ns zusätzlich $2\,\mathrm{nH} \cdot 20\,\mathrm{A}/200\,\mathrm{ns} = 200\,\mathrm{mV}$ – fünfmal so
+viel wie das Messsignal von 40 mV. Ein RC-Glied mit derselben Zeitkonstante hebt die Spitze auf: $R \cdot C = L_\mathrm{S}/R_\mathrm{S}$ (hier 1 µs).
+
+**Richtiger Messzeitpunkt:** In einer Halbbrücke tastet man in der **Mitte des PWM-Pulses** ab. Dort sind die Schaltspitzen abgeklungen, und bei dreieckförmigem Strom entspricht der Wert dem Mittelwert.
+
 ## 4 · Offset und Drift: Auto-Zero-Verstärker
 
 Bei kleinen Signalen ist die **Offsetspannung** des Verstärkers oft der größte Fehler. Ein Standard-OPV hat 1 … 5 mV –

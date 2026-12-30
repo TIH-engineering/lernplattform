@@ -1,0 +1,77 @@
+---
+title: "Drehstrom aus Pulsen"
+description: "Drehstrombrücke B6 mit acht Schaltzuständen, Sinus-PWM mit Modulationsgrad, Raumzeigermodulation und dritte Harmonische, erreichbare Ausgangsspannung, Oberschwingungen und Wahl der Trägerfrequenz."
+sidebar:
+  label: 2 · Drehstrom aus Pulsen
+  order: 2
+---
+
+import Abbildung from '../../../../components/Abbildung.astro';
+import Kasten from '../../../../components/Kasten.astro';
+import BB6Bruecke from '../../../../assets/leistungselektronik/b6-bruecke.svg';
+import BSinusPwm from '../../../../assets/leistungselektronik/sinus-pwm.svg';
+import BRaumzeiger from '../../../../assets/leistungselektronik/raumzeiger.svg';
+
+## Die Drehstrombrücke (B6)
+
+<Abbildung bild={BB6Bruecke} unterschrift="Drehstrombrücke: drei Halbbrücken an einem gemeinsamen Zwischenkreis" />
+
+Drei Halbbrücken an einem **Zwischenkreis** versorgen die drei Stränge eines Motors. Jede Phase liegt entweder an $U_\mathrm{ZK}$ (1) oder an 0 V (0). Das ergibt $2^3 = 8$ Schaltzustände: sechs aktive und zwei **Nullzustände** (000 und 111), bei denen alle drei Phasen gleich liegen und keine Spannung am Motor anliegt.
+
+Man schreibt die Zustände als Dreiergruppe: 110 heißt U und V oben, W unten. Beim BLDC-Motor mit [Blockkommutierung](/aktuatoren/theorie/bldc-synchronmotor/#elektronische-kommutierung) kommt eine Besonderheit dazu: Die dritte Phase ist offen, beide Schalter sind aus.
+
+## Sinus-PWM
+
+<Abbildung bild={BSinusPwm} unterschrift="Sinus-PWM für eine Phase (zur besseren Sichtbarkeit nur 15 Pulse je Periode)" />
+
+Für jede Phase vergleicht man einen sinusförmigen **Sollwert** mit einem gemeinsamen **Dreieck** (Träger). Solange der Sollwert größer ist, leitet der obere Schalter. Das Tastverhältnis folgt so dem Sinus. Die Induktivität des Motors glättet den **Strom** – er ist fast sinusförmig, obwohl die Spannung aus Rechtecken besteht.
+
+<Kasten typ="formel" titel="Spannung am Motor (Grundschwingung, Leiterspannung, Effektivwert)">
+
+$$
+U_\mathrm{LL} = 0{,}612 \cdot m \cdot U_\mathrm{ZK}
+\qquad
+m = \frac{\text{Amplitude Sollwert}}{\text{Amplitude Dreieck}} \le 1
+$$
+
+<span slot="gilt">Sinus-PWM; der Effektivwert der gesamten Pulsspannung ist größer, treibt aber kaum zusätzlichen Strom.</span>
+
+</Kasten>
+
+**Frequenz und Spannung** stellt man unabhängig voneinander: die Frequenz über den Sollwert, die Spannung über den Modulationsgrad $m$. Genau das braucht die [U/f-Kennlinie](/aktuatoren/theorie/asynchronmotor/#die-uf-kennlinie) eines Asynchronmotors.
+
+## Raumzeigermodulation
+
+<Abbildung bild={BRaumzeiger} unterschrift="Raumzeiger-Sechseck: Jeder der acht Schaltzustände ist ein Zeiger" />
+
+Drei Phasenspannungen lassen sich zu **einem** Zeiger zusammenfassen, der in der Ebene umläuft. Die sechs aktiven Schaltzustände sind die Ecken eines Sechsecks. Jeden Zeiger dazwischen setzt man zeitlich zusammen: ein Teil der Periode im ersten Nachbarzustand, ein Teil im zweiten, der Rest in einem Nullzustand.
+
+Der Vorteil: Der Kreis im Sechseck ist größer als der Bereich der einfachen Sinus-PWM. Die Leiterspannung reicht bis
+
+$$
+U_\mathrm{LL,max} = \frac{U_\mathrm{ZK}}{\sqrt{2}} = 0{,}707 \cdot U_\mathrm{ZK}
+$$
+
+das sind **15 % mehr**. Denselben Gewinn bringt ein Trick mit der Sinus-PWM: Man addiert zu allen drei Sollwerten dieselbe **dritte Harmonische**. In der Leiterspannung hebt sie sich auf.
+
+| | Sinus-PWM | Raumzeiger |
+| --- | --- | --- |
+| Leiterspannung bis | $0{,}61 \cdot U_\mathrm{ZK}$ | $0{,}71 \cdot U_\mathrm{ZK}$ |
+| Aufwand | gering, sogar analog möglich | Mikrocontroller |
+| Einsatz | einfache Umrichter | Servoantriebe, E-Autos, Netzwechselrichter |
+
+:::note[Warum 565 V für einen 400-V-Motor?]
+Der [B6-Gleichrichter](/drehstrom/theorie/#9--drehstrom-und-elektronik-der-b6-gleichrichter) macht aus 400 V Drehstrom bis zu $\sqrt{2} \cdot 400\,\mathrm{V} = 565\,\mathrm{V}$. Mit einfacher Sinus-PWM kämen am Motor nur 346 V an. Erst die Raumzeigermodulation holt die vollen 400 V zurück.
+:::
+
+## Welche Trägerfrequenz?
+
+Neben der Grundschwingung enthält die Spannung Oberschwingungen rund um die Trägerfrequenz und ihre Vielfachen. Weil der Blindwiderstand $2\pi f L$ mit der Frequenz steigt, fließt dort nur wenig Strom.
+
+- Faustregel: Träger mindestens **20-mal** so schnell wie die höchste Ausgangsfrequenz.
+- Industrieumrichter arbeiten mit 4 … 16 kHz. 4 kHz pfeifen deutlich, 16 kHz hören nur noch junge Leute.
+- Mehr Trägerfrequenz bedeutet mehr Schaltverluste – der Umrichter darf dann weniger Dauerstrom liefern (*Derating*).
+
+:::caution[Zwei Messwerte, beide richtig?]
+Eine FFT zeigt je nach Programm **Spitzen- oder Effektivwerte** – zwischen beiden liegt der Faktor $\sqrt{2}$. Außerdem muss das Messfenster ganze Perioden der Grundschwingung enthalten, sonst entstehen [Leck-Linien](/filter/theorie/spektren/).
+:::
