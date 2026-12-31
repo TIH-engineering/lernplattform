@@ -1184,7 +1184,7 @@ p + .ds-zusatz {
 	height: 1.25rem;
 	flex: none;
 }
-.sl-markdown-content:has(.ds-formelpdf) :is(th, td):first-child {
+.sl-markdown-content :is(th, td):first-child {
 	padding-inline-start: 0.75rem;
 }
 .ds-formelpdf a:hover {

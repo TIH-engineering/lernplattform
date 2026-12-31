@@ -1,6 +1,6 @@
 ---
 title: Simulationen
-description: LTspice-Simulationen zu Tiefsetzsteller, Hochsetzsteller und invertierendem Buck-Boost zum Herunterladen und Ausprobieren.
+description: LTspice-Schaltpläne zu Tiefsetzsteller, Hochsetzsteller und invertierendem Buck-Boost zum Herunterladen und Ausprobieren.
 ---
 
 import Stufe from '../../../components/Stufe.astro';
@@ -11,23 +11,40 @@ Wir verwenden **LTspice** – kostenlos von Analog Devices ([Download beim Herst
 
 ## Dateien
 
-Die Simulationen sind als **Netzliste** (`.cir`) gespeichert. So öffnest du sie: LTspice starten →
-*File → Open* → Dateityp „Netlists“ wählen → Datei öffnen → *Run* (▶).
+Jede Simulation gibt es als gezeichneten **Schaltplan** (`.asc`). So gehst du vor:
+
+1. Datei herunterladen und mit LTspice öffnen (Doppelklick oder *File → Open*).
+2. Auf *Run* (▶) klicken. Es öffnet sich ein leeres Diagrammfenster.
+3. Im Schaltplan auf eine **Leitung** klicken → Spannung. Auf ein **Bauteil** klicken → Strom.
+4. Zum Ändern mit der rechten Maustaste auf einen Wert klicken, neuen Wert eintragen und wieder auf *Run* klicken.
+
+LTspice schreibt das Dezimalkomma als **Punkt** (`0.5`) und µ als `u` (`100u`). Achtung: `M` bedeutet Milli, Mega schreibt man `Meg`.
+
 Schalter und Diode sind bewusst **nahezu ideal** modelliert (Durchlasswiderstand 10 mΩ, keine Schwellspannung der Diode, keine
 Schaltverluste), damit die Ergebnisse genau zu den Formeln passen. Reale Bauteile haben deutlich größere Verluste.
 
-| Wandler | Datei | Werte |
+| Wandler | Schaltplan / Netzliste | Werte |
 | --- | --- | --- |
-| Tiefsetzsteller | [buck.cir](/downloads/leistungselektronik/buck.cir) | 24 V → 12 V, 3 A, 100 µH, 47 µF, 100 kHz |
-| Hochsetzsteller | [boost.cir](/downloads/leistungselektronik/boost.cir) | 12 V → 24 V, 2 A, 100 µH, 100 µF, 100 kHz |
-| Invertierender Buck-Boost | [buck-boost.cir](/downloads/leistungselektronik/buck-boost.cir) | 12 V → −9 V, 1 A, 100 µH, 47 µF, 100 kHz |
+| Tiefsetzsteller | <a href="/downloads/leistungselektronik/buck.asc" download>buck.asc</a><br /><a href="/downloads/leistungselektronik/buck.cir" download>buck.cir</a> | 24 V → 12 V, 3 A, 100 µH, 47 µF, 100 kHz |
+| Hochsetzsteller | <a href="/downloads/leistungselektronik/boost.asc" download>boost.asc</a><br /><a href="/downloads/leistungselektronik/boost.cir" download>boost.cir</a> | 12 V → 24 V, 2 A, 100 µH, 100 µF, 100 kHz |
+| Invertierender Buck-Boost | <a href="/downloads/leistungselektronik/buck-boost.asc" download>buck-boost.asc</a><br /><a href="/downloads/leistungselektronik/buck-boost.cir" download>buck-boost.cir</a> | 12 V → −9 V, 1 A, 100 µH, 47 µF, 100 kHz |
+
+Die Netzliste (`.cir`) ist dieselbe Schaltung als reine Textdatei – praktisch, wenn du sehen willst, was LTspice intern rechnet.
 
 Plotte jeweils `V(a)` (Ausgangsspannung), `V(sw)` (Schaltknoten) und `I(L1)` (Drosselstrom).
 Das Tastverhältnis änderst du in der Zeile `.param D=…`.
 
+### Weitere Schaltpläne
+
+| Thema | Schaltplan | Aufgabe dazu |
+| --- | --- | --- |
+| RC-Tiefpass, einstufig und zweistufig | <a href="/downloads/grundlagen/rc-tiefpass.asc" download>rc-tiefpass.asc</a>, <a href="/downloads/grundlagen/rc-tiefpass-zweistufig.asc" download>rc-tiefpass-zweistufig.asc</a> | [Filter in LTspice untersuchen](/grundlagen/resonanz-filter/rechenbeispiele/#filter-in-ltspice-untersuchen) |
+| RC-Phasenschieber, idealer und realer OPV | <a href="/downloads/oszillatoren/phasenschieber-ideal.asc" download>phasenschieber-ideal.asc</a>, <a href="/downloads/oszillatoren/phasenschieber-lt1013.asc" download>phasenschieber-lt1013.asc</a> | [Oszillatoren in LTspice simulieren](/oszillatoren/rechenbeispiele/#oszillatoren-in-ltspice-simulieren) |
+| Wärmemodell eines TO-220-Reglers | <a href="/downloads/thermische-auslegung/waermemodell.asc" download>waermemodell.asc</a> | [Thermisches Modell in LTspice](/thermische-auslegung/rechenbeispiele/#thermisches-modell-in-ltspice) |
+
 ## Vergleich: Rechnung und Simulation
 
-Wir haben die drei Dateien simuliert und die Werte im eingeschwungenen Zustand mit den
+Wir haben die drei Wandler simuliert und die Werte im eingeschwungenen Zustand mit den
 [Rechenbeispielen](/leistungselektronik/rechenbeispiele/) verglichen:
 
 | Größe | Buck: Rechnung | Buck: Simulation | Boost: Rechnung | Boost: Simulation | Buck-Boost: Rechnung | Buck-Boost: Simulation |
@@ -46,7 +63,7 @@ Die kleinen Abweichungen kommen von den 10 mΩ Widerstand in Schalter und Diode.
 
 <Stufe wert="grundlagen" />
 
-Ändere in `buck.cir` das Tastverhältnis auf $D = 0{,}25$ und $D = 0{,}75$. Notiere jeweils $U_\mathrm{a}$ und $\Delta I_\mathrm{L}$.
+Ändere beim Tiefsetzsteller (`buck`) das Tastverhältnis auf $D = 0{,}25$ und $D = 0{,}75$. Notiere jeweils $U_\mathrm{a}$ und $\Delta I_\mathrm{L}$.
 Bei welchem $D$ ist die Stromwelligkeit am größten?
 
 <Loesung>
@@ -60,7 +77,7 @@ ist bei beiden $0{,}45\,\mathrm{A}$ und bei $D = 0{,}5$ mit $0{,}6\,\mathrm{A}$ 
 
 <Stufe wert="standard" />
 
-Vergrößere in `buck.cir` den Lastwiderstand `RL` von 4 Ω auf 100 Ω (Laststrom 0,12 A). Betrachte `I(L1)`.
+Vergrößere beim Tiefsetzsteller (`buck`) den Lastwiderstand `RL` von 4 Ω auf 100 Ω (Laststrom 0,12 A). Betrachte `I(L1)`.
 Was fällt auf, und stimmt $U_\mathrm{a} = D \cdot U_\mathrm{e}$ noch?
 
 <Loesung>
@@ -75,7 +92,7 @@ Echte Regler stellen $D$ nach, damit die Spannung trotzdem stimmt.
 
 <Stufe wert="grundlagen" />
 
-Halbiere in `boost.cir` den Ausgangskondensator auf 50 µF. Wie ändert sich der Rippel? Warte das Einschwingen ab (ca. 15 ms).
+Halbiere beim Hochsetzsteller (`boost`) den Ausgangskondensator auf 50 µF. Wie ändert sich der Rippel? Warte das Einschwingen ab (ca. 15 ms).
 
 <Loesung>
 
@@ -87,7 +104,7 @@ Der Rippel verdoppelt sich auf etwa 200 mV, denn $\Delta U_\mathrm{a,C} = I_\mat
 
 <Stufe wert="standard" />
 
-Plotte in `buck-boost.cir` den Strom `I(D1)`. Wann leitet die Diode, und wie hängt ihr Strom mit `I(L1)` zusammen?
+Plotte beim Buck-Boost (`buck-boost`) den Strom `I(D1)`. Wann leitet die Diode, und wie hängt ihr Strom mit `I(L1)` zusammen?
 
 <Loesung>
 

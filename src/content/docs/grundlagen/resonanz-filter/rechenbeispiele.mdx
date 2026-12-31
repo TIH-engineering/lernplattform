@@ -185,17 +185,19 @@ Für $R \geq 632\,\Omega$ gibt es **keine** Frequenz, bei der der Imaginärteil 
 
 <Stufe wert="grundlagen" />
 
-Baue den RC-Tiefpass aus den Rechenbeispielen ($R = 1\,\mathrm{k\Omega}$, $C = 100\,\mathrm{nF}$) in LTspice auf.
+Baue den RC-Tiefpass aus den Rechenbeispielen ($R = 1\,\mathrm{k\Omega}$, $C = 100\,\mathrm{nF}$) in LTspice auf –
+oder lade den fertigen Schaltplan herunter: <a href="/downloads/grundlagen/rc-tiefpass.asc" download>rc-tiefpass.asc</a>.
+So öffnest du die Dateien: [Kurzanleitung](/leistungselektronik/simulationen/#dateien).
 
 1. Simuliere mit `.ac dec 50 10 100k` und zeichne $V(\mathrm{out})$. Lies die Grenzfrequenz bei −3 dB ab.
 2. Wie steil fällt die Kurve oberhalb der Grenzfrequenz ab?
-3. Schalte zwei gleiche RC-Glieder hintereinander. Was ändert sich?
+3. Schalte zwei gleiche RC-Glieder hintereinander (<a href="/downloads/grundlagen/rc-tiefpass-zweistufig.asc" download>rc-tiefpass-zweistufig.asc</a>). Was ändert sich?
 
 <Loesung>
 
 1. Bei etwa 1,59 kHz ist der Pegel auf −3 dB gefallen, die Phase beträgt −45°.
 2. Mit −20 dB pro Dekade (ein Zehntel der Spannung pro Zehnfacher der Frequenz).
-3. Die Steilheit verdoppelt sich auf −40 dB/Dekade. Aber: Die −3-dB-Frequenz sinkt, weil das zweite RC-Glied das erste
+3. Die Steilheit verdoppelt sich auf −40 dB/Dekade. Aber: Die −3-dB-Frequenz sinkt auf etwa 595 Hz, weil das zweite RC-Glied das erste
    **belastet** (belasteter Spannungsteiler!). Abhilfe: Entkopplung durch einen Operationsverstärker als Puffer.
 
 </Loesung>

@@ -329,11 +329,14 @@ Die parasitäre Kapazität wird mit $C_\mathrm{stray} = 5\,\mathrm{pF}$ geschät
 <Stufe wert="standard" />
 
 Baue einen RC-Phasenschieber-Oszillator ($R = 10\,\mathrm{k\Omega}$, $C = 1\,\mathrm{nF}$, $R_\mathrm{f} = 330\,\mathrm{k\Omega}$) in LTspice auf –
-einmal mit einem idealen OPV, einmal mit einem realen Modell (z. B. LM358).
+einmal mit einem idealen OPV, einmal mit einem realen Modell. LTspice enthält keinen LM358, aber den ähnlichen LT1013.
+Fertige Schaltpläne: <a href="/downloads/oszillatoren/phasenschieber-ideal.asc" download>phasenschieber-ideal.asc</a> und <a href="/downloads/oszillatoren/phasenschieber-lt1013.asc" download>phasenschieber-lt1013.asc</a> (±12 V).
+Beide enthalten schon eine Startbedingung. So öffnest du die Dateien: [Kurzanleitung](/leistungselektronik/simulationen/#dateien).
 
-1. Die Simulation zeigt am Ausgang nur 0 V. Warum, und wie bringst du die Schaltung zum Schwingen?
+1. Ohne die Zeile `.ic V(n1)=10m` zeigt die Simulation keine Schwingung. Warum, und wie bringst du die Schaltung zum Schwingen?
 2. Welche Frequenz erwartest du? Wie misst du sie in der Simulation?
-3. Warum sieht der Sinus beim idealen OPV „perfekt“ begrenzt aus, beim realen OPV anders?
+3. Wie entwickelt sich die Amplitude beim idealen OPV, wie beim realen?
+4. Setze $R_\mathrm{f}$ auf $270\,\mathrm{k\Omega}$. Was passiert?
 
 <Loesung>
 
@@ -341,9 +344,11 @@ einmal mit einem idealen OPV, einmal mit einem realen Modell (z. B. LM358).
    Abhilfe: Startbedingung setzen (z. B. `.ic V(n1)=10m` an einem Knoten), die Option `startup` bei `.tran` verwenden oder einen kurzen
    Impuls einkoppeln.
 2. $f_0 = 1/(2\pi\sqrt{6}RC) \approx 6{,}50\,\mathrm{kHz}$. Messen: Zeitabstand mehrerer Nulldurchgänge im eingeschwungenen Zustand
-   (Cursor) oder per FFT (`View → FFT`) eines Zeitfensters mit ganzen Perioden.
-3. $A = 33 > 29$: Die Amplitude wächst bis zur Begrenzung. Ein idealer OPV ohne Versorgungsgrenze würde die Amplitude **unbegrenzt**
-   anwachsen lassen; ein reales Modell begrenzt an der Versorgung und hat zusätzlich eine endliche Bandbreite und Slew-Rate, die Phase
-   und Signalform verändern. Simulation mit realem Modell und Messung im Labor stimmen deshalb besser überein.
+   (Cursor) oder per FFT (`View → FFT`) eines Zeitfensters mit ganzen Perioden. Die Simulation liefert etwas weniger: rund 6,2 kHz (ideal)
+   und 5,9 kHz (LT1013). Die Formel gilt genau an der Schwinggrenze $A = 29$; mit der größeren Verstärkung $A = 33$ wird die Schwingung langsamer.
+3. $A = 33 > 29$: Die Amplitude wächst bei jeder Periode. Der **ideale** OPV hat keine Versorgung, also auch keine Grenze – nach 10 ms sind es schon
+   über 100 V, Tendenz steigend. Der **reale** OPV begrenzt an der Versorgung bei etwa ±11,8 V. Zusätzlich hat er eine endliche Bandbreite und
+   Slew-Rate, die Phase und Signalform verändern. Deshalb stimmt die Simulation mit realem Modell besser mit der Messung im Labor überein.
+4. $A = 27 < 29$: Die Schwingung aus der Startbedingung **klingt ab**, die Schaltung ist kein Oszillator mehr.
 
 </Loesung>

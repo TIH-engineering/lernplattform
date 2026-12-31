@@ -194,6 +194,8 @@ in einem aufklappbaren `<details>`-Block („Lösung anzeigen“). Schwierigkeit
 - GET1/GET2-Kapitelnummern nur mit Quelle eintragen, sonst „Kapitel über …“ ohne Nummer.
 - Rechenergebnisse nachrechnen; LTspice-Netzlisten vor der Veröffentlichung simulieren
   (LTspice: `C:\Tools\LTspice_24_HTL_250909\LTspice.exe -b datei.cir`).
+- LTspice-Schaltpläne (`.asc`, seit 31.12.2026) liegen in `public/downloads/<thema>/`, Liste und Kurzanleitung auf `leistungselektronik/simulationen`.
+  Nur ASCII-Zeichen (keine Umlaute, `u` statt µ), nur Bauteile aus der LTspice-Bibliothek; Link mit `<a href="…" download>`. Werte auf der Seite = simulierte Werte.
 - Nach Änderungen an `src/content.config.ts` den Entwicklungsserver neu starten.
 - Herstellerlinks: nur verifizierte Produkt-URLs, sonst Herstellerseite + Teilenummer nennen.
 
